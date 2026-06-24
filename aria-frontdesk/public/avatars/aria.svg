@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Aria AI">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A2F43"/>
+      <stop offset="1" stop-color="#34212F"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="url(#a)"/>
+  <circle cx="50" cy="50" r="46.5" fill="none" stroke="#C2A36B" stroke-opacity="0.4" stroke-width="2"/>
+  <path d="M50 26c3.2 6.8 9.2 12.8 16 16-6.8 3.2-12.8 9.2-16 16-3.2-6.8-9.2-12.8-16-16 6.8-3.2 12.8-9.2 16-16Z" fill="#C2A36B"/>
+  <circle cx="74" cy="32" r="3" fill="#DCC79A"/>
+  <circle cx="30" cy="68" r="2.4" fill="#DCC79A"/>
+</svg>
