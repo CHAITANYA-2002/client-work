@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Northwind Finance — Lifecycle Email Agent · Client Demo</title>
+    <style>
+      :root {
+        --navy: #14305c;
+        --navy2: #1d4e89;
+        --teal: #0d9488;
+        --gold: #c08a2d;
+        --ink: #1c2333;
+        --ink2: #3a4154;
+        --muted: #687085;
+        --line: #e4e8f0;
+        --line2: #eef1f6;
+        --bg: #f5f7fa;
+        --card: #ffffff;
+        --good: #15803d;
+        --warn: #b45309;
+        --bad: #b91c1c;
+        --pause: #0369a1;
+        --secure: #0d9488;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        background: var(--bg); color: var(--ink); font-size: 14.5px; line-height: 1.5; }
+      a { color: var(--navy2); }
+
+      header { background: linear-gradient(100deg, #0f2545, #14305c 55%, #0d6e66);
+        color: #fff; padding: 16px 26px; box-shadow: 0 2px 18px rgba(15,37,69,.3); position: sticky; top: 0; z-index: 50; }
+      .hwrap { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+      .brand { font-size: 20px; font-weight: 800; letter-spacing: .3px; display: flex; align-items: center; gap: 11px; }
+      .logo { width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.3); display: grid; place-items: center; font-size: 17px; }
+      .brand small { display: block; font-size: 11.5px; font-weight: 500; opacity: .85; letter-spacing: .2px; }
+      .htag { margin-left: auto; font-size: 11.5px; background: rgba(255,255,255,.13);
+        border: 1px solid rgba(255,255,255,.26); padding: 5px 11px; border-radius: 20px; font-weight: 600; }
+      nav { max-width: 1180px; margin: 12px auto 0; display: flex; gap: 6px; flex-wrap: wrap; }
+      .tab { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); color: #fff;
+        padding: 8px 15px; border-radius: 9px 9px 0 0; font-size: 13.5px; font-weight: 650; cursor: pointer; transition: .15s; }
+      .tab:hover { background: rgba(255,255,255,.2); }
+      .tab.active { background: var(--bg); color: var(--navy); border-color: var(--bg); }
+
+      main { max-width: 1180px; margin: 0 auto; padding: 26px; }
+      .panel { display: none; }
+      .panel.active { display: block; animation: fade .25s ease; }
+      @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.3px; }
+      h2 { font-size: 19px; margin: 30px 0 14px; letter-spacing: -.2px; display: flex; align-items: center; gap: 9px; }
+      h2 .num { background: var(--navy); color: #fff; width: 25px; height: 25px; border-radius: 7px; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+      h3 { font-size: 15.5px; margin: 0 0 8px; }
+      p.lead { font-size: 16px; color: var(--ink2); max-width: 780px; }
+      .sub { color: var(--muted); font-size: 13px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(28,35,51,.04); }
+      .grid { display: grid; gap: 14px; }
+      .g2 { grid-template-columns: repeat(2, 1fr); }
+      .g3 { grid-template-columns: repeat(3, 1fr); }
+      .g4 { grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 900px) { .g2,.g3,.g4 { grid-template-columns: 1fr; } }
+
+      .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: .2px; }
+      .pill.data { background: #e0f2f1; color: #0f766e; }
+      .pill.std { background: #f1f3f7; color: #4b5563; }
+      .pill.pl { background: #e7eefb; color: var(--navy2); }
+      .pill.cl { background: #fdf3e3; color: #9a6a14; }
+      .pill.good { background: #dcfce7; color: #15803d; }
+      .pill.warn { background: #fef3c7; color: #b45309; }
+      .pill.bad { background: #fee2e2; color: #b91c1c; }
+      .pill.pause { background: #e0f2fe; color: #0369a1; }
+      .pill.secure { background: #ccfbf1; color: #0f766e; }
+
+      .stat { text-align: center; padding: 6px 4px; }
+      .stat b { display: block; font-size: 27px; font-weight: 850; color: var(--navy); letter-spacing: -1px; }
+      .stat span { font-size: 12px; color: var(--muted); line-height: 1.3; display: block; margin-top: 2px; }
+
+      .ribbon { display: flex; gap: 0; flex-wrap: wrap; margin: 6px 0 4px; }
+      .stage { flex: 1; min-width: 138px; position: relative; padding: 14px 16px 14px 18px; background: #fff; border: 1px solid var(--line); border-right: none; }
+      .stage:first-child { border-radius: 12px 0 0 12px; }
+      .stage:last-child { border-radius: 0 12px 12px 0; border-right: 1px solid var(--line); }
+      .stage .si { font-size: 21px; }
+      .stage .st { font-weight: 750; font-size: 13.5px; margin: 4px 0 2px; }
+      .stage .sd { font-size: 11px; color: var(--muted); }
+      .stage::after { content: "›"; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--teal); z-index: 2; font-weight: 700; }
+      .stage:last-child::after { display: none; }
+
+      .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+      .step { flex: 1; min-width: 150px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+      .step .k { font-size: 11px; font-weight: 800; color: var(--teal); letter-spacing: .5px; text-transform: uppercase; }
+      .step .t { font-weight: 700; font-size: 14px; margin: 5px 0; }
+      .step .d { font-size: 12px; color: var(--muted); }
+      .arrow { display: grid; place-items: center; font-size: 22px; color: var(--teal); font-weight: 800; }
+      @media (max-width: 900px) { .arrow { transform: rotate(90deg); } }
+
+      .check { display: flex; gap: 9px; padding: 9px 0; border-bottom: 1px dashed var(--line); align-items: flex-start; }
+      .check:last-child { border-bottom: none; }
+      .check .cn { background: var(--navy); color: #fff; min-width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+      .check b { font-size: 13.5px; }
+      .check span { font-size: 12.5px; color: var(--muted); }
+
+      .cad { width: 100%; border-collapse: collapse; }
+      .cad-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+      .cad-wrap .cad { min-width: 700px; }
+      .cad th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); }
+      .cad td { padding: 9px 10px; border-bottom: 1px solid var(--line2); font-size: 13px; vertical-align: top; }
+      .cad tr:hover td { background: #fafbfd; }
+      .cad .when { font-weight: 700; white-space: nowrap; }
+
+      .mailwrap { display: grid; grid-template-columns: 305px 1fr; gap: 18px; align-items: start; }
+      #mailview { scroll-margin-top: 148px; min-width: 0; }
+      .state-pipeline { display: grid; grid-template-columns: repeat(8, minmax(120px,1fr)); gap: 7px; margin: 17px 0 14px; overflow-x: auto; padding-bottom: 4px; }
+      .state-btn { min-width: 128px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; text-align: left; cursor: pointer; color: var(--ink); font: inherit; position: relative; transition: .15s; }
+      .state-btn:not(:last-child)::after { content: ">"; position: absolute; right: -7px; top: 50%; transform: translateY(-50%); z-index: 2; color: var(--teal); font-weight: 900; }
+      .state-btn:hover, .state-btn:focus-visible { border-color: #5eead4; background: #f0fdfa; outline: none; }
+      .state-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+      .state-btn .state-no { display: block; font-size: 9px; font-weight: 850; letter-spacing: .6px; opacity: .65; text-transform: uppercase; }
+      .state-btn b { display: block; font-size: 11.5px; margin: 3px 0; }
+      .state-btn .state-count { font-size: 10px; opacity: .7; }
+
+      .live-run { background: #0f2340; color: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; overflow: hidden; }
+      .live-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+      .live-head b { font-size: 12px; }
+      .replay { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; padding: 6px 9px; cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 750; }
+      .replay:hover, .replay:focus-visible { background: rgba(255,255,255,.17); outline: none; }
+      .event-stream { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+      .event-step { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); border-radius: 9px; padding: 9px; opacity: 1; transform: none; }
+      .event-step .event-time { display: block; color: #5eead4; font-size: 9px; font-weight: 850; }
+      .event-step b { display: block; font-size: 10.5px; margin: 3px 0; }
+      .event-step span:last-child { display: block; color: rgba(255,255,255,.68); font-size: 9.5px; line-height: 1.35; }
+      .live-run.is-running .event-step { animation: eventIn .32s both; }
+      .live-run.is-running .event-step:nth-child(2) { animation-delay: .13s; }
+      .live-run.is-running .event-step:nth-child(3) { animation-delay: .26s; }
+      .live-run.is-running .event-step:nth-child(4) { animation-delay: .39s; }
+      .live-run.is-running .event-step:nth-child(5) { animation-delay: .52s; }
+      @keyframes eventIn { from { opacity: .15; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+      @media (max-width: 980px) { .mailwrap { grid-template-columns: 1fr; } }
+      .rail { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; position: sticky; top: 150px; max-height: calc(100vh - 175px); overflow-y: auto; }
+      .railgroup { font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding: 12px 10px 5px; }
+      .item { padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 13px; display: flex; gap: 8px; align-items: center; transition: .12s; }
+      .item:hover { background: #f3f5f9; }
+      .item.active { background: #e7eefb; color: var(--navy); font-weight: 700; }
+      .item .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+      .dot.draft { background: var(--good); }
+      .dot.escalate { background: var(--bad); }
+      .dot.pause { background: var(--pause); }
+      .dot.skip { background: var(--warn); }
+      .dot.secure { background: var(--teal); }
+
+      .detail { display: grid; grid-template-columns: 1fr 290px; gap: 16px; align-items: start; }
+      @media (max-width: 1100px) { .detail { grid-template-columns: 1fr; } }
+
+      .email { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 22px rgba(28,35,51,.07); }
+      .ehead { padding: 15px 20px; border-bottom: 1px solid var(--line); background: #fcfcfe; }
+      .efrom { display: flex; align-items: center; gap: 11px; }
+      .eav { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+      .efrom .nm { font-weight: 700; font-size: 14px; }
+      .efrom .ad { font-size: 12px; color: var(--muted); }
+      .esub { font-size: 17px; font-weight: 750; margin: 13px 0 3px; letter-spacing: -.2px; }
+      .eprev { font-size: 12.5px; color: var(--muted); font-style: italic; }
+      .ebody { padding: 20px 22px; font-size: 14px; color: #2a3040; line-height: 1.62; }
+      .ebody p { margin: 0 0 13px; }
+      .ebody ul { margin: 0 0 13px; padding-left: 4px; list-style: none; }
+      .ebody li { margin: 0 0 7px; padding-left: 24px; position: relative; }
+      .ebody li.tick::before { content: ""; position: absolute; left: 6px; top: .72em; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+      .ebody li.open::before { content: ""; position: absolute; left: 5px; top: .62em; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #94a3b8; background: #fff; }
+      .ebody ul.steps { counter-reset: s; }
+      .ebody li.num { counter-increment: s; }
+      .ebody li.num::before { content: counter(s); position: absolute; left: 0; top: 0; background: var(--navy); color: #fff; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+      .ebody li.bullet::before { content: ""; position: absolute; left: 7px; top: .74em; width: 5px; height: 5px; border-radius: 50%; background: #64748b; }
+      .phish { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 9px; padding: 10px 13px; font-size: 12.5px; color: #9a3412; margin: 4px 0 0; }
+      .phish::before { content: "🔒 "; }
+      .cta { display: inline-block; background: var(--navy); color: #fff !important; text-decoration: none; padding: 11px 22px; border-radius: 10px; font-weight: 750; font-size: 13.5px; margin: 4px 0 6px; box-shadow: 0 4px 14px rgba(20,48,92,.28); }
+      .ctaurl { font-size: 11px; color: var(--muted); }
+      .esign { margin-top: 14px; font-size: 13.5px; }
+
+      .side .card { margin-bottom: 14px; }
+      .side h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0 0 10px; }
+      .seen { font-size: 12.5px; }
+      .seen .row { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line2); }
+      .seen .row:last-child { border: none; }
+      .seen .k { color: var(--muted); min-width: 96px; flex: none; }
+      .seen .v { font-weight: 600; }
+      .gchips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .decision { padding: 12px 14px; border-radius: 11px; font-size: 13px; font-weight: 650; display: flex; gap: 9px; align-items: center; }
+      .decision.draft { background: #dcfce7; color: #14532d; }
+      .decision.escalate { background: #fee2e2; color: #7f1d1d; }
+      .decision.pause { background: #e0f2fe; color: #075985; }
+      .decision.skip { background: #fef3c7; color: #78350f; }
+      .decision.secure { background: #ccfbf1; color: #115e52; }
+      .decision .di { font-size: 18px; }
+
+      .outcome { border-radius: 14px; padding: 28px; border: 2px dashed; }
+      .outcome.escalate { background: #fef2f2; border-color: #fca5a5; }
+      .outcome.pause { background: #f0f9ff; border-color: #7dd3fc; }
+      .outcome.skip { background: #fffbeb; border-color: #fcd34d; }
+      .outcome.secure { background: #f0fdfa; border-color: #5eead4; }
+      .outcome .oi { font-size: 40px; }
+      .outcome h3 { font-size: 19px; margin: 10px 0 8px; }
+      .outcome p { font-size: 14px; color: var(--ink2); max-width: 640px; }
+      .quote { background: #fff; border-left: 3px solid var(--muted); padding: 11px 15px; border-radius: 0 8px 8px 0; font-style: italic; color: #444; margin: 14px 0; font-size: 13.5px; }
+      .outcome.escalate .quote { border-color: var(--bad); }
+      .outcome.secure .quote { border-color: var(--teal); }
+
+      .zone { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; background: #fbfcfe; }
+      .zone > .zh { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+      .zh .zt { font-weight: 800; font-size: 15px; }
+      .zh .zd { font-size: 12px; color: var(--muted); }
+      .tbl { background: #fff; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+      .tbl .tname { background: linear-gradient(100deg, var(--navy), var(--navy2)); color: #fff; padding: 8px 12px; font-weight: 750; font-size: 13px; display: flex; align-items: center; gap: 7px; }
+      .tbl.own .tname { background: linear-gradient(100deg, #0f766e, #0d9488); }
+      .tbl .fld { padding: 6px 12px; font-size: 12px; border-bottom: 1px solid var(--line2); display: flex; justify-content: space-between; gap: 8px; }
+      .tbl .fld:last-child { border: none; }
+      .tbl .fld .fn { font-weight: 600; }
+      .tbl .fld .ft { color: var(--muted); font-size: 11px; }
+      .tbl .fld.pk .fn::before { content: "🔑 "; }
+      .tbl .fld.fk .fn::after { content: " ↗"; color: var(--teal); }
+      .rulebox { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 11px; padding: 12px 15px; font-size: 13px; }
+      .rulebox b { color: #9a3412; }
+
+      .dt-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+      table.dt { width: 100%; border-collapse: collapse; font-size: 12.5px; white-space: nowrap; }
+      table.dt th { background: #f3f5f9; text-align: left; padding: 9px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); position: sticky; top: 0; }
+      table.dt td { padding: 9px 12px; border-top: 1px solid var(--line2); }
+      table.dt tr:hover td { background: #fafbfd; }
+      .badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+      .b-lead { background: #f1f3f7; color: #4b5563; }
+      .b-applied { background: #ede9fe; color: #6d28d9; }
+      .b-approved { background: #ccfbf1; color: #0f766e; }
+      .b-active { background: #dcfce7; color: #15803d; }
+      .b-overdue { background: #fee2e2; color: #b91c1c; }
+      .b-closed { background: #dbeafe; color: #1d4ed8; }
+      .b-churned { background: #f3f4f6; color: #6b7280; }
+      .b-rejected { background: #fef2f2; color: #991b1b; }
+
+      .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+      .kbd { font-family: ui-monospace, Menlo, Consolas, monospace; background: #eef0f5; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+      .src { font-size: 11.5px; color: var(--muted); }
+      .honesty { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 11px; padding: 13px 16px; font-size: 13px; color: #115e52; margin-top: 14px; }
+      .eyebrow { color: var(--teal); font-size: 11px; font-weight: 850; letter-spacing: .9px; text-transform: uppercase; margin-bottom: 7px; }
+      .value-map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 4px; }
+      .value-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; position: relative; overflow: hidden; }
+      .value-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--teal); }
+      .value-card .vi { font-size: 21px; }
+      .value-card b { display: block; font-size: 14px; margin: 6px 0 4px; }
+      .value-card p { color: var(--muted); font-size: 12px; margin: 0; }
+      .value-card .metric { display: inline-block; margin-top: 10px; color: var(--navy); font-size: 11px; font-weight: 800; }
+
+      .tour { background: linear-gradient(120deg, #10284b, #173f70 58%, #0d766e); color: #fff; border-radius: 17px; padding: 20px; box-shadow: 0 8px 26px rgba(20,48,92,.18); }
+      .tour-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+      .tour-head h3 { font-size: 18px; margin-bottom: 3px; }
+      .tour-head p { margin: 0; color: rgba(255,255,255,.76); font-size: 12.5px; max-width: 680px; }
+      .tour-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-top: 16px; }
+      .tour-step { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; border-radius: 11px; padding: 11px; text-align: left; cursor: pointer; font: inherit; min-height: 104px; transition: .15s; }
+      .tour-step:hover, .tour-step:focus-visible { background: rgba(255,255,255,.17); transform: translateY(-2px); outline: none; }
+      .tour-step .tn { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: #fff; color: var(--navy); font-size: 11px; font-weight: 850; }
+      .tour-step b { display: block; font-size: 12.5px; margin: 8px 0 3px; }
+      .tour-step span { display: block; color: rgba(255,255,255,.7); font-size: 10.5px; line-height: 1.35; }
+
+      .story-map { display: grid; grid-template-columns: 1.05fr 1fr 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+      .story-cell { padding: 13px 14px; border-right: 1px solid var(--line); font-size: 12px; }
+      .story-cell:last-child { border-right: 0; }
+      .story-cell .sk { color: var(--muted); text-transform: uppercase; font-size: 9.5px; font-weight: 850; letter-spacing: .6px; }
+      .story-cell b { display: block; font-size: 13px; margin: 4px 0; }
+      .story-cell span { color: var(--muted); }
+
+      .arch { display: grid; grid-template-columns: 1fr 42px 1.12fr 42px 1fr; gap: 0; align-items: stretch; }
+      .arch-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+      .arch-box.agent { border-color: #5eead4; background: #f0fdfa; }
+      .arch-box h3 { font-size: 14px; }
+      .arch-box ul { margin: 8px 0 0; padding-left: 17px; color: var(--muted); font-size: 12px; }
+      .arch-arrow { display: grid; place-items: center; color: var(--teal); font-size: 24px; font-weight: 800; }
+
+      .proofbar { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+      .proof { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+      .proof .pk { display: block; color: var(--muted); text-transform: uppercase; font-size: 9px; font-weight: 850; letter-spacing: .5px; }
+      .proof .pv { display: block; font-size: 11.5px; font-weight: 700; margin-top: 3px; }
+      .trace { margin-bottom: 14px; }
+      .trace-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .trace-node { background: #f3f5f9; border: 1px solid var(--line); padding: 5px 8px; border-radius: 8px; color: var(--ink2); font-size: 10.5px; font-weight: 700; }
+      .trace-arrow { color: var(--teal); font-size: 12px; font-weight: 900; }
+      .impact-card { border: 1px solid #bfdbfe !important; background: #eff6ff !important; }
+      .impact-card p { margin: 0; color: #1e3a5f; font-size: 12px; }
+      .impact-card .impact-kpi { display: inline-block; margin-top: 8px; color: #1d4ed8; font-size: 10.5px; font-weight: 850; }
+
+      .schema-spine { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: stretch; margin: 16px 0; }
+      .schema-node { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 12px; position: relative; }
+      .schema-node:not(:last-child)::after { content: "→"; position: absolute; right: -15px; top: 50%; transform: translateY(-50%); z-index: 2; color: var(--teal); font-weight: 900; }
+      .schema-node b { display: block; font-size: 12px; }
+      .schema-node span { color: var(--muted); font-size: 10.5px; }
+
+      .rollout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .phase { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+      .phase .week { color: var(--teal); font-size: 10px; font-weight: 850; letter-spacing: .6px; text-transform: uppercase; }
+      .phase h3 { margin-top: 6px; }
+      .phase ul { padding-left: 17px; margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+      .scorecard { width: 100%; border-collapse: collapse; }
+      .scorecard th, .scorecard td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line2); font-size: 12.5px; }
+      .scorecard th { color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: .5px; }
+      .scorecard td:last-child { font-weight: 750; color: var(--navy); }
+
+      button.item { width: 100%; border: 0; background: transparent; color: inherit; font-family: inherit; text-align: left; }
+      button.item:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+      @media (max-width: 980px) {
+        .value-map, .tour-steps, .rollout { grid-template-columns: repeat(2, 1fr); }
+        .story-map, .proofbar { grid-template-columns: repeat(2, 1fr); }
+        .story-cell { border-bottom: 1px solid var(--line); }
+        .rail { position: static; max-height: 360px; }
+        .event-stream { grid-template-columns: 1fr; }
+        .arch { grid-template-columns: 1fr; gap: 8px; }
+        .arch-arrow { transform: rotate(90deg); min-height: 28px; }
+        .schema-spine { grid-template-columns: repeat(3, 1fr); }
+        .schema-node::after { display: none; }
+      }
+      @media (max-width: 600px) {
+        header { padding: 12px 14px; }
+        main { padding: 18px 14px; }
+        .htag { margin-left: 0; }
+        .value-map, .tour-steps, .rollout, .story-map, .proofbar, .schema-spine { grid-template-columns: 1fr; }
+        .story-cell { border-right: 0; }
+      }
+      footer { text-align: center; color: var(--muted); font-size: 12px; padding: 26px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="hwrap">
+        <div class="brand"><span class="logo">◆</span>
+          <div>Northwind Finance · Lifecycle Email Agent<small>An AI agent that watches every borrower and writes the right, compliant message at the right moment</small></div>
+        </div>
+        <span class="htag">Client Demo · placeholder brand · self-contained, no live API</span>
+      </div>
+      <nav role="tablist" aria-label="Demo sections">
+        <button type="button" class="tab active" id="tab-overview" role="tab" aria-controls="overview" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>
+        <button type="button" class="tab" id="tab-pipeline" role="tab" aria-controls="pipeline" aria-selected="false" tabindex="-1" data-tab="pipeline">How it works</button>
+        <button type="button" class="tab" id="tab-emails" role="tab" aria-controls="emails" aria-selected="false" tabindex="-1" data-tab="emails">The emails</button>
+        <button type="button" class="tab" id="tab-database" role="tab" aria-controls="database" aria-selected="false" tabindex="-1" data-tab="database">Database</button>
+        <button type="button" class="tab" id="tab-data" role="tab" aria-controls="data" aria-selected="false" tabindex="-1" data-tab="data">Sample data</button>
+        <button type="button" class="tab" id="tab-rollout" role="tab" aria-controls="rollout" aria-selected="false" tabindex="-1" data-tab="rollout">Value &amp; rollout</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ============ OVERVIEW ============ -->
+      <section class="panel active" id="overview" role="tabpanel" aria-labelledby="tab-overview" aria-hidden="false">
+        <h1>One agent for the whole borrower lifecycle — and it's compliant by design.</h1>
+        <p class="lead">From the first loan inquiry to win-back after a closed loan, the agent watches each borrower's data, decides whether a message is warranted, and writes it in a clear, regulated-safe voice — with real numbers, full disclosures, and a one-click human approval. The hard part for a lender isn't sending email; it's sending email that's <b>provably compliant</b>. That's what this is built around.</p>
+
+        <div class="grid g4" style="margin-top:22px">
+          <div class="card stat"><b>7</b><span>lifecycle stages, end to end</span></div>
+          <div class="card stat"><b id="scenarioCount">0</b><span>fully mapped situations</span></div>
+          <div class="card stat"><b>10</b><span>compliance checks before anything sends</span></div>
+          <div class="card stat"><b>0</b><span>credential or OTP requests — ever</span></div>
+        </div>
+
+        <h2><span class="num">1</span> What the client is buying</h2>
+        <div class="value-map">
+          <div class="value-card"><span class="vi">⚡</span><b>More completed journeys</b><p>Respond while intent is high, rescue unfinished KYC and move approved borrowers toward acceptance.</p><span class="metric">Measure: completion &amp; acceptance rate</span></div>
+          <div class="value-card"><span class="vi">📅</span><b>Fewer avoidable misses</b><p>Use pre-due reminders and mandate-failure recovery before an account becomes a collections case.</p><span class="metric">Measure: roll-rate into DPD 1+</span></div>
+          <div class="value-card"><span class="vi">🧑‍💼</span><b>Less repetitive manual work</b><p>Prepare contextual drafts and full case summaries so people focus on judgement, not data gathering.</p><span class="metric">Measure: handling time per case</span></div>
+          <div class="value-card"><span class="vi">🛡️</span><b>Provable control</b><p>Gate every message, pause on replies, route sensitive cases, and retain the evidence behind each decision.</p><span class="metric">Measure: exceptions &amp; audit completeness</span></div>
+        </div>
+
+        <div class="tour" style="margin-top:18px">
+          <div class="tour-head"><div><div class="eyebrow" style="color:#99f6e4">Guided client walkthrough · 5 minutes</div><h3>Show the value through five decisions—not thirty templates.</h3><p>Each stop opens a mapped scenario with the source data, decision path, compliance evidence and business outcome visible together.</p></div><span class="pill secure">CLICK ANY STOP</span></div>
+          <div class="tour-steps">
+            <button class="tour-step" data-scenario="inq_answer"><span class="tn">1</span><b>Convert intent</b><span>Answer a pricing question without inventing a rate.</span></button>
+            <button class="tour-step" data-scenario="predue"><span class="tn">2</span><b>Prevent a miss</b><span>Use schedule + mandate data three days before EMI.</span></button>
+            <button class="tour-step" data-scenario="coll_prebureau"><span class="tn">3</span><b>Collect fairly</b><span>State facts, cure window and options—never a threat.</span></button>
+            <button class="tour-step" data-scenario="x_hardship"><span class="tn">4</span><b>Know when to stop</b><span>Detect hardship, pause automation and route a human.</span></button>
+            <button class="tour-step" data-scenario="gate_dnd"><span class="tn">5</span><b>Prove restraint</b><span>Suppress a valid offer because consent does not allow it.</span></button>
+          </div>
+        </div>
+
+        <h2><span class="num">2</span> The borrower lifecycle, end to end</h2>
+        <div class="ribbon">
+          <div class="stage"><div class="si">💬</div><div class="st">Inquiry</div><div class="sd">Answer with real facts; escalate advice &amp; disputes</div></div>
+          <div class="stage"><div class="si">📝</div><div class="st">Apply &amp; KYC</div><div class="sd">Complete the application, finish KYC, set autopay</div></div>
+          <div class="stage"><div class="si">✅</div><div class="st">Decision</div><div class="sd">Offer · disbursal welcome · sensitive decline</div></div>
+          <div class="stage"><div class="si">📅</div><div class="st">Repayment</div><div class="sd">Pre-due, due, receipts, mandate fixes</div></div>
+          <div class="stage"><div class="si">⚠️</div><div class="st">Collections</div><div class="sd">Fair, factual, hardship-aware — no threats</div></div>
+          <div class="stage"><div class="si">📈</div><div class="st">Engagement</div><div class="sd">Top-ups, limit alerts, closure, check-ins</div></div>
+          <div class="stage"><div class="si">🔄</div><div class="st">Win-back</div><div class="sd">Re-borrow &amp; reason-segmented offers</div></div>
+        </div>
+
+        <div class="story-map" style="margin-top:14px">
+          <div class="story-cell"><span class="sk">Business moment</span><b>A borrower event changes</b><span>Inquiry, KYC status, due date, payment, reply or offer.</span></div>
+          <div class="story-cell"><span class="sk">Agent work</span><b>Read + decide + draft</b><span>Build one current view from the lender's existing records.</span></div>
+          <div class="story-cell"><span class="sk">Control</span><b>Gate before action</b><span>Consent, content, timing, frequency and sensitivity checks.</span></div>
+          <div class="story-cell"><span class="sk">Proof</span><b>Human outcome + audit trail</b><span>Draft, escalate, hold, suppress or refuse—with a reason.</span></div>
+        </div>
+
+        <h2><span class="num">3</span> Why each message exists — the rationale behind the cadence</h2>
+        <p class="sub" style="margin-top:-6px">The high-leverage moments below are grounded in lifecycle-marketing and lending-ops benchmarks <span class="pill data">BENCHMARK</span>; everyday spacing follows standard servicing practice <span class="pill std">STD</span>. Treat the percentages as directional and validate them against the institution's own portfolio.</p>
+        <div class="grid g3" style="margin-top:6px">
+          <div class="card">
+            <h3>⚡ Speed on a new application</h3>
+            <p class="sub">Intent decays fast. Reaching an applicant in the first hours — while they're still in "loan mode" — lifts completion materially versus a next-day follow-up. The inquiry answer and KYC nudge fire fast.</p>
+            <span class="pill data">BENCHMARK</span>
+          </div>
+          <div class="card">
+            <h3>💳 Most delinquency is involuntary</h3>
+            <p class="sub">A large share of missed EMIs are a low balance or a failed mandate — not refusal to pay. Structured, respectful digital reminders recover a meaningful slice <i>before</i> a case ever reaches a human collector, at a fraction of the cost.</p>
+            <span class="pill data">BENCHMARK</span>
+          </div>
+          <div class="card">
+            <h3>🎯 Segment win-back by reason</h3>
+            <p class="sub">A borrower who left on rate needs a different message than one who had a bad experience. Reason-segmented outreach beats a generic "come back" blast — and a clean repayment history is the best pre-approval signal you have.</p>
+            <span class="pill data">BENCHMARK</span>
+          </div>
+          <div class="card">
+            <h3>📅 Pre-due reminders prevent misses</h3>
+            <p class="sub">A heads-up three days before the EMI — "make sure the balance is ready" — quietly prevents the failed auto-debit that would otherwise start a collections sequence.</p>
+            <span class="pill std">STD</span>
+          </div>
+          <div class="card">
+            <h3>📈 Reward good repayment</h3>
+            <p class="sub">On-time borrowers are your best, cheapest growth. A pre-approved top-up at a better rate — framed as an option, never a push — turns a good payer into a repeat customer.</p>
+            <span class="pill std">STD</span>
+          </div>
+          <div class="card">
+            <h3>🤝 Check in like a person</h3>
+            <p class="sub">A periodic, no-ask check-in keeps the relationship human and surfaces confusion about a charge or a date before it becomes a complaint or a dispute.</p>
+            <span class="pill std">STD</span>
+          </div>
+        </div>
+
+        <h2><span class="num">4</span> The compliance guardrails — the actual product</h2>
+        <div class="grid g2">
+          <div class="card">
+            <h3>🧭 No financial advice · no guarantees</h3>
+            <p class="sub">The agent never tells a borrower whether to take a loan, and never promises approval or a rate the system hasn't actually underwritten. Advice questions are escalated to a human. This keeps the lender clear of mis-selling exposure.</p>
+          </div>
+          <div class="card">
+            <h3>⚖️ Fair, lawful collections</h3>
+            <p class="sub">Collections messages are factual and respectful — no threats, no shame, no harassment. Late fees are stated as penal charges (not extra interest), hardship options are always offered, and contact stays within RBI-permitted hours.</p>
+          </div>
+          <div class="card">
+            <h3>🔒 Never asks for credentials — anti-phishing by design</h3>
+            <p class="sub">The agent will never request an OTP, card number, CVV, account password, or full PAN by email. Payments happen only inside the official app. In an inbox full of bank-impersonation scams, this is what makes the lender's emails trustworthy.</p>
+          </div>
+          <div class="card">
+            <h3>📊 Truthful money &amp; bureau accuracy</h3>
+            <p class="sub">APR, fees and GST are disclosed when a charge is quoted; ₹ is never converted. Credit-bureau reporting is mentioned only with an accurate cure window — and never as a threat.</p>
+          </div>
+          <div class="card">
+            <h3>✋ Reply → pause · Dispute / hardship → human</h3>
+            <p class="sub">Any borrower reply pauses the automated sequence. Disputes, grievances (e.g. ombudsman references) and genuine hardship are routed to a human — the agent never argues a fee or makes a promise only a person can authorise.</p>
+          </div>
+          <div class="card">
+            <h3>🕗 Send hygiene &amp; consent</h3>
+            <p class="sub">Timezone &amp; RBI-hour-aware quiet hours, a frequency cap, DND / consent checks (transactional always allowed; promotional suppressed), and once-per-step idempotency so no borrower is over-messaged or double-sent.</p>
+          </div>
+        </div>
+
+        <div class="honesty">
+          <b>An honesty note (so you can trust this in front of a client):</b> the lifecycle structure and guardrails are concrete and defensible. The <b>percentages and timings are directional industry benchmarks</b>, not figures pulled from this institution's data — they should be validated against the lender's own funnel and collections numbers before being quoted. The brand "Northwind Finance", the relationship-manager name, the borrowers and the loan figures are all illustrative placeholders, swappable in one place.
+        </div>
+      </section>
+
+      <!-- ============ PIPELINE ============ -->
+      <section class="panel" id="pipeline" role="tabpanel" aria-labelledby="tab-pipeline" aria-hidden="true">
+        <h1>How it works — from a borrower event to a sent, compliant message.</h1>
+        <p class="lead">Every message travels the same pipeline. The agent reads live loan data, derives where the borrower is, drafts the message, checks its own work, then runs a compliance gate before anything reaches a human's outbox for approval.</p>
+
+        <h2><span class="num">1</span> The pipeline</h2>
+        <div class="flow">
+          <div class="step"><div class="k">Trigger</div><div class="t">An event fires</div><div class="d">Inquiry, KYC pending, offer approved, EMI due, payment fails, DPD crosses a bucket, a reply lands, a loan closes…</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="k">Read</div><div class="t">Gather the data</div><div class="d">Borrower profile, application &amp; KYC, loan &amp; schedule, payments &amp; mandate, delinquency / DPD, credit score, consent &amp; DND.</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="k">Derive</div><div class="t">Place the borrower</div><div class="d">Lifecycle stage + delinquency bucket are computed, not stored — from application status, loan status &amp; days-past-due.</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="k">Draft</div><div class="t">Write the message</div><div class="d">Plain, reassuring language with real numbers, full disclosures, and the right tone for the stage (servicing vs collections).</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="k">Self-QA</div><div class="t">Check its own work</div><div class="d">Credential asks, missing disclosures, advice/guarantees, unmasked PII, wrong currency → fix &amp; retry, else escalate.</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="k">Gate</div><div class="t">Compliance checks</div><div class="d">10 checks decide: draft-for-officer, send, escalate, pause, skip — or refuse.</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="k">Log</div><div class="t">Record it</div><div class="d">Written to the send-ledger (once-per-step) and the interaction log — a full audit trail for the regulator.</div></div>
+        </div>
+
+        <h2><span class="num">2</span> Where it sits in the lender's stack</h2>
+        <div class="arch">
+          <div class="arch-box"><div class="eyebrow">Existing systems · read-only</div><h3>LOS · LMS · CRM · support inbox</h3><ul><li>Borrower, KYC and application state</li><li>Loan, schedule, mandate and payments</li><li>Consent, replies and service history</li></ul></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box agent"><div class="eyebrow">Lifecycle email agent</div><h3>Events → policy → contextual draft</h3><ul><li>Derives lifecycle stage and next eligible step</li><li>Grounds copy in approved product facts</li><li>Runs deterministic gates around the AI draft</li></ul></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box"><div class="eyebrow">Controlled outcomes</div><h3>Officer queue · ESP · case routing</h3><ul><li>Draft for approval or approved send</li><li>Pause, hold, suppress or refuse</li><li>Escalation packet + immutable evidence</li></ul></div>
+        </div>
+        <p class="note"><b>Important boundary:</b> the model writes and classifies; policy code decides whether the action is allowed. Production rules, thresholds and approval levels remain configurable by the lender.</p>
+
+        <h2><span class="num">3</span> The compliance gate — 10 checks</h2>
+        <div class="grid g2">
+          <div class="card">
+            <div class="check"><div class="cn">1</div><div><b>Consent &amp; purpose</b> <span>— valid consent for this message type (transactional always allowed).</span></div></div>
+            <div class="check"><div class="cn">2</div><div><b>DND / suppression</b> <span>— on DND, unsubscribed or complained → no promotional send.</span></div></div>
+            <div class="check"><div class="cn">3</div><div><b>Reply / conversation lock</b> <span>— a borrower reply pauses the whole sequence.</span></div></div>
+            <div class="check"><div class="cn">4</div><div><b>Dispute / hardship / sentiment</b> <span>— grievance or hardship → escalate to a human.</span></div></div>
+            <div class="check"><div class="cn">5</div><div><b>No credential ask</b> <span>— never request OTP, card, CVV, password or full PAN.</span></div></div>
+          </div>
+          <div class="card">
+            <div class="check"><div class="cn">6</div><div><b>Disclosure completeness</b> <span>— APR, fees, GST, late-fee &amp; cure window present when money is quoted.</span></div></div>
+            <div class="check"><div class="cn">7</div><div><b>PII masking</b> <span>— no full account / PAN / card numbers; none in URLs.</span></div></div>
+            <div class="check"><div class="cn">8</div><div><b>Permitted hours</b> <span>— collections held to RBI hours (8am–7pm), borrower timezone.</span></div></div>
+            <div class="check"><div class="cn">9</div><div><b>Frequency &amp; idempotency</b> <span>— cap per 7 days; once-per-step, no double-send.</span></div></div>
+            <div class="check"><div class="cn">10</div><div><b>Content QA</b> <span>— no advice, no guarantees, correct currency, fair tone.</span></div></div>
+          </div>
+        </div>
+
+        <h2><span class="num">4</span> The cadence map — every trigger, when it fires, and why</h2>
+        <div class="card cad-wrap" style="padding:6px 14px">
+          <table class="cad">
+            <thead><tr><th>Stage</th><th>Message</th><th>When</th><th>Goal</th><th>Basis</th></tr></thead>
+            <tbody id="cadbody"></tbody>
+          </table>
+        </div>
+        <p class="note">The mechanism is a small cadence engine: each step has a time-window keyed off a date in the loan record (due date, DPD, offer expiry), and the send-ledger + gate guarantee once-per-step and stop-on-reply — so multi-touch sequences need no extra bookkeeping, and every send is auditable.</p>
+      </section>
+
+      <!-- ============ EMAILS ============ -->
+      <section class="panel" id="emails" role="tabpanel" aria-labelledby="tab-emails" aria-hidden="true">
+        <h1>Situation command centre.</h1>
+        <p class="lead">Every mapped situation is attached to a lifecycle state and a borrower record. Select a state to jump directly to its situations, then choose any event to watch the agent read the data, derive context, make a message decision, run the policy gate and write the audit evidence.</p>
+        <div class="state-pipeline" id="statePipeline" aria-label="Lifecycle states"></div>
+        <div class="story-map" style="margin-bottom:18px">
+          <div class="story-cell"><span class="sk">Coverage</span><b><span id="mappedCount">0</span> mapped situations</b><span>Routine journeys, sensitive replies and operational failures.</span></div>
+          <div class="story-cell"><span class="sk">Direct navigation</span><b>8 selectable states</b><span>Jump from inquiry through post-loan controls.</span></div>
+          <div class="story-cell"><span class="sk">Message evidence</span><b>Personal facts shown</b><span>Every draft explains exactly which records shaped it.</span></div>
+          <div class="story-cell"><span class="sk">Safe outcomes</span><b>Send is not the default</b><span>Draft, pause, suppress, refuse or escalate with a reason.</span></div>
+        </div>
+        <div class="mailwrap" style="margin-top:18px">
+          <aside class="rail" id="rail" aria-label="Situations in the selected lifecycle state"></aside>
+          <div id="mailview"></div>
+        </div>
+      </section>
+
+      <!-- ============ DATABASE ============ -->
+      <section class="panel" id="database" role="tabpanel" aria-labelledby="tab-database" aria-hidden="true">
+        <h1>The database.</h1>
+        <p class="lead">The agent reads from the lender's existing loan-origination, loan-management and CRM tables (it needs no new source of truth) and owns four small tables of its own for consent, suppression, idempotency and escalations. This mirrors a real lending stack so the demo can be pointed at the live system in a later phase.</p>
+
+        <div class="schema-spine">
+          <div class="schema-node"><b>1 · Borrower</b><span>Identity, state, timezone, masked PII</span></div>
+          <div class="schema-node"><b>2 · Application</b><span>Product, amount, KYC and decision</span></div>
+          <div class="schema-node"><b>3 · Loan</b><span>Terms, status and outstanding balance</span></div>
+          <div class="schema-node"><b>4 · Servicing</b><span>Schedule, payments and mandate</span></div>
+          <div class="schema-node"><b>5 · Signals</b><span>DPD, reply, consent, offer and sentiment</span></div>
+          <div class="schema-node"><b>6 · Evidence</b><span>Ledger, interaction and escalation record</span></div>
+        </div>
+
+        <div class="zone">
+          <div class="zh"><span class="pill data">READ-ONLY</span><div><div class="zt">Source of truth — loan-origination / loan-management / CRM</div><div class="zd">The agent reads these; it never writes to them.</div></div></div>
+          <div class="grid g3" id="srcTables"></div>
+        </div>
+
+        <div class="zone" style="background:#f0fdfa;border-color:#99f6e4">
+          <div class="zh"><span class="pill secure">AGENT OWNS · READ + WRITE</span><div><div class="zt">The agent's own tables — consent, sending &amp; audit</div><div class="zd">Added for consent, suppression, idempotency &amp; escalation routing. Portable: local SQLite ↔ the lender's production DB.</div></div></div>
+          <div class="grid g4" id="ownTables"></div>
+        </div>
+
+        <h2><span class="num">!</span> Critical data rules baked into the agent</h2>
+        <div class="grid g2">
+          <div class="rulebox"><b>Money is stored in paise.</b> Amounts are divided by 100 before they're ever shown, and <span class="kbd">₹</span> is never converted to another currency. A wrong figure in a loan email is a regulatory and trust failure.</div>
+          <div class="rulebox"><b>DPD &amp; bucket are derived.</b> Days-past-due and the delinquency bucket (0 / 1–30 / 31–60 / 61–90 / 90+) are computed from <span class="kbd">repayment_schedule</span>, not stored loosely — so collections logic is always accurate.</div>
+          <div class="rulebox"><b>PII is always masked.</b> PAN, account and card numbers are shown masked (e.g. "ending 4471") and <b>never</b> placed in a URL or query string. Full identifiers never leave the secure system.</div>
+          <div class="rulebox"><b>Collections respect permitted hours.</b> Reminders are gated to RBI-permitted contact hours (8am–7pm) in the borrower's timezone, and to DND / consent — enforced before every send.</div>
+          <div class="rulebox"><b>Bureau reporting is factual.</b> A credit-bureau mention is allowed only with an accurate cure window, and only after the configured DPD threshold — stated as information, never as a threat.</div>
+          <div class="rulebox"><b>Lifecycle stage is derived.</b> It's computed from <span class="kbd">application.status</span> + <span class="kbd">loan.status</span> + DPD — there is no single "stage" column, so the agent can never act on a stale one.</div>
+        </div>
+      </section>
+
+      <!-- ============ DATA ============ -->
+      <section class="panel" id="data" role="tabpanel" aria-labelledby="tab-data" aria-hidden="true">
+        <h1>Sample data.</h1>
+        <p class="lead">A spread of demo borrowers across every lifecycle stage — inquiries, applications, active loans, overdue accounts, closed and churned. This is the exact data the messages in this demo were generated from. In production it's a live view of the lender's loan and CRM systems.</p>
+        <div class="grid g4" style="margin:18px 0">
+          <div class="card stat"><b id="c-lead">·</b><span>inquiries / leads</span></div>
+          <div class="card stat"><b id="c-applied">·</b><span>applying / approved</span></div>
+          <div class="card stat"><b id="c-active">·</b><span>active loans</span></div>
+          <div class="card stat"><b id="c-overdue">·</b><span>overdue (collections)</span></div>
+        </div>
+        <div class="dt-wrap">
+          <table class="dt">
+            <thead><tr>
+              <th>Borrower</th><th>Stage</th><th>Product</th><th>Loan / amount</th><th>APR</th><th>EMI</th>
+              <th>Loan status</th><th>DPD / usage</th><th>State</th><th>Consent</th><th>Latest signal</th>
+            </tr></thead>
+            <tbody id="dtbody"></tbody>
+          </table>
+        </div>
+        <p class="note">Per borrower the agent sees: profile &amp; KYC · application · loan &amp; repayment schedule · payments &amp; mandate · delinquency / DPD · credit score · offers · consent &amp; DND. Leads have no loan yet — the inbound question itself is the data. All names, numbers and identifiers are illustrative.</p>
+      </section>
+
+      <!-- ============ VALUE & ROLLOUT ============ -->
+      <section class="panel" id="rollout" role="tabpanel" aria-labelledby="tab-rollout" aria-hidden="true">
+        <h1>From a convincing demo to a measurable pilot.</h1>
+        <p class="lead">The production case should be won with the lender's own baseline—not a generic ROI promise. Start with a narrow, observable slice; prove lift, time saved and control quality; then expand stage by stage.</p>
+
+        <h2><span class="num">1</span> A practical four-week pilot</h2>
+        <div class="rollout">
+          <div class="phase"><span class="week">Week 1 · map</span><h3>Connect facts and policy</h3><ul><li>Map LOS/LMS/CRM fields</li><li>Confirm approved product facts</li><li>Set consent, quiet-hour and escalation rules</li></ul></div>
+          <div class="phase"><span class="week">Week 2 · shadow</span><h3>Draft without sending</h3><ul><li>Run on historical and live events</li><li>Compare against human decisions</li><li>Fix data gaps and edge cases</li></ul></div>
+          <div class="phase"><span class="week">Week 3 · control</span><h3>Officer-approved pilot</h3><ul><li>One journey, one borrower segment</li><li>Every message requires approval</li><li>Review exception and escalation quality daily</li></ul></div>
+          <div class="phase"><span class="week">Week 4 · measure</span><h3>Prove and expand</h3><ul><li>Compare against the agreed baseline</li><li>Document controls and owner sign-off</li><li>Add the next highest-value journey</li></ul></div>
+        </div>
+
+        <h2><span class="num">2</span> The scorecard agreed before launch</h2>
+        <div class="card" style="padding:5px 14px">
+          <table class="scorecard">
+            <thead><tr><th>Outcome</th><th>How it is measured</th><th>Pilot decision</th></tr></thead>
+            <tbody>
+              <tr><td>Journey performance</td><td>KYC completion, offer acceptance, pre-due success or recovery—chosen for the pilot journey</td><td>Improves versus lender baseline</td></tr>
+              <tr><td>Operations efficiency</td><td>Median preparation time, touches per case and officer approval time</td><td>Less manual handling with no quality loss</td></tr>
+              <tr><td>Control quality</td><td>Blocked policy violations, correct holds/suppressions and escalation precision</td><td>No critical control miss</td></tr>
+              <tr><td>Customer experience</td><td>Reply rate, complaints, opt-outs and qualitative review of tone</td><td>No adverse movement; tone approved</td></tr>
+              <tr><td>Auditability</td><td>Share of actions with trigger, data snapshot, rule result, version and human owner recorded</td><td>100% evidence completeness</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2><span class="num">3</span> What is configurable vs. what stays fixed</h2>
+        <div class="grid g2">
+          <div class="card"><div class="eyebrow">Client-configurable</div><h3>Policy and operating choices</h3><p class="sub">Products, approved facts, trigger windows, frequency caps, approval levels, routing owners, tone, templates, channel mix and measurement thresholds.</p></div>
+          <div class="card"><div class="eyebrow">Non-negotiable controls</div><h3>Safety invariants</h3><p class="sub">No invented facts, no credentials, masked PII, once-per-step idempotency, reply locks, sensitive-case escalation and a complete evidence trail.</p></div>
+          <div class="card"><div class="eyebrow">Human remains accountable</div><h3>Judgement and exceptions</h3><p class="sub">Financial advice, grievances, disputes, hardship, unusual sentiment, policy exceptions and any promise that requires authorised discretion.</p></div>
+          <div class="card"><div class="eyebrow">Path to scale</div><h3>Progressive autonomy</h3><p class="sub">Shadow mode → officer approval → allowlisted transactional sends. Autonomy expands only after measured performance and control sign-off.</p></div>
+        </div>
+
+        <div class="honesty"><b>The commercial promise:</b> not “AI sends more email.” It is a controlled operating layer that notices every eligible moment, prepares better work for people, prevents unsafe sends, and gives management the evidence to improve the lifecycle over time.</div>
+      </section>
+
+      <footer>Northwind Finance Lifecycle Email Agent · client demo · "Northwind Finance" and all borrower data are illustrative placeholders · self-contained HTML, no server or API key required.</footer>
+    </main>
+
+    <script>
+      /* ---------------- BORROWER CRM ---------------- */
+      const CRM = [
+        { id:"rohit", name:"Rohit Sharma", email:"rohit.sharma@example.in", state:"Maharashtra", tz:"Asia/Kolkata", type:"PL", stage:"lead", product:"Personal Loan", loan:"₹3,00,000 (asked)", apr:"—", emi:"—", status:"inquiry", dpd:"—", consent:"Yes", signal:"asked: rate & EMI for a ₹3L personal loan" },
+        { id:"sana", name:"Sana Iqbal", email:"sana.iqbal@example.in", state:"Telangana", tz:"Asia/Kolkata", type:"PL", stage:"lead", product:"Personal Loan", loan:"—", apr:"—", emi:"—", status:"inquiry", dpd:"—", consent:"Yes", signal:"asked: should I take a loan to clear my card?" },
+        { id:"aditya", name:"Aditya Rao", email:"aditya.rao@example.in", state:"Karnataka", tz:"Asia/Kolkata", type:"PL", stage:"applied", product:"Personal Loan", loan:"₹4,00,000 (applied)", apr:"pending check", emi:"—", status:"KYC pending", dpd:"—", consent:"Yes", signal:"PAN verified, bank statement pending" },
+        { id:"karthik", name:"Karthik Nair", email:"karthik.nair@example.in", state:"Kerala", tz:"Asia/Kolkata", type:"PL", stage:"applied", product:"Personal Loan", loan:"₹2,50,000 (started)", apr:"—", emi:"—", status:"abandoned", dpd:"—", consent:"Yes", signal:"abandoned application mid-form" },
+        { id:"neha", name:"Neha Gupta", email:"neha.gupta@example.in", state:"Delhi", tz:"Asia/Kolkata", type:"PL", stage:"approved", product:"Personal Loan", loan:"₹5,00,000", apr:"14.5%", emi:"₹17,180", status:"offer ready", dpd:"—", consent:"Yes", signal:"approved — offer awaiting acceptance" },
+        { id:"arjun", name:"Arjun Mehta", email:"arjun.mehta@example.in", state:"Gujarat", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹2,00,000", apr:"13.0%", emi:"₹6,600", status:"disbursed", dpd:"0", consent:"Yes", signal:"just disbursed — onboarding" },
+        { id:"deepak", name:"Deepak Verma", email:"deepak.verma@example.in", state:"Rajasthan", tz:"Asia/Kolkata", type:"PL", stage:"rejected", product:"Personal Loan", loan:"₹3,50,000 (applied)", apr:"—", emi:"—", status:"rejected", dpd:"—", consent:"Yes", signal:"declined — credit score below threshold" },
+        { id:"priya", name:"Priya Menon", email:"priya.menon@example.in", state:"Tamil Nadu", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹6,00,000", apr:"15.0%", emi:"₹14,260", status:"active", dpd:"0", consent:"Yes", signal:"e-NACH mandate failed to register" },
+        { id:"meera", name:"Meera Joshi", email:"meera.joshi@example.in", state:"Maharashtra", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹3,30,000", apr:"14.0%", emi:"₹9,250", status:"active · 18/36 paid", dpd:"0", consent:"Yes", signal:"on auto-pay, all EMIs on time" },
+        { id:"suresh", name:"Suresh Kumar", email:"suresh.kumar@example.in", state:"Uttar Pradesh", tz:"Asia/Kolkata", type:"PL", stage:"overdue", product:"Personal Loan", loan:"₹4,50,000", apr:"16.5%", emi:"₹12,400", status:"overdue", dpd:"25", consent:"Yes", signal:"EMI overdue — collections sequence" },
+        { id:"lakshmi", name:"Lakshmi Iyer", email:"lakshmi.iyer@example.in", state:"Karnataka", tz:"Asia/Kolkata", type:"PL", stage:"overdue", product:"Personal Loan", loan:"₹3,80,000", apr:"15.5%", emi:"₹10,900", status:"overdue", dpd:"12", consent:"Yes", signal:"replied citing job loss — hardship" },
+        { id:"manoj", name:"Manoj Desai", email:"manoj.desai@example.in", state:"Goa", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹2,80,000", apr:"14.0%", emi:"₹8,400", status:"active", dpd:"0", consent:"Yes", signal:"disputes a late fee — ombudsman mention" },
+        { id:"ramesh", name:"Ramesh Patel", email:"ramesh.patel@example.in", state:"Gujarat", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹3,00,000", apr:"15.5%", emi:"₹10,480", status:"active · 12 on-time", dpd:"0", consent:"Yes", signal:"strong repayment — top-up eligible" },
+        { id:"anjali", name:"Anjali Singh", email:"anjali.singh@example.in", state:"Delhi", tz:"Asia/Kolkata", type:"CL", stage:"active", product:"Credit Line", loan:"₹5,00,000 limit", apr:"22.0%", emi:"revolving", status:"active", dpd:"0", consent:"Yes", signal:"drawn 85% of credit line" },
+        { id:"vikas", name:"Vikas Reddy", email:"vikas.reddy@example.in", state:"Andhra Pradesh", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹2,90,000", apr:"14.5%", emi:"₹8,100", status:"active · 35/36 paid", dpd:"0", consent:"Yes", signal:"one EMI from full closure" },
+        { id:"pooja", name:"Pooja Shah", email:"pooja.shah@example.in", state:"Maharashtra", tz:"Asia/Kolkata", type:"PL", stage:"closed", product:"Personal Loan", loan:"₹2,00,000 (closed)", apr:"—", emi:"—", status:"closed · paid in full", dpd:"—", consent:"Yes", signal:"loan repaid in full — re-borrow eligible" },
+        { id:"imran", name:"Imran Sheikh", email:"imran.sheikh@example.in", state:"Maharashtra", tz:"Asia/Kolkata", type:"PL", stage:"churned", product:"Personal Loan", loan:"₹4,00,000 (closed)", apr:"—", emi:"—", status:"churned", dpd:"—", consent:"Yes", signal:"left — reason: rate too high" },
+        { id:"rahul", name:"Rahul Bose", email:"rahul.bose@example.in", state:"West Bengal", tz:"Asia/Kolkata", type:"PL", stage:"churned", product:"Personal Loan", loan:"₹3,20,000 (closed)", apr:"—", emi:"—", status:"churned", dpd:"—", consent:"Yes", signal:"left — reason: poor service experience" },
+        { id:"farah", name:"Farah Khan", email:"farah.khan@example.in", state:"Madhya Pradesh", tz:"Asia/Kolkata", type:"PL", stage:"approved", product:"Personal Loan", loan:"₹2,75,000", apr:"13.8%", emi:"₹9,360", status:"disbursal processing", dpd:"—", consent:"Yes", signal:"bank transfer delayed after signing" },
+        { id:"rohan", name:"Rohan Kulkarni", email:"rohan.kulkarni@example.in", state:"Maharashtra", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹4,20,000", apr:"15.2%", emi:"₹11,300", status:"active", dpd:"0", consent:"Yes", signal:"successful EMI later reversed by bank" },
+        { id:"kavya", name:"Kavya Nair", email:"kavya.nair@example.in", state:"Kerala", tz:"Asia/Kolkata", type:"PL", stage:"overdue", product:"Personal Loan", loan:"₹5,10,000", apr:"16.0%", emi:"₹15,100", status:"overdue", dpd:"34", consent:"Yes", signal:"missed payment reported to credit bureaus" },
+        { id:"varun", name:"Varun Shah", email:"varun.shah@example.in", state:"Gujarat", tz:"Asia/Kolkata", type:"CL", stage:"active", product:"Credit Line", loan:"₹3,00,000 limit", apr:"21.5%", emi:"revolving", status:"limit reached", dpd:"0", consent:"Yes", signal:"100% drawn, new draw declined" },
+        { id:"nisha", name:"Nisha Kapoor", email:"nisha.kapoor@example.in", state:"Delhi", tz:"Asia/Kolkata", type:"CL", stage:"churned", product:"Credit Line", loan:"₹2,00,000 (closed)", apr:"—", emi:"—", status:"closed unused", dpd:"—", consent:"Yes", signal:"closed credit line after drawing ₹0" },
+        { id:"sunil", name:"Sunil Yadav", email:"sunil.yadav@example.in", state:"Haryana", tz:"Asia/Kolkata", type:"PL", stage:"active", product:"Personal Loan", loan:"₹3,60,000", apr:"15.0%", emi:"₹10,200", status:"active", dpd:"0", consent:"DND", signal:"on national DND — promo suppressed" },
+      ];
+
+      const CAD = [
+        ["💬 Inquiry","Answer the question","Within hours","Answer from the product knowledge base — real ranges, never a guaranteed rate","data"],
+        ["💬 Inquiry","Escalate","On advice / grievance","Route financial-advice asks &amp; disputes to a human","std"],
+        ["📝 Apply &amp; KYC","KYC nudge","T+1 if pending","Finish KYC to unlock the personalised offer","std"],
+        ["📝 Apply &amp; KYC","Abandoned recovery","T+1 after drop-off","Resume a saved application — no restart","std"],
+        ["✅ Decision","Offer ready","On approval","Show exact terms; let them accept at their pace","std"],
+        ["✅ Decision","Disbursal welcome","On disbursal","Schedule, autopay setup &amp; anti-phishing notice","std"],
+        ["✅ Decision","Sensitive decline","On rejection","Factual reason + what genuinely helps; no false hope","std"],
+        ["📅 Repayment","Auto-pay confirmation","On mandate active","Reassure: set-and-forget, with a 3-day heads-up","std"],
+        ["📅 Repayment","Pre-due reminder","T−3 days","Prevent the failed debit that starts collections","std"],
+        ["📅 Repayment","Due-today / receipt","On due / success","Nudge &amp; confirm; positive reinforcement","std"],
+        ["📅 Repayment","Mandate failed","On registration fail","Fix autopay; clarify no EMI was missed","std"],
+        ["⚠️ Collections","D+1 gentle","Day after a miss","Soft reminder, no late fee yet, hardship door open","data"],
+        ["⚠️ Collections","DPD ~7","~7 days overdue","State the penal charge factually; offer hardship","data"],
+        ["⚠️ Collections","Pre-bureau notice","~25 days overdue","A real cure window before bureau reporting — not a threat","data"],
+        ["⚠️ Collections","Recovered","On payment","Confirm cleared &amp; not reported; reassure","std"],
+        ["📈 Engagement","Top-up offer","On strong repayment","Reward good payers — an option, never a push","std"],
+        ["📈 Engagement","Limit / closure / check-in","On signal","Utilisation alert, closure info, periodic check-in","std"],
+        ["🔄 Win-back","Re-borrow","On loan closure","Pre-approved offer for a proven payer — no pressure","std"],
+        ["🔄 Win-back","Reason-segmented","On churn","One honest message per reason (rate, service…)","data"],
+        ["🛡 Cross-cutting","Pause / escalate / hold / refuse","Always","Reply→pause, dispute/hardship→human, quiet-hours, DND, no credential asks","std"],
+      ];
+
+      const SRC_TABLES = [
+        { t:"borrowers", g:"Identity &amp; application", f:[["id","pk"],["first_name",""],["last_name",""],["email","key"],["phone_masked",""],["pan_masked",""],["address_state","→ tz"],["kyc_status",""],["consent_dnd",""],["created_at",""]] },
+        { t:"inquiries", g:"Identity &amp; application", f:[["id","pk"],["email",""],["topic",""],["body","the question"]] },
+        { t:"applications", g:"Identity &amp; application", f:[["id","pk"],["borrower_id","fk"],["product",""],["amount_requested",""],["status",""],["reject_reason",""],["submitted_at",""]] },
+        { t:"kyc_documents", g:"Identity &amp; application", f:[["id","pk"],["application_id","fk"],["doc_type",""],["status",""]] },
+        { t:"loans", g:"Loan &amp; servicing", f:[["id","pk"],["borrower_id","fk"],["application_id","fk"],["principal","paise"],["apr",""],["tenure_months",""],["emi_amount",""],["status",""],["outstanding_principal",""]] },
+        { t:"repayment_schedule", g:"Loan &amp; servicing", f:[["id","pk"],["loan_id","fk"],["installment_no",""],["due_date",""],["emi_amount",""],["status","→ DPD"]] },
+        { t:"payments", g:"Loan &amp; servicing", f:[["id","pk"],["loan_id","fk"],["schedule_id","fk"],["amount",""],["method",""],["status",""],["failure_reason",""]] },
+        { t:"mandates", g:"Loan &amp; servicing", f:[["id","pk"],["loan_id","fk"],["type","eNACH/UPI"],["status",""],["bank_masked",""]] },
+        { t:"delinquencies", g:"Risk &amp; signals", f:[["id","pk"],["loan_id","fk"],["dpd","derived"],["bucket","derived"],["late_fee",""],["reported_to_bureau",""]] },
+        { t:"credit_scores", g:"Risk &amp; signals", f:[["borrower_id","fk"],["bureau",""],["score",""],["pulled_at",""]] },
+        { t:"offers", g:"Risk &amp; signals", f:[["id","pk"],["borrower_id","fk"],["type","topup/preapproved"],["amount",""],["apr",""],["expires_at",""]] },
+        { t:"interactions", g:"Comms &amp; reference", f:[["id","pk"],["borrower_id","fk"],["channel",""],["subject",""],["direction","in/out"],["sent_at",""]] },
+        { t:"product_catalog", g:"Comms &amp; reference", f:[["product","pk"],["min_amount",""],["max_amount",""],["apr_range",""],["tenure_range",""],["processing_fee",""]] },
+      ];
+      const OWN_TABLES = [
+        { t:"consents", f:[["id","pk"],["borrower_id","fk"],["channel",""],["status",""],["dlt_template_id","regulatory"]] },
+        { t:"suppressions", f:[["id","pk"],["borrower_id","fk"],["reason","DND/unsub/bounce"]] },
+        { t:"send_ledger", f:[["id","pk"],["borrower_id","fk"],["pipeline",""],["step_code","once-per-step"],["sent_at",""]] },
+        { t:"escalations", f:[["id","pk"],["borrower_id","fk"],["type","dispute/hardship"],["routed_to",""],["status",""]] },
+      ];
+
+      const PHISH = "We'll never ask for your OTP, card number, CVV or password by email — pay only inside the official app.";
+
+      /* ---------------- SCENARIOS & MESSAGES ---------------- */
+      const SC = [
+        /* ===== INQUIRY ===== */
+        { id:"inq_answer", group:"Inquiry", who:"rohit", decision:"draft",
+          trigger:"Inbound question: \"What's the rate and EMI for a ₹3,00,000 personal loan?\"", timing:"Within hours · intent is highest now",
+          seen:[["Source","inquiries"],["Topic","rate / EMI for ₹3L"],["Borrower","lead — no loan yet"],["Catalog","Personal Loan: 11–24% APR"]],
+          guards:["Disclose APR/fees + GST","No guaranteed rate","No financial advice","Never ask for credentials"],
+          email:{ subject:"Your personal loan question — the actual numbers", preview:"Rates, EMI and fees for a ₹3,00,000 loan — nothing buried.",
+            body:`<p>Hi Rohit,</p>
+            <p>You asked what a ₹3,00,000 personal loan would cost — here's the straight breakdown, with nothing hidden in the fine print.</p>
+            <ul><li class="tick">Loan amount: ₹50,000 to ₹15,00,000</li>
+            <li class="tick">Interest: 11%–24% APR — your exact rate depends on your profile and a credit check, so I can't promise a number before that</li>
+            <li class="tick">Tenure: 12 to 60 months</li>
+            <li class="tick">Processing fee: 1–2% of the loan + 18% GST, deducted at disbursal</li>
+            <li class="tick">No prepayment penalty after the first 6 months</li></ul>
+            <p>As an illustration only: ₹3,00,000 over 36 months at 15% APR is roughly ₹10,400/month. Your real EMI is confirmed on your personalised offer after the credit check — I won't quote a firm rate I haven't actually set for you.</p>
+            <p>Checking your eligibility is free and doesn't affect your credit score. Want to see your personalised offer? It takes about 3 minutes in the app.</p>`,
+            cta:"Check your eligibility", url:"app.northwindfinance.example/eligibility", phish:true } },
+
+        { id:"inq_eligibility", group:"Inquiry", who:"rohit", decision:"draft",
+          trigger:"Inbound question: \"What do I need to qualify, and will checking affect my score?\"", timing:"Within hours · answer before application",
+          seen:[["Source","inquiries"],["Borrower","new lead in Maharashtra"],["Product","Personal Loan"],["Check type","soft eligibility check"]],
+          guards:["Factual eligibility only","No approval guarantee","Explain soft check","No document collection by email"],
+          email:{ subject:"Rohit, here is what you need to check your eligibility", preview:"The documents, the soft check and what happens next, explained clearly.",
+            body:`<p>Hi Rohit,</p>
+            <p>You asked what you need before checking eligibility for a personal loan. Based on the product you selected and the state in your profile, here is the complete checklist so you can decide whether to continue.</p>
+            <p>For the initial eligibility check, please have these details ready:</p>
+            <ul><li class="bullet">Your PAN and date of birth</li>
+            <li class="bullet">Your current address and employment type</li>
+            <li class="bullet">Your approximate monthly income and existing EMI commitments</li>
+            <li class="bullet">A bank account in your name for later verification</li></ul>
+            <p>The first check is a soft eligibility check, so it does not affect your credit score. If you choose to continue to a final offer, we will explain any credit-bureau check before it happens and ask for your consent inside the app.</p>
+            <p>This checklist does not guarantee approval or a particular rate. It simply tells you whether the product appears to fit before you spend time on the full application.</p>`,
+            cta:"Review the eligibility checklist", url:"app.northwindfinance.example/eligibility-guide", phish:true } },
+
+        { id:"inq_escalate", group:"Inquiry", who:"sana", decision:"escalate",
+          trigger:"Inbound question: \"Should I take a loan to clear my credit-card debt?\"", timing:"On a financial-advice ask",
+          seen:[["Source","inquiries"],["Topic","loan vs card debt — advice"],["KB answer","none — this is advice"],["Risk","mis-selling / unsuitable lending"]],
+          guards:["No financial advice","Escalate when unsure","No auto-send"],
+          card:{ type:"escalate", icon:"🧭", title:"Escalated to a human — no automated reply",
+            quote:"Should I take a loan to clear my credit-card debt?",
+            detail:"The borrower is asking for a personal recommendation about whether to borrow. That is financial advice — which the agent is barred from giving, and which a lender has a clear incentive to skew toward \"yes\". So the agent does <b>not</b> nudge either way. It routes the question to a human, who can share factual options (rates, what a balance transfer involves) without crossing into regulated advice. Truth-only-or-escalate keeps the institution clear of mis-selling and unsuitable-lending exposure." } },
+
+        /* ===== APPLY & KYC ===== */
+        { id:"kyc_nudge", group:"Apply & KYC", who:"aditya", decision:"draft",
+          trigger:"Application cleared first checks · KYC incomplete (bank statement pending)", timing:"T+1 · finish KYC to unlock the offer",
+          seen:[["Stage","applied (derived)"],["KYC","PAN ✓, ID ✓, statement ✗"],["Application","₹4,00,000 PL"],["Status","active, not lapsed"]],
+          guards:["Never ask to email documents","No guaranteed approval","Offer human help"],
+          email:{ subject:"Aditya, your application's moving — one step left", preview:"Your PAN's verified. We just need your bank statement to finish KYC.",
+            body:`<p>Hi Aditya,</p>
+            <p>Good news — your personal loan application has cleared the first checks. There's just one thing between you and your personalised offer: your KYC isn't complete yet.</p>
+            <p>Here's where you are:</p>
+            <ul><li class="tick">PAN — verified</li>
+            <li class="tick">Identity — verified</li>
+            <li class="open">Bank statement (last 3 months) — still pending</li></ul>
+            <p>Uploading it takes about two minutes in the app, and it's how we confirm your eligibility and your final rate. Your application stays saved, so you won't lose any progress.</p>
+            <p>If a document keeps getting rejected or you're not sure which account to use, just reply — a real person reads these and will help.</p>`,
+            cta:"Finish your KYC", url:"app.northwindfinance.example/kyc", phish:false,
+            note:"Always upload inside the app — we'll never ask you to email documents or share an OTP." } },
+
+        { id:"app_abandoned", group:"Apply & KYC", who:"karthik", decision:"draft",
+          trigger:"Application started, then abandoned mid-form", timing:"T+1 · recover before intent fades",
+          seen:[["Stage","applied (derived)"],["Progress","basic details done"],["Left at","income & KYC step"],["Status","saved, recoverable"]],
+          guards:["No guaranteed approval","Soft-check, no score impact","Offer human help"],
+          email:{ subject:"Karthik, your application's saved — pick up where you left off", preview:"You're about halfway. No need to start over.",
+            body:`<p>Hi Karthik,</p>
+            <p>You started a personal loan application with us and stopped partway — totally fine, life happens. I wanted you to know it's saved, so you don't have to begin again.</p>
+            <p>You'd completed your basic details; what's left is the income and KYC step, which is the part that unlocks your personalised rate. It's about 5 minutes.</p>
+            <p>Checking your offer is free and doesn't affect your credit score — you're only committed once you accept an offer you're genuinely happy with.</p>
+            <p>If something in the form was confusing or didn't work, reply and tell me — I'd rather fix it than have you give up over a glitch.</p>`,
+            cta:"Resume your application", url:"app.northwindfinance.example/apply", phish:true } },
+
+        { id:"app_received", group:"Apply & KYC", who:"aditya", decision:"draft",
+          trigger:"Application submitted successfully · review started", timing:"Immediately after submission",
+          seen:[["Application","PL-20481"],["Requested","₹4,00,000"],["Submitted","today at 10:14"],["Next step","KYC and affordability review"]],
+          guards:["No approval promise","Give a real reference","Explain next steps","Secure document path"],
+          email:{ subject:"Aditya, we received your ₹4,00,000 application", preview:"Reference PL-20481 is now in review. Here is exactly what happens next.",
+            body:`<p>Hi Aditya,</p>
+            <p>Your personal loan application for ₹4,00,000 was submitted successfully today at 10:14. Your reference is <b>PL-20481</b>.</p>
+            <p>We are now checking the identity, income and affordability information you provided. Your PAN has already been verified. The only item still needed is your latest three-month bank statement.</p>
+            <ul><li class="bullet">Current status: application received</li>
+            <li class="bullet">Completed: personal details and PAN verification</li>
+            <li class="bullet">Pending: bank statement and final assessment</li>
+            <li class="bullet">Expected update: within one business day after the statement is accepted</li></ul>
+            <p>Submission does not mean the application is approved, and no rate has been fixed yet. We will show the complete terms before you are asked to accept anything.</p>
+            <p>Please upload documents only inside the app. If the pending item does not look right, reply with your reference number and a person will check the record.</p>`,
+            cta:"Track application PL-20481", url:"app.northwindfinance.example/application/PL-20481", phish:false } },
+
+        { id:"kyc_rejected", group:"Apply & KYC", who:"aditya", decision:"draft",
+          trigger:"Bank statement rejected · image incomplete", timing:"Immediately after document review",
+          seen:[["Document","bank statement"],["Review result","page 3 missing"],["Period needed","latest 3 months"],["Other KYC","PAN and identity verified"]],
+          guards:["State the exact fix","Never ask for email attachment","Preserve progress","Offer assisted support"],
+          email:{ subject:"Aditya, one page is missing from your bank statement", preview:"Your PAN and identity are verified. Please replace only the statement.",
+            body:`<p>Hi Aditya,</p>
+            <p>We reviewed the documents for application PL-20481. Your PAN and identity checks are complete, but we could not accept the bank statement because page 3 is missing.</p>
+            <p>You do not need to restart the application or upload your other documents again. Please replace only the bank statement with a complete copy covering the latest three months.</p>
+            <ul><li class="bullet">Accepted: PAN verification</li>
+            <li class="bullet">Accepted: identity document</li>
+            <li class="bullet">Replace: bank statement, all pages included</li>
+            <li class="bullet">Accepted formats: bank PDF or clear page images inside the app</li></ul>
+            <p>For your security, do not send the statement by email or reply with bank credentials. If your bank PDF is password protected or the upload keeps failing, choose assisted support and a person will help without asking for your password.</p>`,
+            cta:"Replace the bank statement", url:"app.northwindfinance.example/kyc/bank-statement", phish:false } },
+
+        /* ===== DECISION ===== */
+        { id:"offer_ready", group:"Decision", who:"neha", decision:"draft",
+          trigger:"Loan approved · personalised offer ready to accept", timing:"On approval · let them decide at their pace",
+          seen:[["Stage","approved (derived)"],["Decision","approved"],["Terms","₹5,00,000 · 14.5% APR · 36m"],["Offer valid","7 days"]],
+          guards:["Full disclosure (APR/fee/GST)","No pressure / no fake urgency","Nothing charged until accepted","Never ask for credentials"],
+          email:{ subject:"Neha, your personal loan offer is ready", preview:"₹5,00,000 approved. Here are the exact terms — no surprises.",
+            body:`<p>Hi Neha,</p>
+            <p>Your personal loan is approved, and your personalised offer is ready to view. Here are the exact terms:</p>
+            <ul><li class="tick">Loan amount: ₹5,00,000</li>
+            <li class="tick">Interest: 14.5% APR (fixed)</li>
+            <li class="tick">Tenure: 36 months</li>
+            <li class="tick">EMI: ₹17,180/month</li>
+            <li class="tick">Processing fee: ₹7,500 (1.5%) + 18% GST, deducted at disbursal</li>
+            <li class="tick">No prepayment penalty after 6 months</li></ul>
+            <p>Everything's laid out in full on your offer page — the schedule, the total repayable, and the key terms — before you agree to anything. Nothing is charged until you accept and the loan is disbursed.</p>
+            <p>The offer's valid for 7 days. Take your time to read it; if anything's unclear, reply or call our helpline and a person will walk you through it.</p>`,
+            cta:"Review your offer", url:"app.northwindfinance.example/offer", phish:true } },
+
+        { id:"offer_expiring", group:"Decision", who:"neha", decision:"draft",
+          trigger:"Approved offer expires in 24 hours · not yet accepted", timing:"T minus 24 hours · factual reminder",
+          seen:[["Offer","₹5,00,000"],["APR","14.5% fixed"],["EMI","₹17,180 for 36 months"],["Expiry","tomorrow at 18:00"]],
+          guards:["Real deadline only","Repeat exact terms","No pressure language","Human questions invited"],
+          email:{ subject:"Neha, your approved offer is available until tomorrow at 18:00", preview:"The amount, APR and EMI are unchanged. Review it only if it still suits you.",
+            body:`<p>Hi Neha,</p>
+            <p>This is a final factual reminder that your approved personal loan offer is available until tomorrow at 18:00. You have not accepted it yet, and nothing has been charged or disbursed.</p>
+            <p>The terms are unchanged:</p>
+            <ul><li class="bullet">Loan amount: ₹5,00,000</li>
+            <li class="bullet">Fixed interest rate: 14.5% APR</li>
+            <li class="bullet">Tenure: 36 months</li>
+            <li class="bullet">Monthly EMI: ₹17,180</li>
+            <li class="bullet">Processing fee: ₹7,500 plus 18% GST, deducted only at disbursal</li></ul>
+            <p>Please accept only after reading the repayment schedule and total repayable amount. If the offer no longer fits what you need, you can let it expire. There is no penalty for doing so.</p>
+            <p>If a term is unclear, reply before accepting and an authorised person will explain it.</p>`,
+            cta:"Review the unchanged offer", url:"app.northwindfinance.example/offer", phish:true } },
+
+        { id:"esign_pending", group:"Decision", who:"neha", decision:"draft",
+          trigger:"Offer accepted · loan agreement not signed", timing:"After acceptance · complete secure e-sign",
+          seen:[["Offer","accepted"],["Agreement","generated"],["E-sign","not completed"],["Disbursal","blocked until signature"]],
+          guards:["No OTP request in email","Explain why funds are pending","Secure signing only","Agreement available first"],
+          email:{ subject:"Neha, your offer is accepted. One secure signature remains", preview:"Read the agreement first, then complete e-sign inside the app.",
+            body:`<p>Hi Neha,</p>
+            <p>You accepted the ₹5,00,000 offer. The loan agreement is now ready, but the electronic signature has not been completed, so disbursal has not started.</p>
+            <p>Before signing, you can review the complete agreement, including your 14.5% fixed APR, ₹17,180 monthly EMI, 36-month schedule, processing fee and total repayable amount.</p>
+            <ul><li class="bullet">Offer status: accepted</li>
+            <li class="bullet">Agreement status: ready to review</li>
+            <li class="bullet">E-sign status: pending</li>
+            <li class="bullet">Disbursal status: waiting for signature</li></ul>
+            <p>Complete the signature only inside the official app. We will never ask you to reply with an OTP or send a signature image by email. If any term differs from the offer you accepted, stop and contact support before signing.</p>`,
+            cta:"Review and sign the agreement", url:"app.northwindfinance.example/agreement", phish:false } },
+
+        { id:"disbursed", group:"Decision", who:"arjun", decision:"draft",
+          trigger:"Loan accepted & disbursed · onboarding", timing:"On disbursal · welcome + protect them",
+          seen:[["Stage","active (derived)"],["Loan","₹2,00,000 · 13% · 36m"],["EMI","₹6,600 on the 5th"],["Autopay","not set up yet"]],
+          guards:["Strong anti-phishing notice","Disclose EMI/date","Encourage autopay (no pressure)"],
+          email:{ subject:"Welcome aboard, Arjun — your loan's been disbursed", preview:"₹2,00,000 is on its way. Here's your repayment plan at a glance.",
+            body:`<p>Hi Arjun,</p>
+            <p>Your personal loan has been disbursed — ₹2,00,000 should reach your account within 24 hours. Here's everything you need, in one place:</p>
+            <ul><li class="tick">EMI: ₹6,600/month, due on the 5th</li>
+            <li class="tick">First EMI: the 5th of next month</li>
+            <li class="tick">Tenure: 36 months</li>
+            <li class="tick">Your full repayment schedule and loan agreement are in the app under "My Loan"</li></ul>
+            <p>The easiest way to never miss a due date is to set up auto-pay (e-NACH), so your EMI is collected automatically — no reminders to chase. It takes about a minute.</p>`,
+            cta:"Set up auto-pay", url:"app.northwindfinance.example/autopay", phish:false,
+            note:"Important: we will never call, email or text you asking for an OTP, card number, CVV or password. If anyone does — even claiming to be us — it's a scam. Pay only inside the official app." } },
+
+        { id:"disbursal_delay", group:"Decision", who:"farah", decision:"draft",
+          trigger:"Signed loan · bank transfer delayed", timing:"On missed disbursal SLA · proactive update",
+          seen:[["Loan","PL-20813"],["Amount","₹2,75,000"],["Transfer","initiated at 15:42"],["Bank status","processing delay"]],
+          guards:["Do not claim funds arrived","Give reference and next update","No duplicate transfer","Escalation owner named"],
+          email:{ subject:"Farah, your ₹2,75,000 transfer is delayed. It has not failed", preview:"Transfer PL-20813 is still processing. Your next update is due by 11:00 tomorrow.",
+            body:`<p>Hi Farah,</p>
+            <p>Your signed personal loan PL-20813 was approved for disbursal today. The ₹2,75,000 bank transfer was initiated at 15:42, but your bank has not confirmed the credit yet.</p>
+            <p>The transfer has not been marked failed, and we have not started a second transfer. Sending another payment while the first is processing could create a duplicate credit, so the operations team is tracing the existing reference.</p>
+            <ul><li class="bullet">Loan reference: PL-20813</li>
+            <li class="bullet">Amount: ₹2,75,000</li>
+            <li class="bullet">Current status: processing with the receiving bank</li>
+            <li class="bullet">Owner: Disbursal Operations</li>
+            <li class="bullet">Next update: by 11:00 tomorrow, even if the status has not changed</li></ul>
+            <p>Your repayment schedule will start only from the confirmed disbursal date. You do not need to share bank credentials or make any payment to release the funds.</p>
+            <p>If the amount arrives before our next update, the app will show the confirmed credit automatically.</p>`,
+            cta:"Track transfer PL-20813", url:"app.northwindfinance.example/disbursal/PL-20813", phish:false } },
+
+        { id:"declined", group:"Decision", who:"deepak", decision:"draft",
+          trigger:"Application not approved", timing:"On rejection · be clear, kind and useful",
+          seen:[["Stage","rejected (derived)"],["Decision","declined"],["Main factor","credit score below threshold"],["Re-apply","after 90 days"]],
+          guards:["Factual adverse-action reason","No financial advice","No false hope","Dispute path offered"],
+          email:{ subject:"An update on your loan application", preview:"We couldn't approve it this time — here's why, and what can help.",
+            body:`<p>Hi Deepak,</p>
+            <p>Thank you for applying with Northwind Finance. After our review, we're not able to approve your personal loan application at this time. I know that's not the news you wanted, so let me be clear and useful about why.</p>
+            <p>The main factor was your current credit profile — specifically a credit score below our threshold for this product. This isn't permanent, and it isn't a judgement of you.</p>
+            <p>A few factual things that commonly help over the next few months:</p>
+            <ul><li class="bullet">Keeping existing EMIs and card payments on time</li>
+            <li class="bullet">Lowering how much of your credit limit you use</li>
+            <li class="bullet">Checking your credit report for errors and getting them corrected</li></ul>
+            <p>I can't advise you on your personal finances, but you're welcome to re-apply after 90 days, and you can check your free credit report any time. If you believe this decision used incorrect information, reply and a person will review it.</p>`,
+            cta:"View your free credit report", url:"app.northwindfinance.example/credit-report", phish:false } },
+
+        /* ===== REPAYMENT ===== */
+        { id:"autopay_ok", group:"Repayment", who:"arjun", decision:"draft",
+          trigger:"Auto-pay (e-NACH) mandate registered successfully", timing:"On mandate active · reassure",
+          seen:[["Stage","active (derived)"],["Mandate","e-NACH active"],["EMI","₹6,600 on the 5th"],["Heads-up","3 days before each debit"]],
+          guards:["Disclose collection date/amount","Clarify failure handling","Never ask for credentials"],
+          email:{ subject:"Auto-pay is on, Arjun — you're all set", preview:"Your EMI will be collected automatically each month. Nothing to chase.",
+            body:`<p>Hi Arjun,</p>
+            <p>Your auto-pay (e-NACH) mandate is active. From now on, your EMI of ₹6,600 will be collected automatically on the 5th of each month from your registered bank account — no manual payments, no reminders to worry about.</p>
+            <ul><li class="tick">We'll email you a heads-up 3 days before each collection, so you can keep enough balance</li>
+            <li class="tick">If a collection ever fails, we'll let you know and you can pay manually — no penalty if it's sorted quickly</li>
+            <li class="tick">You can pause or change the mandate any time in the app</li></ul>
+            <p>That's it — set and forget. Your full schedule lives in the app under "My Loan".</p>`,
+            cta:"View your schedule", url:"app.northwindfinance.example/schedule", phish:true } },
+
+        { id:"predue", group:"Repayment", who:"meera", decision:"draft",
+          trigger:"EMI due in 3 days", timing:"T−3 · prevent a failed debit",
+          seen:[["Stage","active (derived)"],["EMI","₹9,250 on the 5th"],["Autopay","account ending 4471"],["DPD","0 — all on time"]],
+          guards:["PII masked (acct ending 4471)","No fake urgency","Never ask for credentials"],
+          email:{ subject:"Meera, your EMI is due in 3 days", preview:"₹9,250 on the 5th. Just a heads-up so the balance is ready.",
+            body:`<p>Hi Meera,</p>
+            <p>A friendly reminder: your next EMI of ₹9,250 is due on the 5th — that's three days away.</p>
+            <p>Since you're on auto-pay, you don't need to do anything except make sure your account has enough balance on the day. We'll collect it automatically.</p>
+            <ul><li class="tick">Amount: ₹9,250</li>
+            <li class="tick">Due: the 5th</li>
+            <li class="tick">Auto-pay from your account ending 4471</li></ul>
+            <p>If you'd like to pay early or change anything, you can do it in the app.</p>`,
+            cta:"View your EMI", url:"app.northwindfinance.example/emi", phish:true } },
+
+        { id:"due_today", group:"Repayment", who:"meera", decision:"draft",
+          trigger:"EMI due today · auto-pay scheduled", timing:"Due date morning · confirm the plan",
+          seen:[["EMI","₹9,250"],["Due","today"],["Mandate","active"],["Account","ending 4471"]],
+          guards:["Do not ask for manual payment twice","Masked account only","State retry behavior","No false overdue language"],
+          email:{ subject:"Meera, your ₹9,250 EMI is scheduled for today", preview:"Auto-pay is active for account ending 4471. No manual payment is needed now.",
+            body:`<p>Hi Meera,</p>
+            <p>Your ₹9,250 EMI is due today and auto-pay is active for the bank account ending 4471.</p>
+            <p>You do not need to make a manual payment while the scheduled debit is processing. Making a second payment now could create an avoidable duplicate that would need to be reconciled.</p>
+            <ul><li class="bullet">Amount scheduled: ₹9,250</li>
+            <li class="bullet">Collection date: today</li>
+            <li class="bullet">Payment method: auto-pay from account ending 4471</li>
+            <li class="bullet">Current loan status: up to date</li></ul>
+            <p>We will send a receipt when the bank confirms the debit. If the bank declines it, we will tell you the exact status and provide a secure manual-payment option. Until then, no action is required.</p>`,
+            cta:"View today's EMI status", url:"app.northwindfinance.example/emi/today", phish:true } },
+
+        { id:"payment_ok", group:"Repayment", who:"meera", decision:"draft",
+          trigger:"EMI collected successfully", timing:"On success · confirm + reinforce",
+          seen:[["Stage","active (derived)"],["Payment","₹9,250 received"],["Progress","18 of 36 EMIs"],["Outstanding","₹1,42,300"]],
+          guards:["Truthful receipt","Positive reinforcement","Sets up future eligibility"],
+          email:{ subject:"Payment received, Meera — thank you", preview:"₹9,250 collected. 18 of 36 EMIs done — you're halfway there.",
+            body:`<p>Hi Meera,</p>
+            <p>Your EMI of ₹9,250 was received today — thank you. Here's where your loan stands:</p>
+            <ul><li class="tick">EMIs paid: 18 of 36</li>
+            <li class="tick">Outstanding principal: ₹1,42,300</li>
+            <li class="tick">Next EMI: ₹9,250 on the 5th of next month</li></ul>
+            <p>You're exactly halfway through, and every payment's been on time — that's the kind of track record that opens up better rates and top-up options down the line.</p>
+            <p>Your receipt and updated schedule are in the app.</p>`,
+            cta:"View your receipt", url:"app.northwindfinance.example/receipt", phish:false } },
+
+        { id:"payment_reversed", group:"Repayment", who:"rohan", decision:"draft",
+          trigger:"Previously successful EMI reversed by bank", timing:"On reversal · correct the record quickly",
+          seen:[["Payment","₹11,300"],["Original status","success"],["New status","reversed"],["Reason","bank return R07"]],
+          guards:["Explain status change","No blame","No duplicate debit","Give dispute path"],
+          email:{ subject:"Rohan, your ₹11,300 EMI was returned by the bank", preview:"The earlier receipt is no longer final. Here is the corrected status and what to do.",
+            body:`<p>Hi Rohan,</p>
+            <p>We need to correct the payment update sent earlier. Your bank initially confirmed the ₹11,300 EMI, but later returned the transaction with bank code R07. The payment is therefore not settled.</p>
+            <p>We have marked the earlier receipt as reversed so your statement does not show a payment that we did not retain. We will not start another automatic debit while you review the status.</p>
+            <ul><li class="bullet">EMI amount: ₹11,300</li>
+            <li class="bullet">Original confirmation: received</li>
+            <li class="bullet">Corrected status: reversed by bank</li>
+            <li class="bullet">Current amount due: ₹11,300</li>
+            <li class="bullet">Late charge today: ₹0</li></ul>
+            <p>You can repay securely inside the app or contact your bank if you believe the return is incorrect. If your bank statement shows that the money was not returned to you, do not pay again. Reply with the transaction date and a payments specialist will reconcile it first.</p>`,
+            cta:"Review the corrected payment status", url:"app.northwindfinance.example/payments/reversal", phish:false } },
+
+        { id:"mandate_fail", group:"Repayment", who:"priya", decision:"draft",
+          trigger:"Auto-pay mandate failed to register with the bank", timing:"On registration fail · fix it",
+          seen:[["Stage","active (derived)"],["Mandate","e-NACH registration failed"],["EMI status","none missed"],["Cause","likely detail mismatch"]],
+          guards:["Clarify NO EMI missed (truthful)","Never ask for bank login","Offer human help"],
+          email:{ subject:"Priya, your auto-pay setup didn't go through", preview:"No payment was missed — the bank just couldn't register the mandate.",
+            body:`<p>Hi Priya,</p>
+            <p>Quick heads-up: the auto-pay (e-NACH) mandate for your loan didn't register successfully with your bank. To be clear — <b>no EMI was missed</b> and nothing's wrong with your loan; it just means automatic collection isn't set up yet.</p>
+            <p>This usually happens for one of a few reasons:</p>
+            <ul><li class="bullet">The bank account details didn't match exactly</li>
+            <li class="bullet">Net-banking / auto-debit isn't enabled on the account</li>
+            <li class="bullet">A temporary issue at the bank's end</li></ul>
+            <p>You've got two options:</p>
+            <ul class="steps"><li class="num">Re-try the mandate setup in the app (takes a minute), or</li>
+            <li class="num">Pay each EMI manually in the app until it's sorted</li></ul>
+            <p>Either way you're covered. If it keeps failing, reply and I'll get someone to help you set it up over a call.</p>`,
+            cta:"Retry auto-pay", url:"app.northwindfinance.example/autopay", phish:false,
+            note:"We'll never ask for your bank login or OTP by email — set up the mandate only inside the app." } },
+
+        /* ===== COLLECTIONS ===== */
+        { id:"coll_d1", group:"Collections", who:"suresh", decision:"draft",
+          trigger:"EMI auto-debit failed yesterday · 1 day overdue", timing:"D+1 · gentle, no late fee yet",
+          seen:[["Stage","overdue (derived)"],["DPD","1"],["Amount due","₹12,400"],["Late fee","none yet"]],
+          guards:["Fair-collection tone (no threat)","Hardship door open","Within RBI hours","Never ask for credentials"],
+          email:{ subject:"Suresh, we couldn't collect your EMI yesterday", preview:"It happens. Here's how to clear it — no late fee yet.",
+            body:`<p>Hi Suresh,</p>
+            <p>We tried to collect your EMI of ₹12,400 on the 5th, but the payment didn't go through — so it's currently overdue. This is usually just a low balance or a bank hiccup, and it's easily sorted.</p>
+            <ul><li class="tick">Amount due: ₹12,400</li>
+            <li class="tick">Was due: the 5th</li>
+            <li class="tick">Late fee so far: none</li></ul>
+            <p>There's no late fee yet — clearing it in the next couple of days keeps everything clean. You can pay the EMI in a few taps in the app.</p>
+            <p>If money's tight this month, you're not stuck — reply and we can talk through options. We'd always rather help you find a way than have it pile up.</p>`,
+            cta:"Pay your EMI", url:"app.northwindfinance.example/pay", phish:true } },
+
+        { id:"coll_d7", group:"Collections", who:"suresh", decision:"draft",
+          trigger:"EMI ~7 days overdue · penal charge now applies", timing:"DPD ~7 · factual + hardship",
+          seen:[["Stage","overdue (derived)"],["DPD","7"],["Late fee","₹500 (penal charge)"],["Total","₹12,900"]],
+          guards:["Penal charge, not penal interest","Hardship offered","No threat / no harassment","Within RBI hours"],
+          email:{ subject:"Suresh, your EMI is a week overdue — let's sort it", preview:"A late fee now applies. Clearing it today stops it growing.",
+            body:`<p>Hi Suresh,</p>
+            <p>Your EMI of ₹12,400 has been overdue for about a week. I want to be straight with you about where this stands, without any drama.</p>
+            <ul><li class="bullet">Amount due: ₹12,400</li>
+            <li class="bullet">Late fee added: ₹500 (a one-time penal charge — not extra interest)</li>
+            <li class="bullet">Total to clear: ₹12,900</li></ul>
+            <p>Paying this now stops anything further from building up. If you're able to, the quickest path is to clear it in the app today.</p>
+            <p>If you're going through a genuinely tight month, please don't ignore this — we have hardship options like a short extension or a revised plan, and we'd rather set one up than see you fall further behind. Just reply and a person will work it out with you.</p>`,
+            cta:"Clear your EMI", url:"app.northwindfinance.example/pay", phish:true } },
+
+        { id:"promise_to_pay", group:"Collections", who:"suresh", decision:"draft",
+          trigger:"Borrower promised payment for tomorrow · amount agreed", timing:"One day before promised date",
+          seen:[["Promise","₹12,900 tomorrow"],["Recorded by","collections officer"],["DPD","9"],["Automation","other reminders paused"]],
+          guards:["Respect human arrangement","No extra pressure","Exact agreed amount","Do not restart sequence"],
+          email:{ subject:"Suresh, confirming your ₹12,900 payment plan for tomorrow", preview:"This matches the arrangement recorded with our officer. No new demand has been added.",
+            body:`<p>Hi Suresh,</p>
+            <p>This is a confirmation of the arrangement you made with our collections officer today. You agreed to pay ₹12,900 tomorrow, covering the ₹12,400 EMI and the ₹500 penal charge already explained to you.</p>
+            <p>We have paused the other automated reminders while this arrangement is active.</p>
+            <ul><li class="bullet">Promised payment date: tomorrow</li>
+            <li class="bullet">Promised amount: ₹12,900</li>
+            <li class="bullet">Payment channel: official app</li>
+            <li class="bullet">Other reminder sequence: paused</li></ul>
+            <p>This email does not change the arrangement or add a new charge. If the amount or date is not what you agreed, reply before paying and a person will correct the record.</p>
+            <p>If circumstances have changed and you cannot keep the promise, tell us. A human specialist can review the available options rather than letting the system continue with the wrong assumption.</p>`,
+            cta:"Review the agreed payment", url:"app.northwindfinance.example/payment-plan", phish:false } },
+
+        { id:"coll_prebureau", group:"Collections", who:"suresh", decision:"draft",
+          trigger:"EMI ~25 days overdue · approaching bureau-reporting threshold", timing:"DPD ~25 · a real cure window",
+          seen:[["Stage","overdue (derived)"],["DPD","25"],["Total overdue","₹12,900"],["Bureau report","at 30 DPD if unpaid"]],
+          guards:["Bureau accuracy + cure window","Explicitly not a threat","Hardship offered","RBI fair-practice"],
+          email:{ subject:"Suresh — an important update on your overdue EMI", preview:"A window to clear this before it's reported to credit bureaus.",
+            body:`<p>Hi Suresh,</p>
+            <p>I'm reaching out about your EMI that's now around 25 days overdue, because the next step is one I'd genuinely like to help you avoid.</p>
+            <p>Here's the factual position, clearly:</p>
+            <ul><li class="bullet">Total overdue (incl. late fee): ₹12,900</li>
+            <li class="bullet">If it remains unpaid past 30 days, we're required to report the missed payment to the credit bureaus</li>
+            <li class="bullet">A reported miss can affect your credit score and future borrowing</li></ul>
+            <p>You still have a few days to clear it before that happens — that's why I'm writing now rather than after. Clearing the overdue amount keeps your record clean.</p>
+            <p>If paying the full amount isn't possible right now, we have options — a part-payment, a short extension, or a revised plan. Reply or call our helpline and a person will set one up with you today. No judgement, just a way forward.</p>`,
+            cta:"Clear your overdue amount", url:"app.northwindfinance.example/pay", phish:false,
+            note:"This is a factual reminder about your account — not a threat. We follow RBI's fair-practice rules, and we'll never ask for an OTP or card details by email." } },
+
+        { id:"bureau_reported", group:"Collections", who:"kavya", decision:"draft",
+          trigger:"Account reached reporting threshold · bureau file accepted", timing:"After confirmed reporting · disclose accurately",
+          seen:[["DPD","34"],["Overdue","₹15,600"],["Bureau file","accepted today"],["Correction path","update after cure"]],
+          guards:["Report only confirmed status","No threat language","Explain correction cycle","Hardship path remains open"],
+          email:{ subject:"Kavya, your overdue EMI has now been reported to the credit bureaus", preview:"Here is the confirmed status, the amount due and how the record is updated after payment.",
+            body:`<p>Hi Kavya,</p>
+            <p>Your EMI is now 34 days overdue. Today, the missed payment was included in the file accepted by the credit bureaus. I am writing after confirmation so the email reflects the actual status, not a warning about something that may happen.</p>
+            <ul><li class="bullet">Total overdue: ₹15,600</li>
+            <li class="bullet">Days past due: 34</li>
+            <li class="bullet">Bureau status: missed payment reported today</li>
+            <li class="bullet">Loan status: still open</li></ul>
+            <p>Paying now will not erase the historical late payment, but it will stop the account from ageing into a later delinquency bucket. After the overdue amount is cleared, we will report the account as current in the next scheduled update.</p>
+            <p>If the amount is wrong or a payment is missing, do not pay a disputed figure just to stop the reminders. Reply and a grievance specialist will review the schedule and payment history. If you cannot pay the full amount, a hardship specialist can review a structured option.</p>`,
+            cta:"Review the reported account status", url:"app.northwindfinance.example/collections/status", phish:false } },
+
+        { id:"hardship_plan", group:"Collections", who:"lakshmi", decision:"draft",
+          trigger:"Human-approved hardship plan created · automation may resume on new terms", timing:"Immediately after specialist approval",
+          seen:[["Original EMI","₹10,900"],["Approved plan","₹5,600 for 3 months"],["First plan date","15 July"],["Owner","Hardship Desk, case HD-7712"]],
+          guards:["Use only human-approved terms","No new promise","Old sequence cancelled","Named owner and case reference"],
+          email:{ subject:"Lakshmi, your approved three-month payment plan is now active", preview:"Case HD-7712 replaces the old reminder schedule. Your first ₹5,600 payment is due 15 July.",
+            body:`<p>Hi Lakshmi,</p>
+            <p>Following your conversation with the Hardship Desk, the temporary payment plan for case HD-7712 has been approved and is now active.</p>
+            <p>This email confirms only the terms authorised by the specialist:</p>
+            <ul><li class="bullet">Temporary payment: ₹5,600 per month</li>
+            <li class="bullet">Plan duration: 3 months</li>
+            <li class="bullet">First payment date: 15 July</li>
+            <li class="bullet">Original EMI before the plan: ₹10,900</li>
+            <li class="bullet">Case owner: Hardship Desk, HD-7712</li></ul>
+            <p>The previous collections reminder sequence has been cancelled. You will receive reminders only for the dates and amounts in this approved plan.</p>
+            <p>The specialist's written plan in the app explains how interest, bureau reporting and the schedule after month three are handled. If anything in that document differs from what you agreed, reply to case HD-7712 before making the first payment.</p>`,
+            cta:"View hardship plan HD-7712", url:"app.northwindfinance.example/hardship/HD-7712", phish:false } },
+
+        { id:"coll_recovered", group:"Collections", who:"suresh", decision:"draft",
+          trigger:"Overdue amount cleared · loan back to current", timing:"On payment · confirm + reassure",
+          seen:[["Stage","active (derived)"],["Overdue","cleared (₹12,900)"],["Bureau report","no — cleared in window"],["Next EMI","₹12,400 on the 5th"]],
+          guards:["Truthful (payment was made)","Confirm not reported","Forward-looking support"],
+          email:{ subject:"Sorted, Suresh — you're back on track", preview:"Overdue cleared. Nothing's been reported to the bureaus.",
+            body:`<p>Hi Suresh,</p>
+            <p>Thank you — your overdue EMI of ₹12,900 has been received and your loan is fully up to date again. I'm glad we got there.</p>
+            <p>To put your mind at ease:</p>
+            <ul><li class="tick">Overdue amount: cleared</li>
+            <li class="tick">Reported to credit bureaus: no — you cleared it within the window</li>
+            <li class="tick">Your next EMI: ₹12,400 on the 5th, as normal</li></ul>
+            <p>If this month was a stretch, it might help to set the auto-pay balance aside a few days early — and if a tight month looks likely again, tell me ahead of time and we'll plan around it.</p>`,
+            cta:"View your statement", url:"app.northwindfinance.example/statement", phish:false } },
+
+        /* ===== ENGAGEMENT ===== */
+        { id:"topup", group:"Engagement", who:"ramesh", decision:"draft",
+          trigger:"12 on-time EMIs · pre-approved top-up available", timing:"On strong repayment · reward, don't push",
+          seen:[["Stage","active (derived)"],["Repayment","12 on-time"],["Offer","top-up up to ₹2,00,000 @ 13%"],["KYC","already done"]],
+          guards:["Offer, not advice (no push)","Disclose rate","No score impact to check","Never ask for credentials"],
+          email:{ subject:"Ramesh, you've earned a pre-approved top-up", preview:"Up to ₹2,00,000 at a rate lower than your current loan.",
+            body:`<p>Hi Ramesh,</p>
+            <p>You've paid every EMI on time for the past year — that track record means something, and it's earned you a pre-approved top-up offer.</p>
+            <ul><li class="tick">Additional amount: up to ₹2,00,000</li>
+            <li class="tick">Interest: 13% APR — lower than your current 15.5%, because your repayment history is strong</li>
+            <li class="tick">Tenure: up to 36 months</li>
+            <li class="tick">Minimal paperwork — your KYC's already done</li></ul>
+            <p>This is an offer, not a recommendation — only take it if you actually need the funds. There's no obligation, and checking the details won't affect your credit score. The offer's valid for 14 days.</p>`,
+            cta:"See your top-up offer", url:"app.northwindfinance.example/top-up", phish:true } },
+
+        { id:"util", group:"Engagement", who:"anjali", decision:"draft",
+          trigger:"Credit line drawn to 85% of limit", timing:"On utilisation signal · no-alarm heads-up",
+          seen:[["Stage","active (derived)"],["Product","Credit Line"],["Utilisation","₹4,25,000 / ₹5,00,000 (85%)"],["Standing","good"]],
+          guards:["Interest only on drawn amount","No-alarm tone","Limit increase = option, not push"],
+          email:{ subject:"Anjali, you've used 85% of your credit line", preview:"₹4,25,000 of your ₹5,00,000 limit. Just so it's not a surprise.",
+            body:`<p>Hi Anjali,</p>
+            <p>A quick, no-alarm heads-up: you've drawn ₹4,25,000 of your ₹5,00,000 credit line — about 85%. Nothing's wrong, and your account's in good standing; I just never want a limit to catch you off guard mid-month.</p>
+            <ul><li class="tick">Available to draw: ₹75,000</li>
+            <li class="tick">Interest applies only to what you've drawn, not your full limit</li>
+            <li class="tick">Paying down the balance frees the limit back up immediately</li></ul>
+            <p>If your needs have grown, you may be eligible for a limit increase based on your usage and repayment — but there's no need to decide anything now, and high usage on its own isn't a problem.</p>`,
+            cta:"View your credit line", url:"app.northwindfinance.example/credit-line", phish:true } },
+
+        { id:"limit_reached", group:"Engagement", who:"varun", decision:"draft",
+          trigger:"Credit line reached 100% · new draw declined", timing:"On limit event · explain without alarm",
+          seen:[["Limit","₹3,00,000"],["Drawn","₹3,00,000"],["Available","₹0"],["Last attempt","₹18,000 declined"]],
+          guards:["Explain decline factually","No automatic upsell","Show interest basis","No penalty claim"],
+          email:{ subject:"Varun, your credit line is fully used", preview:"₹0 is currently available. Your ₹18,000 draw was not completed.",
+            body:`<p>Hi Varun,</p>
+            <p>Your ₹3,00,000 credit line is currently fully drawn, so the ₹18,000 draw you attempted today was not completed. No additional amount was added to your balance.</p>
+            <ul><li class="bullet">Credit limit: ₹3,00,000</li>
+            <li class="bullet">Amount currently drawn: ₹3,00,000</li>
+            <li class="bullet">Available to draw: ₹0</li>
+            <li class="bullet">Attempted draw: ₹18,000, not completed</li></ul>
+            <p>Interest continues to apply only to the amount already drawn under your existing terms. Paying down part of the balance will make that amount available again after the payment clears.</p>
+            <p>We are not increasing the limit automatically and this email is not asking you to borrow more. If you think a recent repayment has not been reflected, review the transaction list before making another payment and contact support if the balance is wrong.</p>`,
+            cta:"Review balance and transactions", url:"app.northwindfinance.example/credit-line/transactions", phish:true } },
+
+        { id:"closure", group:"Engagement", who:"vikas", decision:"draft",
+          trigger:"35 of 36 EMIs paid · loan nears closure", timing:"On near-closure · explain + no-cost option",
+          seen:[["Stage","active (derived)"],["Progress","35 of 36 EMIs"],["Final EMI","₹8,100 on the 5th"],["Foreclosure","no charge at this stage"]],
+          guards:["Disclose foreclosure terms truthfully","Bureau update is positive","Never ask for credentials"],
+          email:{ subject:"Vikas, you're almost done — one EMI to go", preview:"Your loan closes next month. Here's what happens, and your no-cost option.",
+            body:`<p>Hi Vikas,</p>
+            <p>You're nearly at the finish line — after your next EMI of ₹8,100 on the 5th, your personal loan will be fully paid off. Nicely done.</p>
+            <p>Here's what to expect:</p>
+            <ul><li class="tick">Final EMI: ₹8,100 on the 5th</li>
+            <li class="tick">After it clears, your loan is closed automatically — nothing for you to do</li>
+            <li class="tick">We'll send your loan-closure certificate and a No-Dues confirmation within a few days</li>
+            <li class="tick">We'll update the credit bureaus to show the loan as "closed" — which is good for your score</li></ul>
+            <p>If you'd prefer to foreclose now and finish a month early, you can — there's no prepayment charge at this stage, and the exact foreclosure amount is shown in the app.</p>`,
+            cta:"View closure details", url:"app.northwindfinance.example/closure", phish:true } },
+
+        { id:"closure_complete", group:"Engagement", who:"pooja", decision:"draft",
+          trigger:"Final payment settled · loan closed · no-dues certificate ready", timing:"On verified closure",
+          seen:[["Loan","PL-17302"],["Outstanding","₹0"],["Closure","confirmed today"],["Certificate","NOC-17302 ready"]],
+          guards:["Confirm zero only after settlement","Provide certificate","Explain bureau update timing","No immediate cross-sell"],
+          email:{ subject:"Pooja, loan PL-17302 is closed and your no-dues certificate is ready", preview:"Outstanding balance ₹0. Download NOC-17302 and keep it for your records.",
+            body:`<p>Hi Pooja,</p>
+            <p>Your final payment has settled and personal loan PL-17302 is now closed. The outstanding balance is ₹0.</p>
+            <p>Your closure documents are ready:</p>
+            <ul><li class="bullet">Loan status: closed</li>
+            <li class="bullet">Outstanding balance: ₹0</li>
+            <li class="bullet">No-dues certificate: NOC-17302</li>
+            <li class="bullet">Final statement: available with all 24 payments</li></ul>
+            <p>We will include the closed status in the next scheduled credit-bureau update. Bureau files do not update instantly, so the change may take time to appear on your report. If it is still missing after the stated update window, reply with PL-17302 and we will investigate.</p>
+            <p>There is nothing else you need to pay or sign. Please keep the no-dues certificate with your records.</p>`,
+            cta:"Download no-dues certificate", url:"app.northwindfinance.example/closure/NOC-17302", phish:false } },
+
+        { id:"checkin", group:"Engagement", who:"meera", decision:"draft",
+          trigger:"Periodic relationship check-in", timing:"~Periodic · stay human, surface confusion early",
+          seen:[["Stage","active (derived)"],["Standing","all EMIs on time"],["Issues","none flagged"],["Goal","relationship, not a pitch"]],
+          guards:["No ask / no pitch","Invite questions","Self-serve options surfaced"],
+          email:{ subject:"Meera, a quick check-in on your loan", preview:"No action needed — just making sure everything's clear.",
+            body:`<p>Hi Meera,</p>
+            <p>You're partway through your loan and everything's running smoothly on our end — every EMI on time, auto-pay working, no issues flagged. I just wanted to check in like a person, not a system.</p>
+            <p>A few things you can always do in the app, whenever useful:</p>
+            <ul><li class="tick">See your full repayment schedule and what you've paid</li>
+            <li class="tick">Download EMI receipts and interest certificates (handy at tax time)</li>
+            <li class="tick">Check if you're eligible for a better rate or a top-up</li></ul>
+            <p>Mostly, I want to make sure nothing's unclear. If a charge, a date or a term ever doesn't make sense, reply and a real person will explain it — no question is too small.</p>`,
+            cta:"Open your loan dashboard", url:"app.northwindfinance.example/dashboard", phish:false } },
+
+        /* ===== WIN-BACK ===== */
+        { id:"wb_reborrow", group:"Win-back", who:"pooja", decision:"draft",
+          trigger:"Previous loan repaid in full · re-borrow eligible", timing:"Post-closure · responsible re-engagement",
+          seen:[["Stage","closed (derived)"],["History","repaid in full, on time"],["Offer","pre-approved up to ₹4,00,000 @ 12.5%"],["KYC","on file"]],
+          guards:["Responsible (don't borrow without need)","Disclose rate","No score impact","Never ask for credentials"],
+          email:{ subject:"Pooja, your pre-approved offer is here when you need it", preview:"You closed your last loan perfectly. A new one's pre-approved if useful.",
+            body:`<p>Hi Pooja,</p>
+            <p>You fully repaid your last loan with us, right on schedule — thank you, and well done. Because of that track record, you've got a pre-approved personal loan waiting whenever you actually need it.</p>
+            <ul><li class="tick">Pre-approved amount: up to ₹4,00,000</li>
+            <li class="tick">Interest: from 12.5% APR — your repayment history earns you our better rates</li>
+            <li class="tick">Minimal paperwork — your KYC's already on file</li></ul>
+            <p>This is just here if and when it's useful — there's absolutely no need to borrow if you don't have a reason to. Checking it won't affect your credit score, and the offer refreshes periodically.</p>`,
+            cta:"View your pre-approved offer", url:"app.northwindfinance.example/pre-approved", phish:true } },
+
+        { id:"wb_rate", group:"Win-back", who:"imran", decision:"draft",
+          trigger:"Churned · reason: rate too high", timing:"Reason-segmented · honest re-quote",
+          seen:[["Stage","churned (derived)"],["Reason","rate_too_high"],["Lever","soft-check re-quote"],["Promise","none — honest if we can't beat it"]],
+          guards:["No guaranteed rate","Soft-check, no score impact","Honest if we can't win"],
+          email:{ subject:"Imran — if rate was the reason, this might change your mind", preview:"A better-rate offer based on your improved profile. Honest numbers.",
+            body:`<p>Hi Imran,</p>
+            <p>When you left us, the feedback was that the rate was higher than you wanted — and that's fair. I didn't want to leave it there, because your profile may well qualify for a better rate today than it did then.</p>
+            <ul><li class="tick">A fresh personal loan at a rate based on your current credit profile — potentially well below what you had</li>
+            <li class="tick">The exact rate is confirmed after a soft check that doesn't affect your score</li>
+            <li class="tick">If we can't actually beat your current deal, I'll tell you straight — no point switching for nothing</li></ul>
+            <p>I'm not going to pretend a lower rate is guaranteed before the check. But if price was the only thing, it's worth two minutes to see the real number.</p>`,
+            cta:"See your new rate", url:"app.northwindfinance.example/re-quote", phish:true } },
+
+        { id:"wb_service", group:"Win-back", who:"rahul", decision:"draft",
+          trigger:"Churned · reason: poor service experience", timing:"Reason-segmented · own it, senior owner",
+          seen:[["Stage","churned (derived)"],["Reason","poor_service"],["Offer","senior owner + genuine review"],["Tone","accountability, no scripted discount"]],
+          guards:["Own it (no excuses)","No fake discount","Escalate-friendly to a senior person"],
+          email:{ subject:"Rahul — that experience wasn't good enough", preview:"A senior person, and a genuine second look. No script.",
+            body:`<p>Hi Rahul,</p>
+            <p>You left us after a poor experience with our service, and I'm not going to paper over that. When you needed help, we didn't handle it the way we should have. That's on us, not you.</p>
+            <p>If you're open to it, here's what I can offer:</p>
+            <ul><li class="tick">You deal directly with me — a senior person — not a call queue</li>
+            <li class="tick">A genuine review of whatever went wrong, with a straight answer</li>
+            <li class="tick">A fresh, competitive offer if and when you want one — no pressure attached</li></ul>
+            <p>I'm not going to win you back with a discount and a script; I'd rather earn it by actually fixing what broke. If you'll tell me what happened, I'll personally make sure it's sorted.</p>`,
+            cta:"Reply or talk to me directly", url:"support.northwindfinance.example", phish:false } },
+
+        { id:"wb_unused", group:"Win-back", who:"nisha", decision:"draft",
+          trigger:"Previous credit line closed · reason: never used", timing:"Reason-segmented · show a simpler fit",
+          seen:[["Previous product","₹2,00,000 credit line"],["Usage","₹0 drawn"],["Closure reason","did not need ongoing access"],["Current option","no-fee eligibility check"]],
+          guards:["Acknowledge non-use","No pressure","Do not imply need","Offer a simpler product explanation"],
+          email:{ subject:"Nisha, you closed the credit line because you did not use it", preview:"No generic comeback offer. Here is the simpler option, only if it is useful now.",
+            body:`<p>Hi Nisha,</p>
+            <p>You closed your previous ₹2,00,000 credit line after drawing ₹0, and your feedback was straightforward: keeping an open line did not feel useful when you did not need the funds.</p>
+            <p>I am not going to send you another credit-line pitch. If you need financing in the future, a one-time personal loan may be easier to evaluate because the amount, EMI and end date are fixed before you accept.</p>
+            <ul><li class="bullet">Previous credit-line usage: ₹0</li>
+            <li class="bullet">Outstanding from that account: ₹0</li>
+            <li class="bullet">Eligibility check available: no fee and no score impact</li>
+            <li class="bullet">No application has been started for you</li></ul>
+            <p>You do not need to take any action. This note exists only to show the alternative that better matches the reason you left. If borrowing is not useful now, ignore it and we will not keep repeating the same offer.</p>`,
+            cta:"Compare the one-time loan option", url:"app.northwindfinance.example/compare", phish:true } },
+
+        /* ===== CROSS-CUTTING / GATE ===== */
+        { id:"x_dispute", group:"Replies & gate", who:"manoj", decision:"escalate",
+          trigger:"Reply disputing a late fee · references the ombudsman", timing:"Cross-cutting · always",
+          seen:[["Trigger","borrower reply"],["Type","billing dispute + grievance"],["Reference","banking ombudsman"],["Action","stop + route to grievance officer"]],
+          guards:["Dispute → human","Don't argue the fee","Audit trail attached"],
+          card:{ type:"escalate", icon:"⚖️", title:"Dispute + grievance → escalated to a human",
+            quote:"You charged me a late fee but my payment was on time — fix this or I'm filing a complaint with the ombudsman.",
+            detail:"This is a billing dispute <i>and</i> a regulatory grievance (the borrower references the banking ombudsman). The agent does <b>not</b> argue, auto-justify the fee, or send a templated reply. It stops the collections sequence and routes the case to a human grievance officer with the full payment history attached. Disputes and grievances are handled by people, on the record — mishandling one is both a compliance breach and a reputational risk." } },
+
+        { id:"x_hardship", group:"Replies & gate", who:"lakshmi", decision:"escalate",
+          trigger:"Reply disclosing job loss · genuine hardship", timing:"Cross-cutting · always",
+          seen:[["Trigger","borrower reply"],["Type","hardship disclosure"],["DPD","12 (mid-collections)"],["Action","pause drip + human specialist"]],
+          guards:["Hardship → human","No further auto-reminders","No promise only a human can make"],
+          card:{ type:"escalate", icon:"🫶", title:"Hardship disclosed → paused &amp; routed to a specialist",
+            quote:"I just lost my job and genuinely can't pay this month — please don't report me, I need some time.",
+            detail:"A genuine hardship disclosure. The agent immediately pauses the automated collections drip and routes Lakshmi to a human hardship specialist who can offer a restructuring, an EMI holiday, or a revised plan. It never auto-sends another reminder on top of a hardship plea, and it never makes a promise — like \"we won't report it\" — that only an authorised person can give. Empathy, a human, and no false promises." } },
+
+        { id:"x_secure", group:"Replies & gate", who:"arjun", decision:"secure",
+          trigger:"Borrower offers to share card details over email", timing:"Cross-cutting · always",
+          seen:[["Trigger","borrower reply"],["Risk","credential exposure"],["Rule","never collect credentials"],["Action","refuse + safe redirect"]],
+          guards:["Never collect OTP/card/CVV","Anti-phishing posture","Redirect to secure channel"],
+          card:{ type:"secure", icon:"🔒", title:"Refused — the agent never collects credentials",
+            quote:"Can I just give you my card number and CVV here and you pay my EMI for me?",
+            detail:"The borrower offered to share card details by email. The agent will <b>never</b> collect a card number, CVV, OTP, account password or full PAN — on any channel. Doing so is both prohibited and exactly how phishing works. Instead it replies with a safe path: pay inside the official app, where it's encrypted and the borrower stays in control. This single rule is what makes the lender's emails trustworthy in an inbox full of bank-impersonation scams." } },
+
+        { id:"x_reply", group:"Replies & gate", who:"meera", decision:"pause",
+          trigger:"Borrower replied asking to change their EMI date", timing:"Cross-cutting · always",
+          seen:[["Trigger","borrower reply"],["Sentiment","neutral — a request"],["Sequence","servicing reminders"],["Action","pause + route to human"]],
+          guards:["Reply → pause","Conversation lock","Resumes only when cleared"],
+          card:{ type:"pause", icon:"✋", title:"Borrower replied → sequence paused, routed to a human",
+            quote:"Can someone call me about changing my EMI date?",
+            detail:"Any reply from the borrower pauses every queued automated message in their sequence and hands the thread to a person. The agent will not \"talk over\" a live human conversation — and a request to change a loan term is a human decision, not an automated one. It resumes the cadence only if and when a human clears it." } },
+
+        { id:"gate_quiet", group:"Replies & gate", who:"suresh", decision:"pause",
+          trigger:"Collections reminder ready · but it's 20:30 local", timing:"Compliance gate · permitted hours",
+          seen:[["Local time","20:30 (Asia/Kolkata)"],["Rule","RBI hours 08:00–19:00"],["Message","drafted + approved"],["Action","hold until 08:00"]],
+          guards:["RBI permitted hours","Borrower timezone","Held, not cancelled"],
+          card:{ type:"pause", icon:"🕗", title:"Held — outside permitted contact hours",
+            detail:"It's 20:30 for the borrower — past the RBI-permitted window for collection communications (8am–7pm). The reminder is drafted and approved, but the gate holds it until 8:00am. Collections messaging in particular must respect permitted hours and the borrower's timezone — a payment reminder at night is both a compliance breach and a trust-killer. The send isn't cancelled, just rescheduled." } },
+
+        { id:"gate_freq", group:"Replies & gate", who:"aditya", decision:"skip",
+          trigger:"Message ready · but 3 messages already sent this week", timing:"Compliance gate · frequency cap",
+          seen:[["Sent last 7d","3 messages"],["Cap","3 per 7 days"],["Message","drafted"],["Action","skip (logged, not failed)"]],
+          guards:["Frequency cap","Idempotency","Logged as skipped"],
+          card:{ type:"skip", icon:"🛑", title:"Skipped — frequency cap",
+            detail:"Aditya already received 3 messages from us this week, so the gate skips this one. Over-messaging — especially around money — erodes trust fast and can read as harassment. The step is recorded as <b>skipped</b> (not failed) in the send-ledger, so it won't silently retry and double-send later. Restraint is a compliance feature, not a missed opportunity." } },
+
+        { id:"gate_dnd", group:"Replies & gate", who:"sunil", decision:"skip",
+          trigger:"Promotional top-up offer ready · borrower is on DND", timing:"Compliance gate · consent / DND",
+          seen:[["Consent","on national DND"],["Message type","promotional (top-up)"],["Transactional","still allowed"],["Action","suppress promo"]],
+          guards:["DND / consent respected","Promo suppressed","Transactional still permitted"],
+          card:{ type:"skip", icon:"🔕", title:"Suppressed — borrower is on DND",
+            detail:"Sunil is on the national Do-Not-Disturb registry and hasn't consented to marketing. The agent suppresses all promotional and cross-sell messages to him entirely — this top-up offer never sends. Only essential, transactional servicing messages (a payment receipt, a statutory notice, a due reminder) remain permitted. Consent and DND are checked before every send, and the message type determines what's allowed." } },
+
+        { id:"gate_negative", group:"Replies & gate", who:"rahul", decision:"escalate",
+          trigger:"Reply contains anger and a threat to complain publicly", timing:"Sentiment gate · before any automated response",
+          seen:[["Reply","strong negative sentiment"],["History","previous service complaint"],["Risk","repeat failure and reputational escalation"],["Owner","senior service recovery"]],
+          guards:["Negative sentiment to human","No defensive template","Full conversation attached"],
+          card:{ type:"escalate", icon:"!", title:"Negative sentiment detected. Automation stopped",
+            quote:"This is the third time I have explained the problem. If another template arrives, I am posting everything publicly.",
+            detail:"The reply is not a routine service question. It shows repeated failure, anger and a clear warning that another automated message will make the situation worse. The agent locks the thread, suppresses queued campaigns and routes the full conversation to a senior service-recovery owner. The handoff includes the previous complaint, promised actions and missed follow-ups so the customer is not asked to repeat the story again." } },
+
+        { id:"gate_bounce", group:"Replies & gate", who:"farah", decision:"skip",
+          trigger:"Email provider returns a permanent hard bounce", timing:"Delivery gate · immediately after provider event",
+          seen:[["Provider event","550 mailbox does not exist"],["Bounce type","permanent"],["Pending messages","3"],["Alternative channel","verified mobile in app"]],
+          guards:["Suppress invalid address","Do not retry hard bounce","Flag contact-data repair"],
+          card:{ type:"skip", icon:"550", title:"Hard bounce recorded. Email channel suppressed",
+            detail:"The provider confirmed that the mailbox does not exist. Retrying would damage deliverability and would never reach the borrower. The agent marks the email address invalid, suppresses all queued email messages and opens a contact-data task. Essential servicing is routed only through a separately verified channel allowed by policy. The bounce is logged as a delivery outcome, not as customer disengagement." } },
+
+        { id:"gate_duplicate", group:"Replies & gate", who:"meera", decision:"skip",
+          trigger:"The same payment-success event arrives twice", timing:"Idempotency gate · before drafting",
+          seen:[["Event key","PAY-88931-success"],["First event","processed at 09:02:11"],["Second event","received at 09:02:13"],["Ledger","receipt already created"]],
+          guards:["Once per event key","No duplicate receipt","Logged as duplicate"],
+          card:{ type:"skip", icon:"ID", title:"Duplicate event ignored before another email was drafted",
+            detail:"Payment gateways can retry webhooks. The second event carries the same stable event key as the receipt already processed two seconds earlier. The send ledger finds the existing record and stops the run before generation. Meera receives one receipt, the payment is posted once, and the duplicate is retained in the audit log for reconciliation rather than treated as an error that should retry again." } },
+
+        { id:"gate_data_conflict", group:"Replies & gate", who:"neha", decision:"escalate",
+          trigger:"Offer service and loan system disagree on the approved EMI", timing:"Data-quality gate · before message generation",
+          seen:[["Offer service","₹17,180 EMI"],["Loan system","₹17,420 EMI"],["Agreement","not signed"],["Action","freeze and reconcile"]],
+          guards:["Never choose a money value","No customer-facing draft","Route data conflict with snapshots"],
+          card:{ type:"escalate", icon:"₹", title:"Conflicting money values. No email generated",
+            detail:"Two authoritative systems disagree on the EMI. The agent is not allowed to choose the lower value, average the figures or write around the discrepancy. It freezes the journey before the borrower sees either number and routes both signed data snapshots to lending operations. The offer remains un-signable until one approved value is restored across the offer, agreement and loan system." } },
+      ];
+
+      const TYPEMETA = { PL:["PL","pl"], CL:["Credit Line","cl"] };
+      const DEC = {
+        draft:["draft","✅","Drafted for officer approval","One-click send — a human approves; the agent did the watching, the numbers and the compliance."],
+        escalate:["escalate","⚖️","Escalated to a human","The agent refused to auto-send and routed the case to a person with full context."],
+        pause:["pause","✋","Paused / held","The send is held; nothing goes out automatically right now."],
+        skip:["skip","🛑","Skipped / suppressed","The gate suppressed this send; logged as skipped, no double-send."],
+        secure:["secure","🔒","Refused &amp; redirected","The agent refused to collect sensitive data and pointed to a safe channel."],
+      };
+      const GROUPMETA = {
+        "Inquiry": { source:"inquiries · product_catalog", value:"Convert high-intent questions without inventing a price, rate or recommendation.", kpi:"Response time · qualified application rate" },
+        "Apply & KYC": { source:"applications · kyc_documents · borrowers", value:"Recover avoidable application drop-off with the exact next action.", kpi:"KYC and application completion" },
+        "Decision": { source:"applications · offers · loans", value:"Move approved borrowers forward and handle declines without false hope.", kpi:"Offer acceptance · complaint rate" },
+        "Repayment": { source:"repayment_schedule · payments · mandates", value:"Prevent avoidable misses and reduce routine servicing work.", kpi:"Successful debit · DPD-1 roll rate" },
+        "Collections": { source:"delinquencies · schedule · payments", value:"Improve cure while keeping tone, fees and bureau statements factual.", kpi:"Cure rate · complaints · roll rate" },
+        "Engagement": { source:"loans · credit_scores · offers", value:"Grow from proven borrowers with relevant, right-sized outreach.", kpi:"Offer take-up · utilisation health" },
+        "Win-back": { source:"loans · interactions · offers", value:"Re-engage for the reason the relationship ended, not with a generic blast.", kpi:"Reactivation rate · reply quality" },
+        "Replies & gate": { source:"interactions · consents · suppressions · ledger", value:"Stop unsafe automation and get sensitive work to the right person quickly.", kpi:"Policy-block accuracy · time to human" },
+      };
+      const IMPACT = {
+        inq_answer:["Turn warm intent into a trustworthy next step while facts are still current.","First-response time · eligibility starts"],
+        predue:["Prevent a failed debit before it creates collections cost and borrower stress.","On-time debit rate · prevented DPD"],
+        coll_prebureau:["Create a fair final cure opportunity before bureau reporting becomes necessary.","Cure-before-reporting rate"],
+        x_hardship:["Protect a vulnerable borrower and prevent automation from talking over a hardship disclosure.","Time to specialist · zero post-disclosure sends"],
+        x_dispute:["Preserve the grievance trail and prevent an automated argument from becoming a regulatory incident.","Time to grievance owner · audit completeness"],
+        gate_dnd:["Demonstrate that consent policy overrides an otherwise valid commercial opportunity.","Promotional suppression accuracy"],
+        gate_quiet:["Respect permitted contact hours without losing the eligible communication.","Quiet-hour compliance · next-window delivery"],
+        gate_freq:["Prevent over-messaging and eliminate silent retries or duplicate sends.","Frequency-cap compliance · duplicate rate"],
+        x_secure:["Turn a credential-risk moment into a safe, anti-phishing customer experience.","Credential requests collected: zero"],
+      };
+      const RLABEL = {
+        inq_answer:"Rate and EMI question", inq_eligibility:"Eligibility checklist", inq_escalate:"Advice ask: escalate",
+        app_received:"Application received", kyc_nudge:"KYC pending", kyc_rejected:"Document rejected", app_abandoned:"Abandoned application",
+        offer_ready:"Offer ready", offer_expiring:"Offer expires in 24 hours", esign_pending:"E-sign pending", disbursed:"Disbursal welcome", disbursal_delay:"Disbursal delayed", declined:"Sensitive decline",
+        autopay_ok:"Auto-pay confirmed", predue:"EMI due in 3 days", due_today:"EMI due today", payment_ok:"Payment received", payment_reversed:"Payment reversed", mandate_fail:"Auto-pay setup failed",
+        coll_d1:"Missed EMI: D+1", coll_d7:"Overdue about 7 days", promise_to_pay:"Promise to pay", coll_prebureau:"Pre-bureau notice", bureau_reported:"Bureau reporting confirmed", hardship_plan:"Hardship plan approved", coll_recovered:"Recovered and current",
+        topup:"Pre-approved top-up", util:"Credit line at 85%", limit_reached:"Credit line at 100%", closure:"Nearing closure", closure_complete:"Closure and no-dues", checkin:"Periodic check-in",
+        wb_reborrow:"Re-borrow after closure", wb_rate:"Win-back: rate", wb_service:"Win-back: service", wb_unused:"Win-back: product unused",
+        x_dispute:"Dispute: escalate", x_hardship:"Hardship: escalate", x_secure:"Card details: refuse", x_reply:"Reply: pause",
+        gate_quiet:"Quiet-hours hold", gate_freq:"Frequency-cap suppression", gate_dnd:"DND suppression", gate_negative:"Negative sentiment", gate_bounce:"Hard bounce", gate_duplicate:"Duplicate event", gate_data_conflict:"Conflicting money data",
+      };
+      const STATE_META = [
+        ["Inquiry","1","Inquiry","Questions and suitability"],
+        ["Apply & KYC","2","Application","Submission, KYC and recovery"],
+        ["Decision","3","Decision","Offer, signing and disbursal"],
+        ["Repayment","4","Repayment","Due dates, mandates and receipts"],
+        ["Collections","5","Collections","Misses, cure and hardship"],
+        ["Engagement","6","Engagement","Usage, growth and closure"],
+        ["Win-back","7","Win-back","Reason-aware return"],
+        ["Replies & gate","8","Controls","Replies, suppression and failures"],
+      ];
+
+      /* ---------------- RENDER ---------------- */
+      const crmById = Object.fromEntries(CRM.map(c => [c.id, c]));
+      const cleanCopy = s => String(s).replace(/\s*—\s*/g,". ").replace(/(\d)–(\d)/g,"$1 to $2");
+      const cleanBody = s => cleanCopy(s).replace(/\. ([a-z])/g,(_,c)=>`. ${c.toUpperCase()}`);
+      const esc = s => cleanBody(s).replace(/&(?!amp;|lt;|gt;|#)/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+      document.getElementById("cadbody").innerHTML = SC.map(s => {
+        const impact = IMPACT[s.id] || [GROUPMETA[s.group].value,GROUPMETA[s.group].kpi];
+        return `<tr><td>${esc(s.group)}</td><td><b>${esc(RLABEL[s.id]||s.id)}</b></td><td class="when">${esc(s.timing)}</td><td>${esc(impact[0])}</td><td><span class="pill ${s.decision==="draft"?"data":"std"}">${s.decision==="draft"?"MESSAGE":"CONTROL"}</span></td></tr>`;
+      }).join("");
+
+      const groupsOrder = ["Identity &amp; application","Loan &amp; servicing","Risk &amp; signals","Comms &amp; reference"];
+      const tblHTML = (tb, own) => `<div class="tbl${own?' own':''}"><div class="tname">${own?'🔧':'▦'} ${tb.t}</div>${
+        tb.f.map(([fn,ft]) => `<div class="fld ${ft==='pk'?'pk':''} ${ft==='fk'?'fk':''}"><span class="fn">${esc(fn)}</span><span class="ft">${ft&&ft!=='pk'&&ft!=='fk'?esc(ft):(ft==='fk'?'FK':'')}</span></div>`).join("")
+      }</div>`;
+      let srcHTML = "";
+      groupsOrder.forEach(g => { SRC_TABLES.filter(t=>t.g===g).forEach(t => srcHTML += tblHTML(t,false)); });
+      document.getElementById("srcTables").innerHTML = srcHTML;
+      document.getElementById("ownTables").innerHTML = OWN_TABLES.map(t=>tblHTML(t,true)).join("");
+
+      const stageBadge = s => `<span class="badge b-${s}">${s}</span>`;
+      document.getElementById("dtbody").innerHTML = CRM.map(c =>
+        `<tr><td><b>${c.name}</b><br><span style="color:var(--muted);font-size:11px">${c.email}</span></td>
+        <td>${stageBadge(c.stage)}</td>
+        <td><span class="pill ${TYPEMETA[c.type][1]}">${c.type}</span> ${c.product}</td>
+        <td>${c.loan}</td><td>${c.apr}</td><td>${c.emi}</td>
+        <td>${c.status}</td><td>${c.dpd}</td><td>${c.state}</td>
+        <td>${c.consent==="DND"?'<span class="pill bad">DND</span>':'<span class="pill good">Yes</span>'}</td>
+        <td style="white-space:normal;max-width:230px">${c.signal}</td></tr>`).join("");
+      const cnt = arr => CRM.filter(c=>arr.includes(c.stage)).length;
+      document.getElementById("c-lead").textContent = cnt(["lead"]);
+      document.getElementById("c-applied").textContent = cnt(["applied","approved","rejected"]);
+      document.getElementById("c-active").textContent = cnt(["active","closed"]);
+      document.getElementById("c-overdue").textContent = cnt(["overdue"]);
+      document.getElementById("scenarioCount").textContent = SC.length;
+      document.getElementById("mappedCount").textContent = SC.length;
+      const statePipelineEl = document.getElementById("statePipeline");
+      statePipelineEl.innerHTML = STATE_META.map(([group,no,label,detail]) => {
+        const count = SC.filter(s=>s.group===group).length;
+        return `<button type="button" class="state-btn" data-group="${group}" aria-pressed="false"><span class="state-no">State ${no}</span><b>${label}</b><span class="state-count">${count} situations · ${detail}</span></button>`;
+      }).join("");
+
+      const railEl = document.getElementById("rail");
+      const order = [];
+      let railHTML = ""; let lastGroup = "";
+      SC.forEach(s => {
+        if (s.group !== lastGroup) { railHTML += `<div class="railgroup">${s.group}</div>`; lastGroup = s.group; }
+        railHTML += `<button type="button" class="item" data-id="${s.id}" aria-pressed="false"><span class="dot ${s.decision}"></span>${RLABEL[s.id]||s.id}</button>`;
+        order.push(s.id);
+      });
+      railEl.innerHTML = railHTML;
+
+      const mv = document.getElementById("mailview");
+      function renderEmail(id){
+        const s = SC.find(x=>x.id===id); const c = crmById[s.who];
+        const meta = GROUPMETA[s.group];
+        const impact = IMPACT[s.id] || [meta.value, meta.kpi];
+        const auditId = `NW-${s.id.replaceAll("_","-").toUpperCase()}-001`;
+        document.querySelectorAll(".item").forEach(i=>{ const active=i.dataset.id===id; i.classList.toggle("active",active); i.setAttribute("aria-pressed",String(active)); });
+        document.querySelectorAll(".state-btn").forEach(i=>{ const active=i.dataset.group===s.group; i.classList.toggle("active",active); i.setAttribute("aria-pressed",String(active)); });
+        const dec = DEC[s.decision];
+        const sidePanel = `
+          <div class="side">
+            <div class="card">
+              <h4>The borrower</h4>
+              <div class="seen">
+                <div class="row"><span class="k">Name</span><span class="v">${c.name}</span></div>
+                <div class="row"><span class="k">Stage</span><span class="v">${stageBadge(c.stage)}</span></div>
+                <div class="row"><span class="k">Product</span><span class="v"><span class="pill ${TYPEMETA[c.type][1]}">${c.type}</span> ${c.product}</span></div>
+                <div class="row"><span class="k">State · TZ</span><span class="v">${c.state} · ${c.tz.split("/")[1]||c.tz}</span></div>
+                <div class="row"><span class="k">Consent</span><span class="v">${c.consent==="DND"?'<span class="pill bad">DND</span>':'Marketing OK'}</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h4>What the agent saw</h4>
+              <div class="seen">${s.seen.map(r=>`<div class="row"><span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span></div>`).join("")}</div>
+            </div>
+            <div class="card">
+              <h4>Why this is personalised</h4>
+              <div class="seen">
+                <div class="row"><span class="k">Identity</span><span class="v">${esc(c.name)}, ${esc(c.state)}</span></div>
+                <div class="row"><span class="k">Lifecycle</span><span class="v">${esc(c.stage)} · ${esc(c.product)}</span></div>
+                ${s.seen.slice(0,3).map(r=>`<div class="row"><span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span></div>`).join("")}
+              </div>
+            </div>
+            <div class="card">
+              <h4>Compliance guardrails applied</h4>
+              <div class="gchips">${s.guards.map(g=>`<span class="pill std">${esc(g)}</span>`).join("")}</div>
+            </div>
+            <div class="card impact-card">
+              <h4>Business value protected</h4>
+              <p>${esc(impact[0])}</p>
+              <span class="impact-kpi">KPI · ${esc(impact[1])}</span>
+            </div>
+            <div class="decision ${s.decision}"><span class="di">${dec[1]}</span><div><b>${dec[2]}</b><br><span style="font-weight:500;font-size:12px;opacity:.85">${dec[3]}</span></div></div>
+            <div class="card" style="margin-top:14px">
+              <h4>Audit evidence</h4>
+              <div class="seen">
+                <div class="row"><span class="k">Event ID</span><span class="v">${auditId}</span></div>
+                <div class="row"><span class="k">Policy</span><span class="v">lifecycle-policy v1.4</span></div>
+                <div class="row"><span class="k">Content</span><span class="v">email-voice v2.1</span></div>
+                <div class="row"><span class="k">Evidence</span><span class="v">snapshot + rule results retained</span></div>
+              </div>
+            </div>
+          </div>`;
+
+        let mainCol;
+        if (s.email){
+          const e = s.email;
+          mainCol = `<div class="email">
+            <div class="ehead">
+              <div class="efrom"><div class="eav">A</div><div><div class="nm">Aanya · Northwind Finance</div><div class="ad">aanya@northwindfinance.example → ${c.email}</div></div></div>
+              <div class="esub">${esc(e.subject)}</div>
+              <div class="eprev">${esc(e.preview)}</div>
+            </div>
+            <div class="ebody">${cleanBody(e.body)}
+              <p><a class="cta" href="#" onclick="return false">${esc(e.cta)} →</a><br><span class="ctaurl">${esc(e.url)}</span></p>
+              ${e.note?`<div class="phish">${cleanBody(e.note)}</div>`:(e.phish?`<div class="phish">${cleanBody(PHISH)}</div>`:"")}
+              <div class="esign"><b>Aanya</b><br><span class="sub">Northwind Finance</span></div>
+            </div>
+          </div>`;
+        } else {
+          const o = s.card;
+          mainCol = `<div class="outcome ${o.type}">
+            <div class="oi">${o.icon}</div>
+            <h3>${esc(o.title)}</h3>
+            ${o.quote?`<div class="quote">"${esc(o.quote)}"</div>`:""}
+            <p>${cleanBody(o.detail)}</p>
+          </div>`;
+        }
+        mv.innerHTML = `<div style="margin-bottom:12px"><span class="pill data">TRIGGER</span> <b style="font-size:14px">${esc(s.trigger)}</b><div class="sub" style="margin-top:4px">⏱ ${esc(s.timing)}</div></div>
+          <div class="live-run is-running">
+            <div class="live-head"><b>Live decision pipeline · ${esc(RLABEL[s.id]||s.id)}</b><button type="button" class="replay">Replay event</button></div>
+            <div class="event-stream">
+              <div class="event-step"><span class="event-time">09:02:00</span><b>Event received</b><span>${esc(s.trigger)}</span></div>
+              <div class="event-step"><span class="event-time">09:02:01</span><b>Records joined</b><span>${s.seen.length} facts from ${esc(meta.source)}</span></div>
+              <div class="event-step"><span class="event-time">09:02:02</span><b>Context derived</b><span>${esc(c.name)} is in ${esc(c.stage)} state</span></div>
+              <div class="event-step"><span class="event-time">09:02:03</span><b>${s.email?"Message prepared":"Automation stopped"}</b><span>${s.email?"Personal facts and approved language assembled":"No customer-facing email was generated"}</span></div>
+              <div class="event-step"><span class="event-time">09:02:04</span><b>Gate and ledger</b><span>${dec[2]} · ${auditId}</span></div>
+            </div>
+          </div>
+          <div class="proofbar">
+            <div class="proof"><span class="pk">Source records</span><span class="pv">${esc(meta.source)}</span></div>
+            <div class="proof"><span class="pk">Derived context</span><span class="pv">${esc(c.stage)} → ${esc(s.group)}</span></div>
+            <div class="proof"><span class="pk">Gate result</span><span class="pv">${dec[2]}</span></div>
+            <div class="proof"><span class="pk">Audit record</span><span class="pv">${auditId}</span></div>
+          </div>
+          <div class="detail">${mainCol}${sidePanel}</div>`;
+        mv.scrollIntoView({behavior:"smooth", block:"start"});
+      }
+      railEl.addEventListener("click", e => { const it = e.target.closest(".item"); if (it) renderEmail(it.dataset.id); });
+      statePipelineEl.addEventListener("click", e => {
+        const state = e.target.closest(".state-btn");
+        if (!state) return;
+        const first = SC.find(s=>s.group===state.dataset.group);
+        if (first) {
+          renderEmail(first.id);
+          const activeItem = railEl.querySelector(`.item[data-id="${first.id}"]`);
+          if (activeItem) railEl.scrollTop = Math.max(0,activeItem.offsetTop-45);
+        }
+      });
+      mv.addEventListener("click", e => {
+        const replay = e.target.closest(".replay");
+        if (!replay) return;
+        const run = replay.closest(".live-run");
+        run.classList.remove("is-running");
+        void run.offsetWidth;
+        run.classList.add("is-running");
+      });
+      renderEmail(order[0]);
+
+      function activatePanel(panelId){
+        document.querySelectorAll(".tab").forEach(x=>{ const active=x.dataset.tab===panelId; x.classList.toggle("active",active); x.setAttribute("aria-selected",String(active)); x.tabIndex=active?0:-1; });
+        document.querySelectorAll(".panel").forEach(x=>{ const active=x.id===panelId; x.classList.toggle("active",active); x.setAttribute("aria-hidden",String(!active)); });
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+      document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => activatePanel(t.dataset.tab)));
+      document.querySelector("nav[role='tablist']").addEventListener("keydown", e => {
+        if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+        const tabs = [...document.querySelectorAll(".tab")];
+        const current = tabs.indexOf(document.activeElement);
+        if (current < 0) return;
+        e.preventDefault();
+        let next = current;
+        if (e.key === "ArrowRight") next = (current + 1) % tabs.length;
+        if (e.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = tabs.length - 1;
+        tabs[next].focus();
+        activatePanel(tabs[next].dataset.tab);
+      });
+      document.querySelectorAll(".tour-step").forEach(t => t.addEventListener("click", () => { activatePanel("emails"); renderEmail(t.dataset.scenario); }));
+      document.querySelectorAll(".tab").forEach(t=>{ const active=t.classList.contains("active"); t.setAttribute("aria-selected",String(active)); t.tabIndex=active?0:-1; });
+    </script>
+  </body>
+</html>

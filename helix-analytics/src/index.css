@@ -1,0 +1,499 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #1e293b;
+
+  /* Theme color defaults (Helix indigo) — overridden by ThemeContext at runtime */
+  --theme-50: #eef2ff;
+  --theme-100: #e0e7ff;
+  --theme-200: #c7d2fe;
+  --theme-300: #a5b4fc;
+  --theme-400: #818cf8;
+  --theme-500: #6366f1;
+  --theme-600: #4f46e5;
+  --theme-700: #4338ca;
+  --theme-800: #3730a3;
+  --theme-900: #312e81;
+
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(160deg, #f8fafc 0%, var(--theme-50) 45%, #eef2f8 100%);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Dark mode body — violet-tinted surface palette */
+.dark body {
+  background: #121212;
+  color: #e5e7eb;
+}
+
+.dark :root {
+  color: #e5e7eb;
+}
+
+/*
+ * Violet-tinted dark mode palette overrides.
+ * Maps Tailwind dark:*-neutral-* utilities to the design system.
+ *
+ * Surface:   #121212 (a0) → #1b1824 (tonal-a0) → #302d39 (tonal-a10) → #46444e (tonal-a20)
+ * Text:      #e5e7eb (primary) → #bbb9bf (secondary) → #918f96 (muted)
+ * Accent:    #6a59e9 (primary) → #9681f0 (links)
+ */
+
+/* ── Dark backgrounds ── */
+.dark .dark\:bg-neutral-900    { background-color: #121212 !important; }
+.dark .dark\:bg-neutral-900\/90 { background-color: rgba(18, 18, 18, 0.9) !important; }
+.dark .dark\:bg-neutral-800    { background-color: #1b1824 !important; }
+.dark .dark\:bg-neutral-800\/50 { background-color: rgba(27, 24, 36, 0.5) !important; }
+.dark .dark\:bg-neutral-800\/30 { background-color: rgba(27, 24, 36, 0.3) !important; }
+.dark .dark\:bg-neutral-700    { background-color: #302d39 !important; }
+.dark .dark\:bg-neutral-700\/50 { background-color: rgba(48, 45, 57, 0.5) !important; }
+.dark .dark\:bg-neutral-700\/40 { background-color: rgba(48, 45, 57, 0.4) !important; }
+.dark .dark\:bg-neutral-700\/30 { background-color: rgba(48, 45, 57, 0.3) !important; }
+.dark .dark\:bg-neutral-100    { background-color: #302d39 !important; }
+.dark .dark\:bg-neutral-50     { background-color: #22202a !important; }
+
+/* Even row striping */
+.dark .dark\:even\:bg-neutral-800\/50:nth-child(even) { background-color: rgba(27, 24, 36, 0.5) !important; }
+
+/* ── Dark borders ── */
+.dark .dark\:border-neutral-800    { border-color: #302d39 !important; }
+.dark .dark\:border-neutral-800\/50 { border-color: rgba(48, 45, 57, 0.5) !important; }
+.dark .dark\:border-neutral-700    { border-color: #302d39 !important; }
+.dark .dark\:border-neutral-700\/50 { border-color: rgba(48, 45, 57, 0.5) !important; }
+.dark .dark\:border-neutral-600    { border-color: #46444e !important; }
+
+/* ── Dark text ── */
+.dark .dark\:text-neutral-100  { color: #e5e7eb !important; }
+.dark .dark\:text-neutral-200  { color: #bbb9bf !important; }
+.dark .dark\:text-neutral-300  { color: #bbb9bf !important; }
+.dark .dark\:text-neutral-400  { color: #918f96 !important; }
+.dark .dark\:text-neutral-500  { color: #918f96 !important; }
+.dark .dark\:text-neutral-600  { color: #46444e !important; }
+
+/* ── Dark placeholder ── */
+.dark .dark\:placeholder-neutral-500::placeholder { color: #918f96 !important; }
+
+/* ── Dark ring ── */
+.dark .dark\:ring-neutral-800 { --tw-ring-color: #302d39 !important; }
+
+/* ── Dark hover states ── */
+.dark .dark\:hover\:bg-neutral-800:hover { background-color: #1b1824 !important; }
+.dark .dark\:hover\:bg-neutral-700:hover { background-color: #302d39 !important; }
+.dark .dark\:hover\:bg-neutral-700\/50:hover { background-color: rgba(48, 45, 57, 0.5) !important; }
+.dark .dark\:hover\:text-neutral-200:hover { color: #bbb9bf !important; }
+.dark .dark\:hover\:text-neutral-300:hover { color: #bbb9bf !important; }
+.dark .dark\:hover\:border-neutral-600:hover { border-color: #46444e !important; }
+
+/* ── Dark focus states ── */
+.dark .dark\:focus\:border-neutral-600:focus { border-color: #46444e !important; }
+.dark .dark\:focus\:ring-neutral-600:focus { --tw-ring-color: #46444e !important; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-400);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-500);
+}
+
+/* Dark scrollbar */
+.dark ::-webkit-scrollbar-track {
+  background: #1b1824;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #46444e;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6a59e9;
+}
+
+/* Card styles */
+.card-light {
+  @apply bg-white/90 backdrop-blur-sm rounded-lg shadow-soft border border-white/50;
+}
+
+.dark .card-light {
+  background: #1b1824;
+  border-color: #302d39;
+}
+
+.card-dark {
+  @apply bg-neutral-900 text-white rounded-lg shadow-lg;
+}
+
+.card-accent {
+  background: linear-gradient(to bottom right, var(--theme-100), var(--theme-50));
+  border: 1px solid color-mix(in srgb, var(--theme-200) 50%, transparent);
+  @apply rounded-lg shadow-soft;
+}
+
+.dark .card-accent {
+  background: linear-gradient(to bottom right, var(--theme-900), var(--theme-800));
+  border-color: var(--theme-700);
+}
+
+/* Stat card hover effect */
+.stat-card {
+  @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-lg cursor-pointer;
+}
+
+/* Progress bar styles */
+.progress-bar {
+  @apply h-2 rounded-full bg-neutral-200 overflow-hidden;
+}
+
+.dark .progress-bar {
+  @apply bg-neutral-700;
+}
+
+.progress-fill {
+  @apply h-full rounded-full transition-all duration-700 ease-out;
+}
+
+/* Date picker overrides */
+.react-datepicker-wrapper {
+  width: auto;
+}
+
+.react-datepicker-popper {
+  z-index: 9999 !important;
+}
+
+.react-datepicker__input-container input {
+  @apply w-full px-3 py-2 bg-white/80 rounded-xl shadow-sm focus:outline-none focus:ring-2;
+  border: 1px solid var(--theme-200);
+  --tw-ring-color: var(--theme-400);
+}
+
+.react-datepicker__input-container input:focus {
+  border-color: var(--theme-400);
+}
+
+.react-datepicker {
+  @apply rounded-xl shadow-lg;
+  border-color: var(--theme-200) !important;
+  font-family: inherit !important;
+}
+
+.react-datepicker__header {
+  background-color: var(--theme-50) !important;
+  border-bottom-color: var(--theme-200) !important;
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+  background-color: var(--theme-500) !important;
+  color: white !important;
+}
+
+.react-datepicker__day:hover {
+  background-color: var(--theme-100) !important;
+}
+
+.react-datepicker__triangle {
+  display: none;
+}
+
+/* Dark date picker */
+.dark .react-datepicker {
+  background-color: #1f1f1f !important;
+  border-color: #374151 !important;
+}
+
+.dark .react-datepicker__header {
+  background-color: #171717 !important;
+  border-bottom-color: #374151 !important;
+}
+
+.dark .react-datepicker__current-month,
+.dark .react-datepicker__day-name,
+.dark .react-datepicker__day {
+  color: #e5e7eb !important;
+}
+
+.dark .react-datepicker__day:hover {
+  background-color: #374151 !important;
+}
+
+.dark .react-datepicker__input-container input {
+  background: rgba(31, 31, 31, 0.8);
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+/* React Select overrides */
+.react-select__control {
+  @apply bg-white/80 rounded-xl !important;
+  border-color: var(--theme-200) !important;
+}
+
+.react-select__control--is-focused {
+  border-color: var(--theme-400) !important;
+  box-shadow: none !important;
+  --tw-ring-color: var(--theme-400);
+  @apply ring-2 !important;
+}
+
+/* Circular progress */
+.circular-progress {
+  transform: rotate(-90deg);
+}
+
+.circular-progress circle {
+  transition: stroke-dashoffset 0.7s ease-out;
+}
+
+/* Custom select chevron */
+.select-chevron {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-position: right 0.625rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  cursor: pointer;
+}
+
+.dark .select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 150ms ease-out forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* Chart tooltip override */
+.recharts-tooltip-wrapper {
+  @apply rounded-xl !important;
+}
+
+.recharts-default-tooltip {
+  @apply bg-white/95 backdrop-blur-sm rounded-xl shadow-lg !important;
+  border-color: var(--theme-200) !important;
+}
+
+.dark .recharts-default-tooltip {
+  background-color: rgba(23, 23, 23, 0.95) !important;
+  border-color: #374151 !important;
+}
+
+/* Dark React Select */
+.dark .react-select__control {
+  background: rgba(31, 31, 31, 0.8) !important;
+  border-color: #374151 !important;
+}
+
+.dark .react-select__menu {
+  background-color: #1f1f1f !important;
+}
+
+.dark .react-select__option {
+  color: #e5e7eb !important;
+}
+
+.dark .react-select__option--is-focused {
+  background-color: #374151 !important;
+}
+
+.dark .react-select__single-value {
+  color: #e5e7eb !important;
+}
+
+/* Email body — list, link, and general typography */
+.email-body-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.email-body-content ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.email-body-content li {
+  margin: 0.15em 0;
+}
+
+.email-body-content a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.dark .email-body-content a {
+  color: #9681f0;
+}
+
+.email-body-content blockquote {
+  border-left: 3px solid #d1d5db;
+  padding-left: 0.75em;
+  margin: 0.5em 0;
+  color: #6b7280;
+}
+
+.dark .email-body-content blockquote {
+  border-left-color: #46444e;
+  color: #918f96;
+}
+
+/* Email body broken image handling */
+.email-body-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.email-body-content img::after {
+  content: attr(alt);
+  display: block;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border: 1px dashed #d1d5db;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.dark .email-body-content img::after {
+  color: #6b7280;
+  background: #1f2937;
+  border-color: #374151;
+}
+
+/* ── TipTap Rich Text Editor ──────────────────────────────────── */
+
+.tiptap {
+  outline: none;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: #111827;
+}
+
+.dark .tiptap {
+  color: #f3f4f6;
+}
+
+/* Placeholder */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}
+
+.dark .tiptap p.is-editor-empty:first-child::before {
+  color: #6b7280;
+}
+
+/* Paragraphs */
+.tiptap p {
+  margin: 0 0 0.25em;
+}
+
+/* Lists */
+.tiptap ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.tiptap ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.tiptap li {
+  margin: 0.125em 0;
+}
+
+.tiptap li p {
+  margin: 0;
+}
+
+/* Links */
+.tiptap a {
+  color: var(--theme-600);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dark .tiptap a {
+  color: var(--theme-400);
+}
+
+/* Blockquote */
+.tiptap blockquote {
+  border-left: 3px solid #d1d5db;
+  padding-left: 1em;
+  margin: 0.5em 0;
+  color: #6b7280;
+}
+
+.dark .tiptap blockquote {
+  border-left-color: #4b5563;
+  color: #9ca3af;
+}
+
+/* Strikethrough */
+.tiptap s {
+  text-decoration: line-through;
+}
+
+/* Text alignment */
+.tiptap [style*="text-align: left"] { text-align: left; }
+.tiptap [style*="text-align: center"] { text-align: center; }
+.tiptap [style*="text-align: right"] { text-align: right; }
+.tiptap [style*="text-align: justify"] { text-align: justify; }
