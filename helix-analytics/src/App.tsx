@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode, Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
@@ -95,7 +95,7 @@ function App() {
         <AuthProvider>
           <CurrencyProvider>
             <BillingIntervalProvider>
-              <BrowserRouter>
+              <HashRouter>
                 <DashboardFiltersProvider>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
@@ -138,7 +138,7 @@ function App() {
                   </Routes>
                 </Suspense>
                 </DashboardFiltersProvider>
-              </BrowserRouter>
+              </HashRouter>
             </BillingIntervalProvider>
           </CurrencyProvider>
         </AuthProvider>
