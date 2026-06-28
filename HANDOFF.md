@@ -12,8 +12,8 @@ build/run/deploy, the Windows-specific gotchas, current state, and what's still 
 - It now lives inside the **`client-work`** GitHub Pages bundle alongside **Aria Front Desk** and two
   static email-agent demos.
 - A big batch of **new features** was added to Helix this session (interactive charts, ⌘K command
-  palette, Kanban board, CSV export, toasts, etc.). **These are uncommitted/local-only** — the live
-  GitHub Pages deploy does NOT have them yet (last pushed commit was the Aria addition `631f67a`).
+  palette, Kanban boards, CSV export, bulk selection, toasts, etc.). **All committed + pushed**
+  (`ff25f1a`); the GitHub Pages deploy runs automatically and will include them.
 - The separate **portfolio** site was updated from the user's two résumés.
 
 ---
@@ -74,7 +74,8 @@ src/
 | **Dark-mode fixes** | `metrics/ProductMixChart.tsx`, `metrics/StatusBreakdownCard.tsx` | text/tooltip dark variants. |
 | **CSV export** | `utils/exportCsv.ts` (new) + `pages/Customers.tsx`, `pages/Subscriptions.tsx` | reusable export util (proper quote-escaping, BOM) + "Export CSV" buttons. |
 | **⌘K Command Palette** | `components/CommandPalette.tsx` (new) + `components/Layout.tsx` | global launcher: fuzzy search pages + actions + live customer search; Ctrl/⌘K + header button. |
-| **Kanban board (Signup pipeline)** | `pages/PipelineDemo.tsx` (`SignupBoard`) | Table↔Board toggle; cards grouped by stage (New/Contacted/Engaged) with lead score, AI "Next:", channel, assignee. |
+| **Kanban boards (Signup + Trial)** | `pages/PipelineDemo.tsx` (`SignupBoard`, `TrialBoard`) | Table↔Board toggle on the Signup (by stage) and Trial (by status) pipelines; rich cards w/ lead score / activation, AI suggestion, channel, assignee, trial-day progress. |
+| **Bulk row selection** | `pages/Subscriptions.tsx` | per-row + select-all checkboxes → "N selected" bar → Export-selected to CSV. |
 | **Toast notifications** | `context/ToastContext.tsx` (new) + `App.tsx` + Customers/Subscriptions/Layout | global ToastProvider/Toaster; wired to CSV export + manual sync. |
 
 Earlier in the session (also in Helix): the full rebrand, the mock-data layer, and the relocation
@@ -162,8 +163,8 @@ Open **http://localhost:4173/client-work/** → hub; Helix at `/client-work/heli
 
 ## 8. Current state
 
-- **Helix**: tsc + vite build GREEN. All §3 features verified rendering in the local bundle. **Working
-  tree has uncommitted changes** — nothing pushed since `631f67a` (Aria).
+- **Helix**: tsc + vite build GREEN. All §3 features verified rendering in the local bundle and
+  **committed + pushed in `ff25f1a`** — the Pages deploy was triggered and will publish them.
 - **Aria** (deploy copy): builds to static export GREEN; chat works offline.
 - **Portfolio**: built GREEN; updated from résumés (3 flagship projects incl. live links to the Helix &
   client-work demos, 2 academic projects, skills, AWS cert, GPA/dates, location). Also uncommitted
@@ -172,20 +173,21 @@ Open **http://localhost:4173/client-work/** → hub; Helix at `/client-work/heli
 
 ---
 
-## 9. Pending / in-progress
+## 9. Done & remaining
 
-- **Kanban board for the Trial pipeline** — IN PROGRESS. `SignupBoard` pattern in `PipelineDemo.tsx` is
-  the template; `TrialList` (~line 1484) is the integration point. Group by `status`
-  (trialing/converted/churned/past_due) or `stage`; cards already have rich fields
-  (`TRIAL_STATUS_BADGE`, `ACTIVATION_BADGE`, `formatMoney`, trial-day progress, API calls, `aiSuggestion`).
-- **Bulk row selection + actions** on the data tables (select → export-selected / bulk-assign) — queued.
-- Richer per-tab insight cards — queued.
-- **Deploy the feature work**: commit + push `client-work` to ship §3 to the live Pages site.
+**Done this session** (all in `ff25f1a`):
+- ✅ Trial-pipeline Kanban board (`TrialBoard`, grouped by status)
+- ✅ Bulk row selection + Export-selected on Subscriptions
+- ✅ Committed + pushed `client-work` → Pages deploy running
+
+**Nice-to-have, not done** (clean follow-ups if wanted):
+- Extend the Kanban board / bulk selection to more tabs (Customers, Invoices, other pipelines)
+- Richer per-tab insight cards
+- Push the **portfolio** repo (its résumé updates are still uncommitted in `D:\Ck\Programming\github\portfolio`)
 
 ### Loop note
-This session ran a self-paced `/loop` ("keep adding features, verify each batch") that drove §3. If it
-is still scheduled it will keep firing ~every few minutes and continue the pending items above. Say
-**"stop"** to end it, or just let it run.
+This session ran a self-paced `/loop` ("keep adding features, verify each batch") that drove §3. If a
+wakeup is still scheduled it may fire and continue. Say **"stop"** to end it.
 
 ---
 
