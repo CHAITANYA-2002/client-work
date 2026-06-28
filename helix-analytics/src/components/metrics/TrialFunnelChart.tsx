@@ -10,6 +10,7 @@ import {
   LabelList,
 } from 'recharts';
 import type { TrialFunnelMonth } from '../../types';
+import { useTheme } from '../../context/ThemeContext';
 
 interface Props {
   data: TrialFunnelMonth[];
@@ -50,7 +51,7 @@ function FunnelTooltip({ active, payload }: any) {
   if (!d) return null;
 
   return (
-    <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-lg p-3 text-sm">
+    <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg p-3 text-sm">
       <p className="font-semibold text-neutral-900 dark:text-neutral-100 mb-1.5">
         {formatMonth(d.month)} — {d.total_trials} trials
       </p>
@@ -107,6 +108,10 @@ function ConversionLabel(props: any) {
 }
 
 export function TrialFunnelChart({ data, loading }: Props) {
+  const { isDark } = useTheme();
+  const gridColor = isDark ? '#2c2935' : '#f1f1f4';
+  const tickColor = isDark ? '#7e7c86' : '#6b7280';
+
   // Compute overall stats
   const stats = useMemo(() => {
     if (!data.length) return null;
@@ -122,7 +127,7 @@ export function TrialFunnelChart({ data, loading }: Props) {
   );
 
   return (
-    <div className="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-5">
+    <div className="card-light p-5">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div>
@@ -135,7 +140,7 @@ export function TrialFunnelChart({ data, loading }: Props) {
         </div>
         {stats && !loading && (
           <div className="text-right">
-            <div className="text-lg font-bold text-neutral-900 dark:text-neutral-100 tabular-nums">
+            <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {stats.rate}%
             </div>
             <div className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -173,39 +178,32 @@ export function TrialFunnelChart({ data, loading }: Props) {
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={chartData} margin={{ top: 20, right: 8, left: -12, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+          <BarChart data={chartData} margin={{ top: 20, right: 8, left: -12, bottom: 0 }} barCategoryGap="28%">
+            <defs>
+              {(['converted', 'canceled', 'still_trialing'] as const).map((k) => (
+                <linearGradient key={k} id={`tf-${k}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={COLORS[k]} stopOpacity={1} />
+                  <stop offset="100%" stopColor={COLORS[k]} stopOpacity={0.7} />
+                </linearGradient>
+              ))}
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
             <XAxis
               dataKey="monthLabel"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: '#6b7280' }}
+              tick={{ fontSize: 12, fill: tickColor }}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: '#6b7280' }}
+              tick={{ fontSize: 12, fill: tickColor }}
               allowDecimals={false}
             />
-            <Tooltip content={<FunnelTooltip />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
-            <Bar
-              dataKey="converted"
-              stackId="a"
-              fill={COLORS.converted}
-              radius={[0, 0, 0, 0]}
-            />
-            <Bar
-              dataKey="canceled"
-              stackId="a"
-              fill={COLORS.canceled}
-              radius={[0, 0, 0, 0]}
-            />
-            <Bar
-              dataKey="still_trialing"
-              stackId="a"
-              fill={COLORS.still_trialing}
-              radius={[4, 4, 0, 0]}
-            >
+            <Tooltip content={<FunnelTooltip />} cursor={{ fill: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)' }} />
+            <Bar dataKey="converted" stackId="a" fill="url(#tf-converted)" />
+            <Bar dataKey="canceled" stackId="a" fill="url(#tf-canceled)" />
+            <Bar dataKey="still_trialing" stackId="a" fill="url(#tf-still_trialing)" radius={[5, 5, 0, 0]} animationDuration={800} animationEasing="ease-out">
               <LabelList
                 content={(props: any) => <ConversionLabel {...props} data={chartData} />}
               />

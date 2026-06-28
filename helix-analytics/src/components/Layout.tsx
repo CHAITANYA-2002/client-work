@@ -13,6 +13,8 @@ import { GranularityToggle } from './filters/GranularityToggle';
 import { CompareToggle } from './filters/CompareToggle';
 import ThemeSettings from './ThemeSettings';
 import Logo from './Logo';
+import CommandPalette from './CommandPalette';
+import { useToast } from '../context/ToastContext';
 
 interface LayoutProps {
   children: ReactNode;
@@ -91,6 +93,7 @@ export default function Layout({ children }: LayoutProps) {
   const { currency, setCurrency } = useCurrency();
   const { user, logout } = useAuth();
   const { isDark, toggleDarkMode } = useTheme();
+  const { toast } = useToast();
   const { data: health, loading: healthLoading, refetch: refetchHealth } = useHealth();
   const [isSyncing, setIsSyncing] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -102,6 +105,7 @@ export default function Layout({ children }: LayoutProps) {
   const [pwdLoading, setPwdLoading] = useState(false);
   const [showThemeSettings, setShowThemeSettings] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [cmdOpen, setCmdOpen] = useState(false);
 
   // ── Lead count badge (polled) ──
   const [leadCount, setLeadCount] = useState(0);
@@ -154,6 +158,11 @@ export default function Layout({ children }: LayoutProps) {
   // Close dropdowns on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setCmdOpen((o) => !o);
+        return;
+      }
       if (e.key === 'Escape') {
         setOpenDropdown(null);
         setSearchOpen(false);
@@ -234,7 +243,9 @@ export default function Layout({ children }: LayoutProps) {
     try {
       await triggerActiveSync();
       refetchHealth();
+      toast('Latest data synced');
     } catch (err) {
+      toast('Sync failed', 'error');
       console.error('Manual sync failed:', err);
     } finally {
       setIsSyncing(false);
@@ -452,6 +463,18 @@ export default function Layout({ children }: LayoutProps) {
             {/* Right side: Currency + Sync + User */}
             <div className="flex items-center gap-3">
               {/* Currency Switcher */}
+              {/* Command palette trigger */}
+              <button
+                onClick={() => setCmdOpen(true)}
+                title="Command palette (Ctrl/⌘ K)"
+                className="hidden md:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <kbd className="text-[10px] font-semibold tracking-wide">⌘K</kbd>
+              </button>
+
               <div className="flex items-center bg-neutral-100 dark:bg-neutral-800 rounded-lg p-1">
                 <button
                   onClick={() => setCurrency('USD')}
@@ -707,6 +730,9 @@ export default function Layout({ children }: LayoutProps) {
         open={showThemeSettings}
         onClose={() => setShowThemeSettings(false)}
       />
+
+      {/* Global Command Palette (⌘K) */}
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
     </div>
   );
 }

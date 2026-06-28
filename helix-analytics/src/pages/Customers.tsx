@@ -9,6 +9,8 @@ import ContactStatusBadge from '../components/crm/ContactStatusBadge';
 import SourceBadge from '../components/crm/SourceBadge';
 import EngagementScore from '../components/crm/EngagementScore';
 import AddLeadModal from '../components/crm/AddLeadModal';
+import { exportToCsv, stampedFilename } from '../utils/exportCsv';
+import { useToast } from '../context/ToastContext';
 import type { UnifiedContact, ContactStatus, ContactSource } from '../types';
 
 // ── Column Configuration ─────────────────────────────────────────────
@@ -57,6 +59,7 @@ export default function Customers() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { formatAmount } = useCurrency();
+  const { toast } = useToast();
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
   const [addLeadOpen, setAddLeadOpen] = useState(false);
   const [detectLoading, setDetectLoading] = useState(false);
@@ -381,6 +384,28 @@ export default function Customers() {
               )}
             </button>
           )}
+          <button
+            onClick={() => { exportToCsv(stampedFilename('customers'), data, [
+              { key: 'name', label: 'Name' },
+              { key: 'email', label: 'Email' },
+              { key: 'company', label: 'Company' },
+              { key: 'phone', label: 'Phone' },
+              { key: 'contact_status', label: 'Status' },
+              { key: 'source', label: 'Source' },
+              { key: 'engagement_score', label: 'Engagement' },
+              { key: 'product_names', label: 'Products' },
+              { key: 'total_amount', label: 'MRR', format: (r) => (r.total_amount ? formatAmount(r.total_amount) : '') },
+              { key: 'created_at', label: 'Created', format: (r) => (r.created_at ? new Date(r.created_at).toISOString().slice(0, 10) : '') },
+            ]); toast(`Exported ${data.length} contacts to CSV`); }}
+            disabled={data.length === 0}
+            title="Export the current page to CSV"
+            className="px-4 py-2 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 rounded-lg text-sm font-medium hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
           <button
             onClick={() => setAddLeadOpen(true)}
             className="px-4 py-2 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg text-sm font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 flex items-center gap-2"

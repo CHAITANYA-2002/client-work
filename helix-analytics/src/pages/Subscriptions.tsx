@@ -1,10 +1,12 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCurrency } from '../context/CurrencyContext';
 import { useBillingInterval } from '../context/BillingIntervalContext';
 import { getSubscriptionsList } from '../api/analytics';
 import { usePaginatedList } from '../hooks/usePaginatedList';
 import Pagination from '../components/Pagination';
+import { exportToCsv, stampedFilename, type CsvColumn } from '../utils/exportCsv';
+import { useToast } from '../context/ToastContext';
 
 interface Subscription {
   id: string;
@@ -47,7 +49,21 @@ interface SubFilters {
 
 export default function Subscriptions() {
   const { formatAmount, currencyLower } = useCurrency();
+  const { toast } = useToast();
   const { billingInterval } = useBillingInterval();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const toggleSel = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const subExportCols: CsvColumn<Subscription>[] = [
+    { key: 'customer_name', label: 'Customer' },
+    { key: 'customer_email', label: 'Email' },
+    { key: 'products', label: 'Products' },
+    { key: 'status', label: 'Status' },
+    { key: 'total_amount', label: 'Amount', format: (r) => (r.total_amount ? formatAmount(r.total_amount) : '') },
+    { key: 'price_interval', label: 'Interval' },
+    { key: 'created', label: 'Started', format: (r) => (r.created ? new Date(r.created).toISOString().slice(0, 10) : '') },
+    { key: 'current_period_end', label: 'Renews/Ends', format: (r) => (r.current_period_end ? new Date(r.current_period_end).toISOString().slice(0, 10) : '') },
+    { key: 'case_assigned_to_name', label: 'Assigned' },
+  ];
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = searchParams.get('status') || 'all';
   const setStatusFilter = useCallback((status: string) => {
@@ -255,6 +271,9 @@ export default function Subscriptions() {
   const renderTableHead = () => {
     const common = (
       <>
+        <th className={`${thClass} w-8 text-center`}>
+          <input type="checkbox" aria-label="Select all" checked={data.length > 0 && data.every((s) => selected.has(s.id))} onChange={(e) => setSelected(e.target.checked ? new Set(data.map((s) => s.id)) : new Set())} className="accent-primary-500 cursor-pointer align-middle" />
+        </th>
         <th className={thClass} onClick={() => handleSort('customer_name')}>
           <div className="flex items-center gap-2">Customer <SortIcon field="customer_name" /></div>
         </th>
@@ -363,10 +382,15 @@ export default function Subscriptions() {
 
   const renderTableRow = (sub: Subscription) => {
     const customerCell = (
+      <>
+      <td className={`${tdClass} text-center`} onClick={(e) => e.stopPropagation()}>
+        <input type="checkbox" aria-label="Select row" checked={selected.has(sub.id)} onChange={() => toggleSel(sub.id)} className="accent-primary-500 cursor-pointer align-middle" />
+      </td>
       <td className={tdClass}>
         <div className="font-medium text-neutral-900 dark:text-neutral-100 leading-tight">{sub.customer_name || 'No Name'}</div>
         <div className="text-[11px] text-neutral-400 leading-tight">{sub.customer_email || 'No Email'}</div>
       </td>
+      </>
     );
     const productsCell = (
       <td className={tdClass}>
@@ -598,9 +622,30 @@ export default function Subscriptions() {
           {loading && (
             <div className="ml-1 w-4 h-4 border-2 border-primary-400 border-t-transparent rounded-full animate-spin"></div>
           )}
+          <button
+            onClick={() => { exportToCsv(stampedFilename('subscriptions'), data, subExportCols); toast(`Exported ${data.length} subscriptions to CSV`); }}
+            disabled={data.length === 0}
+            title="Export the current page to CSV"
+            className="ml-1 px-3 py-1 rounded-lg text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-50 inline-flex items-center gap-1.5"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export
+          </button>
         </div>
       </div>
 
+      {selected.size > 0 && (
+        <div className="flex items-center gap-3 mb-2 px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800">
+          <span className="text-sm font-semibold text-primary-700 dark:text-primary-300">{selected.size} selected</span>
+          <button type="button" onClick={() => { const rows = data.filter((s) => selected.has(s.id)); exportToCsv(stampedFilename('subscriptions-selected'), rows, subExportCols); toast(`Exported ${rows.length} selected subscriptions`); }} className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Export selected
+          </button>
+          <button type="button" onClick={() => setSelected(new Set())} className="ml-auto text-xs text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300">Clear</button>
+        </div>
+      )}
       {/* Subscriptions Table */}
       <div className="card-light overflow-hidden">
         <div className="overflow-x-auto">

@@ -7,6 +7,7 @@ import { CurrencyProvider } from './context/CurrencyContext';
 import { BillingIntervalProvider } from './context/BillingIntervalContext';
 import { DashboardFiltersProvider } from './context/DashboardFiltersContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
 
 // Lazy load pages
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -92,6 +93,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
+        <ToastProvider>
         <AuthProvider>
           <CurrencyProvider>
             <BillingIntervalProvider>
@@ -142,6 +144,7 @@ function App() {
             </BillingIntervalProvider>
           </CurrencyProvider>
         </AuthProvider>
+        </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

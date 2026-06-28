@@ -1341,8 +1341,76 @@ function SignupFilterBar({ filters, setFilters }: { filters: SignupFilters; setF
   );
 }
 
+// ─── Kanban board view for the signup pipeline ──────────────────────────
+const SIGNUP_STAGES: { key: string; label: string; dot: string }[] = [
+  { key: 'New', label: 'New', dot: 'bg-blue-500' },
+  { key: 'Contacted', label: 'Contacted', dot: 'bg-violet-500' },
+  { key: 'Engaged', label: 'Engaged', dot: 'bg-emerald-500' },
+];
+
+function tempAccent(score: number): string {
+  return score >= 65 ? 'border-l-violet-400' : score >= 35 ? 'border-l-amber-400' : 'border-l-neutral-300 dark:border-l-neutral-600';
+}
+
+function SignupBoard({ cases, onOpen }: { cases: SignupCase[]; onOpen: (id: number) => void }) {
+  return (
+    <div className="flex gap-4 overflow-x-auto pb-2">
+      {SIGNUP_STAGES.map((stage) => {
+        const items = cases.filter((c) => c.stage === stage.key);
+        return (
+          <div key={stage.key} className="flex-1 min-w-[250px]">
+            <div className="flex items-center gap-2 mb-2.5 px-1">
+              <span className={`w-2 h-2 rounded-full ${stage.dot}`} />
+              <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{stage.label}</span>
+              <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 dark:bg-neutral-800 rounded-full px-1.5 min-w-[1.25rem] text-center">{items.length}</span>
+            </div>
+            <div className="space-y-2.5">
+              {items.length === 0 && (
+                <p className="text-[11px] text-neutral-400 px-2 py-6 text-center border border-dashed border-neutral-200 dark:border-neutral-700 rounded-xl">Nothing here</p>
+              )}
+              {items.map((c) => {
+                const badge = leadScoreBadge(c.leadScore);
+                const fup = nextFollowUpCell(c.followUpDate);
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => onOpen(c.id)}
+                    className={`w-full text-left card-light p-3 border-l-4 ${tempAccent(c.leadScore)} hover:shadow-card hover:-translate-y-0.5 transition-all`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate">{c.contactName}</p>
+                        <p className="text-[10px] text-neutral-500 truncate">{c.productInterest}</p>
+                      </div>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${badge.cls}`}>{badge.label}</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-600 dark:text-neutral-300 mt-1.5 line-clamp-2">
+                      <span className="font-semibold text-violet-600 dark:text-violet-400">Next:</span> {c.aiSuggestion}
+                    </p>
+                    <div className="flex items-center justify-between mt-2 text-[10px]">
+                      {c.attendedVia
+                        ? <span className="capitalize text-neutral-500 dark:text-neutral-400">{c.attendedVia === 'whatsapp' ? 'WhatsApp' : c.attendedVia}</span>
+                        : <span className="text-rose-500 font-semibold">Unattended</span>}
+                      <span className={fup.color}>{fup.text}</span>
+                    </div>
+                    <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 flex items-center gap-1.5 text-[10px] text-neutral-400">
+                      <span className="w-4 h-4 rounded-full bg-neutral-200 dark:bg-neutral-700 inline-flex items-center justify-center font-semibold text-neutral-600 dark:text-neutral-300">{(c.assignedTo || '?').charAt(0)}</span>
+                      {c.assignedTo || 'Unassigned'}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function SignupList({ onOpen, viewAs }: { onOpen: (id: number) => void; viewAs: ViewAs }) {
   const [filters, setFilters] = useState<SignupFilters>(EMPTY_FILTERS);
+  const [layout, setLayout] = useState<'table' | 'board'>('table');
   const filtered = applySignupFilters(signupCases, filters);
   const hot = filtered.filter((c) => c.leadScore >= 65).length;
   return (
@@ -1356,7 +1424,23 @@ function SignupList({ onOpen, viewAs }: { onOpen: (id: number) => void; viewAs: 
           <span className="text-neutral-300 dark:text-neutral-600">&middot;</span>
           <StatPill label="Hot" value={hot} color="text-violet-600 dark:text-violet-400" />
         </div>
+        <div className="ml-auto inline-flex rounded-lg border border-neutral-300 dark:border-neutral-600 overflow-hidden">
+          {(['table', 'board'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setLayout(m)}
+              className={`px-3 py-1 text-xs font-medium capitalize transition-colors ${layout === m ? 'bg-primary-500 text-white' : 'bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700'}`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
       </div>
+      {layout === 'board' ? (
+        <SignupBoard cases={filtered} onOpen={onOpen} />
+      ) : (
+      <>
       <div className="card-light overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
@@ -1391,12 +1475,76 @@ function SignupList({ onOpen, viewAs }: { onOpen: (id: number) => void; viewAs: 
         </div>
       </div>
       <p className="text-[11px] text-neutral-400 mt-2">Click a row to open the Signup detail view.</p>
+      </>
+      )}
+    </div>
+  );
+}
+
+// ─── Kanban board view for the trial pipeline ───────────────────────────
+const TRIAL_COLUMNS: { key: TrialCase['status']; label: string; dot: string }[] = [
+  { key: 'trialing', label: 'Trialing', dot: 'bg-blue-500' },
+  { key: 'converted', label: 'Converted', dot: 'bg-emerald-500' },
+  { key: 'churned', label: 'Churned', dot: 'bg-rose-500' },
+  { key: 'past_due', label: 'Past Due', dot: 'bg-orange-500' },
+];
+
+function TrialBoard({ onOpen }: { onOpen: (id: number) => void }) {
+  return (
+    <div className="flex gap-4 overflow-x-auto pb-2">
+      {TRIAL_COLUMNS.map((col) => {
+        const items = trialCases.filter((t) => t.status === col.key);
+        if (items.length === 0 && col.key === 'past_due') return null;
+        return (
+          <div key={col.key} className="flex-1 min-w-[260px]">
+            <div className="flex items-center gap-2 mb-2.5 px-1">
+              <span className={`w-2 h-2 rounded-full ${col.dot}`} />
+              <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{col.label}</span>
+              <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 dark:bg-neutral-800 rounded-full px-1.5 min-w-[1.25rem] text-center">{items.length}</span>
+            </div>
+            <div className="space-y-2.5">
+              {items.length === 0 && (
+                <p className="text-[11px] text-neutral-400 px-2 py-6 text-center border border-dashed border-neutral-200 dark:border-neutral-700 rounded-xl">Nothing here</p>
+              )}
+              {items.map((t) => {
+                const ab = ACTIVATION_BADGE[t.activation];
+                const dayProgress = Math.min(100, (t.trialDay / t.totalDays) * 100);
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => onOpen(t.id)}
+                    className="w-full text-left card-light p-3 hover:shadow-card hover:-translate-y-0.5 transition-all"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate">{t.contactName}</p>
+                        <p className="text-[10px] text-neutral-500 truncate">{t.products}</p>
+                      </div>
+                      <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 whitespace-nowrap">{formatMoney(t.planAmount, t.currency)}<span className="text-[9px] text-neutral-400">/mo</span></span>
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <div className="flex-1 h-1.5 bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden"><div className="h-full bg-primary-500 rounded-full" style={{ width: `${dayProgress}%` }} /></div>
+                      <span className="text-[10px] text-neutral-500 whitespace-nowrap">{t.status === 'trialing' ? `${t.daysRemaining}d left` : `${t.totalDays}d`}</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-600 dark:text-neutral-300 mt-2 line-clamp-2"><span className="font-semibold text-violet-600 dark:text-violet-400">AI:</span> {t.aiSuggestion}</p>
+                    <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-[10px]">
+                      <span className={`inline-flex px-1.5 py-0.5 rounded-full font-semibold ${ab.cls}`}>{ab.label}</span>
+                      <span className="text-neutral-400">{t.apiCalls.toLocaleString()} calls</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 function TrialList({ onOpen }: { onOpen: (id: number) => void }) {
   const maxCalls = Math.max(1, ...trialCases.map((t) => t.apiCalls));
+  const [layout, setLayout] = useState<'table' | 'board'>('table');
   const counts = {
     trialing: trialCases.filter((t) => t.status === 'trialing').length,
     converted: trialCases.filter((t) => t.status === 'converted').length,
@@ -1418,7 +1566,23 @@ function TrialList({ onOpen }: { onOpen: (id: number) => void }) {
           <span className="text-neutral-300 dark:text-neutral-600">&middot;</span>
           <StatPill label="Hot" value={counts.hot} color="text-violet-600 dark:text-violet-400" />
         </div>
+        <div className="ml-auto inline-flex rounded-lg border border-neutral-300 dark:border-neutral-600 overflow-hidden">
+          {(['table', 'board'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setLayout(m)}
+              className={`px-3 py-1 text-xs font-medium capitalize transition-colors ${layout === m ? 'bg-primary-500 text-white' : 'bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700'}`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
       </div>
+      {layout === 'board' ? (
+        <TrialBoard onOpen={onOpen} />
+      ) : (
+      <>
       <div className="card-light overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
@@ -1472,6 +1636,8 @@ function TrialList({ onOpen }: { onOpen: (id: number) => void }) {
         </div>
       </div>
       <p className="text-[11px] text-neutral-400 mt-2">Click a row to open the Trial detail view.</p>
+      </>
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   Tooltip,
 } from 'recharts';
 import type { BreakdownData } from '../../types';
+import { useTheme } from '../../context/ThemeContext';
 
 interface ProductMixChartProps {
   data: BreakdownData | null;
@@ -18,7 +19,7 @@ interface ProductMixChartProps {
 
 function InfoTooltip({ text }: { text: string }) {
   const [show, setShow] = useState(false);
-  
+
   return (
     <div className="relative inline-block ml-2">
       <div
@@ -31,8 +32,8 @@ function InfoTooltip({ text }: { text: string }) {
         </svg>
       </div>
       {show && (
-        <div className="absolute z-50 w-72 p-3 text-sm text-neutral-700 bg-white border border-primary-200 rounded-xl shadow-lg -top-2 left-full ml-2">
-          <div className="absolute w-2 h-2 bg-white border-l border-b border-primary-200 transform rotate-45 -left-1 top-4"></div>
+        <div className="absolute z-50 w-72 p-3 text-sm text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-lg -top-2 left-full ml-2">
+          <div className="absolute w-2 h-2 bg-white dark:bg-neutral-800 border-l border-b border-neutral-200 dark:border-neutral-700 transform rotate-45 -left-1 top-4"></div>
           {text}
         </div>
       )}
@@ -40,11 +41,7 @@ function InfoTooltip({ text }: { text: string }) {
   );
 }
 
-// First color dynamically uses theme, rest are fixed
-const getColors = () => {
-  const themeColor = getComputedStyle(document.documentElement).getPropertyValue('--theme-400').trim() || '#facc15';
-  return [themeColor, '#10b981', '#3b82f6', '#8b5cf6', '#f43f5e', '#06b6d4', '#f97316'];
-};
+const PALETTE = ['#6366f1', '#10b981', '#3b82f6', '#8b5cf6', '#f43f5e', '#06b6d4', '#f97316'];
 
 export function ProductMixChart({
   data,
@@ -53,6 +50,8 @@ export function ProductMixChart({
   currency = 'USD',
   infoTooltip = 'Breakdown of your Monthly Recurring Revenue by product. Shows which products contribute most to your revenue.',
 }: ProductMixChartProps) {
+  const { isDark } = useTheme();
+
   if (loading) {
     return (
       <div className="h-64 flex items-center justify-center">
@@ -68,13 +67,13 @@ export function ProductMixChart({
     return (
       <div className="h-64 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary-100 flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
             <svg className="w-8 h-8 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
             </svg>
           </div>
-          <p className="text-neutral-500">No product data available</p>
+          <p className="text-neutral-500 dark:text-neutral-400">No product data available</p>
         </div>
       </div>
     );
@@ -96,10 +95,10 @@ export function ProductMixChart({
   return (
     <div>
       <div className="flex items-center mb-4">
-        <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
+        <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">{title}</h3>
         <InfoTooltip text={infoTooltip} />
       </div>
-      
+
       <div className="flex items-center gap-6">
         {/* Pie Chart */}
         <div className="w-48 h-48 relative">
@@ -114,26 +113,29 @@ export function ProductMixChart({
                 paddingAngle={3}
                 dataKey="value"
                 strokeWidth={0}
+                animationDuration={700}
               >
                 {chartData.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={getColors()[index % getColors().length]} />
+                  <Cell key={`cell-${index}`} fill={PALETTE[index % PALETTE.length]} />
                 ))}
               </Pie>
               <Tooltip
                 formatter={(value: number) => [formatValue(value), 'MRR']}
                 contentStyle={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid var(--theme-200)',
+                  backgroundColor: isDark ? 'rgba(27,24,36,0.96)' : 'rgba(255,255,255,0.98)',
+                  border: `1px solid ${isDark ? '#3a3645' : '#ececf3'}`,
                   borderRadius: '12px',
-                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                  boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.5)' : '0 6px 16px rgba(2,6,23,0.1)',
                 }}
+                itemStyle={{ color: isDark ? '#f3f4f6' : '#111827' }}
+                labelStyle={{ color: isDark ? '#918f96' : '#6b7280' }}
               />
             </PieChart>
           </ResponsiveContainer>
           {/* Center text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-xs text-neutral-500">Total</span>
-            <span className="text-lg font-bold text-neutral-900">{formatValue(total)}</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">Total</span>
+            <span className="text-lg font-bold text-neutral-900 dark:text-neutral-100">{formatValue(total)}</span>
           </div>
         </div>
 
@@ -145,22 +147,22 @@ export function ProductMixChart({
               <div key={item.name} className="flex items-center gap-3">
                 <div
                   className="w-3 h-3 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: getColors()[index % getColors().length] }}
+                  style={{ backgroundColor: PALETTE[index % PALETTE.length] }}
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-neutral-700 truncate">
+                    <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300 truncate">
                       {item.name}
                     </span>
-                    <span className="text-sm font-bold text-neutral-900 ml-2">
+                    <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100 ml-2">
                       {percentage}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between mt-0.5">
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
                       {item.count} subscribers
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
                       {formatValue(item.value)}
                     </span>
                   </div>

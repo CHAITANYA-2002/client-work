@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CustomerMovementTable } from '../components/metrics/CustomerMovementTable';
+import { MrrWaterfallChart } from '../components/metrics/MrrWaterfallChart';
 import { MetricLineChart } from '../components/metrics/MetricLineChart';
 import { StatusBreakdownCard } from '../components/metrics/StatusBreakdownCard';
 import { TopCustomersList } from '../components/metrics/TopCustomersList';
@@ -223,6 +224,7 @@ export default function Dashboard() {
           format="currency"
           currency={currency}
           loading={gvLoading}
+          series={grossVolume?.series}
           tooltip="Total payments collected (before refunds) in this period"
         />
         <SummaryCard
@@ -233,6 +235,7 @@ export default function Dashboard() {
           format="currency"
           currency={currency}
           loading={nvLoading}
+          series={netVolume?.series}
           tooltip="Total payments minus refunds in this period"
         />
         <SummaryCard
@@ -242,6 +245,7 @@ export default function Dashboard() {
           changeLabel={changeLabel}
           format="number"
           loading={spLoading}
+          series={successfulPayments?.series}
           tooltip="Number of paid invoices in this period"
         />
         <SummaryCard
@@ -251,6 +255,7 @@ export default function Dashboard() {
           changeLabel={changeLabel}
           format="number"
           loading={ncLoading}
+          series={newCustomers?.series}
           tooltip="Customers who started a subscription in this period"
         />
         <SummaryCard
@@ -260,6 +265,7 @@ export default function Dashboard() {
           changeLabel={changeLabel}
           format="number"
           loading={asLoading}
+          series={activeSubscribers?.series}
           tooltip="Total active and trialing subscriptions"
         />
         <SummaryCard
@@ -270,6 +276,7 @@ export default function Dashboard() {
           format="currency"
           currency={currency}
           loading={spcLoading}
+          series={spendPerCustomer?.series}
           tooltip="Average revenue per unique paying customer"
         />
       </div>
@@ -465,6 +472,13 @@ export default function Dashboard() {
           tooltip="Net change in MRR: new + upgrades - churns - downgrades"
         />
       </div>
+
+      <MrrWaterfallChart
+        data={movement}
+        currency={currency}
+        formatAmount={formatAmount}
+        loading={movLoading}
+      />
 
       {/* ═══════════════════════════════════════════════════════════
           SECTION F — Customer Movement Tables
