@@ -30,10 +30,17 @@ jobs:
           npm install --no-audit --no-fund
           npx vite build --base=/client-work/helix/
 
+      - name: Build VitalView Enterprise
+        working-directory: healthcare-bi/web
+        env:
+          VITE_DEMO: '1'
+        run: npm ci && npm run build
+
       - name: Assemble Pages site
         run: |
-          mkdir -p _site/helix _site/finance-email-agent-demo _site/sdr-email-agent-demo
+          mkdir -p _site/healthcare _site/helix _site/finance-email-agent-demo _site/sdr-email-agent-demo
           cp index.html _site/index.html
+          cp -r healthcare-bi/web/dist/* _site/healthcare/
           cp -r helix-analytics/dist/* _site/helix/
           cp finance-email-agent-demo/client-demo.html _site/finance-email-agent-demo/client-demo.html
           cp sdr-email-agent-demo/sdr-client-demo.html _site/sdr-email-agent-demo/sdr-client-demo.html
