@@ -1,92 +1,70 @@
-# Aria — The AI Front Desk for Med Spas, Dental & Aesthetic Clinics
+# Aria, the AI front desk for clinics
 
-> A booking + lead-nurture AI agent that **books 24/7, fills cancellations, revives dead leads, and cuts no-shows** — packaged as a sales-ready demo.
+Aria answers patients day and night, books them into a real calendar, refills cancelled slots, brings old enquiries back and reminds people to turn up. The clinic's team gets a desk to see everything and step in.
 
-This is a fully interactive product demo built to *sell* the service to clinic owners. Everything runs on sample data with **no API key required**.
+Version 2 is a working system with a database. Version 1 was a static page.
 
----
+## Show it to a client
 
-## The business case (why a clinic buys this)
+Live: https://aria-frontdesk.vercel.app
 
-Med spas, dental and cosmetic clinics have **high lifetime value ($2k–20k/client)** and spend heavily on ads — but a busy front desk leaks money in three places:
-
-| Leak | What happens | Aria's fix |
-| --- | --- | --- |
-| **Slow replies** | Leads book with whoever answers first | Instant 24/7 replies on web, SMS, IG |
-| **Empty cancellations** | A $600 slot opens at 2pm, nobody fills it | Auto-offers the slot to the waitlist |
-| **No-shows & dead leads** | 20% no-show, no follow-up | Confirm/reschedule + win-back campaigns |
-
-**Pitch:** *"Filled cancellations + fewer no-shows = pure money."* The on-site ROI calculator turns that into a number for the prospect on the call.
-
-Pricing model this demo is built around: **$1,500–3,000 setup + $500–1,000/mo**.
-
----
-
-## What's in the demo
-
-Three surfaces, matching how you'd run a sales call:
-
-1. **Landing page (`/`)** — problem framing, the 3 money levers, channels, and a live **ROI calculator** (the closer).
-2. **Live agent demo (`/demo`)** — actually chat with Aria across three scenarios:
-   - **Inbound patient** — answers questions, handles objections, books 24/7.
-   - **Fill a cancellation** — outbound SMS offering a freed-up slot.
-   - **Revive a dead lead** — outbound win-back with a new-guest offer.
-3. **Owner dashboard (`/dashboard`)** — revenue recovered, cancellations filled, no-shows prevented, leads revived, channel mix, revival funnel, today's schedule, live conversations, and active automations.
-
----
-
-## Tech stack
-
-- **Next.js 14** (App Router) + **TypeScript**
-- **Tailwind CSS** (custom premium palette + Playfair/Inter)
-- **Framer Motion** (micro-interactions)
-- **Recharts** (dashboard charts)
-- **lucide-react** (icons)
-
-### Architecture
-```
-app/
-  page.tsx            Landing + ROI calculator
-  demo/page.tsx       Scenario switcher + chat
-  dashboard/page.tsx  Owner analytics
-  api/agent/route.ts  Conversation endpoint
-components/           Navbar, Footer, ChatWidget, RoiCalculator, Logo
-lib/
-  agent/engine.ts     Deterministic NLU + booking state machine (the demo brain)
-  agent/knowledge.ts  Clinic info, treatment menu, FAQ
-  agent/claude.ts     Production upgrade path (Claude tool-use) — reference
-  agent/types.ts      Shared types
-  data/dashboard.ts   Sample analytics
-```
-
-The chat brain is a **slot-filling state machine** (treatment → date → time → name → contact → confirm) with lightweight intent detection, entity extraction (dates/times/names/contacts), objection handling and scenario-specific outbound flows. It's deterministic so a demo never breaks mid-pitch.
-
----
-
-## Run it
+On a laptop, double-click `START-DEMO.bat`, or:
 
 ```bash
 npm install
-npm run dev
+npm run build
+npm run start     # http://localhost:5440/studio
 ```
 
-Open <http://localhost:3000>.
+1. In the **studio**, make a demo in the client's own name (clinic, city, colour, dental / med spa / skin, India or USA). It takes a few seconds.
+2. Press **Present**. Patient on the left, clinic desk on the right, the story across the top.
+3. Follow the 8 steps. **Their phone** shows a QR so the client can book from their own mobile.
 
----
+Each demo opens on a working day at 10:05 AM whatever the real time is, and refreshes itself after 8 idle hours. **Start fresh** resets it any time.
 
-## Going to production (the real build)
+## What is in it
 
-The demo is deliberately swappable into a live deployment:
+| Address | Who it is for |
+| --- | --- |
+| `/` | Sales page with a live savings calculator |
+| `/studio` | You: create and present client demos |
+| `/c/<clinic>` | Patients: clinic site, chat with Aria, online booking |
+| `/m/<token>` | Patients: confirm, move or cancel one booking |
+| `/phone/<clinic>` | You: any patient's phone (texts or WhatsApp, voice call) |
+| `/desk` | The clinic: Today, Inbox, Calendar, Patients, Waitlist, Automations, Reports, Settings |
 
-1. **Swap the NLU layer** — call `respondWithClaude` (see `lib/agent/claude.ts`) instead of the offline engine. Claude handles understanding/tone; your **tools stay the source of truth** for availability and bookings, so it can't invent a slot. Recommended model: `claude-sonnet-4-6`.
-2. **Connect channels** — Twilio (SMS / missed-call text-back), Meta API (Instagram/Facebook DM), a website widget.
-3. **Connect the calendar/PMS** — e.g. Boulevard, Mindbody, Jane, Acuity, Dentrix — for real availability + writing bookings.
-4. **Connect the CRM** — import dormant leads for win-back; log every conversation and outcome.
-5. **Automations** — schedulers for confirm/reminder (24h + 2h), cancellation-fill triggers, and recall ("time for your touch-up").
-6. **Compliance** — HIPAA-aware data handling, SMS opt-in/opt-out (TCPA), audit logging.
+Three roles: owner (everything), front desk (no money reports or clinic settings), clinician (own day and calendar).
 
----
+## How it is built
 
-## Note
+```
+lib/core      time, availability, types        pure, no I/O
+lib/agent     nlu, brain, phrases (EN + Hinglish)   pure: text in, reply + requested actions out
+lib/packs     med spa, dental, skin: services, team, FAQs, $ and ₹ prices
+lib/server    database, booking, messaging, offers, automations, reports, auth
+app/api       thin routes: desk (staff), pub (patients), demo (studio), manage, export, cron
+```
 
-All patients, conversations, prices and analytics shown are **fictional sample data** for demonstration. Lumière Aesthetics is a fictional clinic.
+- **The brain cannot book.** It asks for an action; `lib/server/booking.ts` decides. A slot is held by one row per 15-minute cell with a primary key, so a double booking is impossible even with two simultaneous requests.
+- **Every row carries `ws`** (workspace), one per clinic or client demo.
+- **Database:** PGlite on disk (`.data/`) with no setup; Neon Postgres when `DATABASE_URL` is set. Same SQL.
+- **Demo clock:** each workspace has its own time offset, so reminders and offers can be shown in seconds.
+
+```bash
+npm test          # brain and system tests (real Postgres in memory)
+npm run typecheck
+```
+
+## Before a real clinic uses it
+
+The demo is complete; these parts are simulated or not built, on purpose:
+
+1. **Message delivery.** SMS, WhatsApp and Instagram messages land in the app, not on real phones. Connect a provider in `sendOutbound` (`lib/server/messaging.ts`) and add an incoming webhook that calls `handleInbound`. India needs an approved WhatsApp Business sender and templates.
+2. **Understanding.** Aria uses a rule-based engine: fast, free, offline, predictable, English + Hinglish + common Hindi. Open-ended questions go to a person. For wider understanding put a language model in front of `lib/agent/nlu.ts` and keep the same actions.
+3. **Phone calls** use the browser's speech. A live line needs a telephony provider.
+4. **Live accounts.** Staff accounts, PIN changes and creating a clinic without sample data are not built. With `DEMO_MODE=0` the demo PIN is refused, so no one can sign in until that exists.
+5. **Compliance.** Consent (STOP/START), quiet hours and role limits are in. HIPAA / DPDP agreements, audit export and data-retention rules are not.
+
+## Environment
+
+See [.env.example](.env.example). `DEMO_MODE` must be set to `1` explicitly once `DATABASE_URL` is set. Set `STUDIO_PIN` on a public address: the ready-made clinics stay open to everyone, client demos and creating new ones need the PIN.
