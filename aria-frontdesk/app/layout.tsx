@@ -1,26 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/newsreader";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Aria — The AI Front Desk That Fills Your Calendar",
+  title: { default: "Aria, the AI front desk for clinics", template: "%s" },
   description:
-    "AI booking & lead-nurture agent for med spas, dental and aesthetic clinics. Books 24/7, fills cancellations, revives dormant leads, and cuts no-shows.",
+    "Aria answers every patient day and night, books them into the real calendar, refills cancelled slots, brings old enquiries back and reminds people to turn up.",
+  robots: { index: false, follow: false },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2D1B28" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-cream">
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
-      </body>
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }

@@ -1,13 +1,13 @@
 # Client Work
 
 A collection of client-facing demos and front-end builds. Each folder is an
-independent, self-contained project that runs on mock/sample data — safe to drive
+independent, self-contained project that runs on sample data — safe to drive
 live in front of a client, with no production credentials required.
 
 ### ▶︎ Live demos: **https://chaitanya-2002.github.io/client-work/**
 
-All four projects are deployed to GitHub Pages from this repo — open the link
-above and launch any of them in the browser.
+Helix and the email agents are deployed to GitHub Pages from this repo; Aria runs on
+Vercel with its own database. Open the link above and launch any of them.
 
 ## Projects
 
@@ -17,11 +17,12 @@ Tailwind). Subscription analytics, multi-pipeline CRM, trials, invoicing, email
 and live-chat ops. Runs entirely on an in-memory mock dataset — no backend, opens
 already signed in. See [its README](helix-analytics/README.md).
 
-### 💆 [`aria-frontdesk/`](aria-frontdesk/) · [live ↗](https://chaitanya-2002.github.io/client-work/aria/)
-**Aria — AI Front Desk.** A booking agent for med spas & aesthetic clinics that books
-24/7, fills same-day cancellations, revives dead leads and cuts no-shows. Next.js 14 with
-a deterministic, offline agent engine — drive it live in a chat, no backend.
-See [its README](aria-frontdesk/README.md).
+### 💆 [`aria-frontdesk/`](aria-frontdesk/) · [live ↗](https://aria-frontdesk.vercel.app)
+**Aria — AI Front Desk.** A working front-desk system for dental, skin, hair and aesthetic
+clinics: an agent (English, Hindi, Hinglish) that books into a real calendar, refills
+cancelled slots, reminds, wins old enquiries back and hands over to a person; a staff desk
+(inbox, calendar, patients, waitlist, automations, reports); a patient site; and a demo
+studio. Next.js 15, TypeScript, Postgres. See [its README](aria-frontdesk/README.md).
 
 ### 💶 [`finance-email-agent-demo/`](finance-email-agent-demo/) · [live ↗](https://chaitanya-2002.github.io/client-work/finance-email-agent-demo/client-demo.html)
 **Northwind Finance — Lifecycle Email Agent.** An agent for the whole borrower
@@ -42,7 +43,7 @@ See [its README](sdr-email-agent-demo/README.md).
 | Project | Run |
 | --- | --- |
 | Helix Analytics | `cd helix-analytics && npm install && npm run dev` → http://localhost:5173 (opens signed in as a demo admin) |
-| Aria Front Desk | `cd aria-frontdesk && npm install && npm run dev` → http://localhost:3000/client-work/aria |
+| Aria Front Desk | `cd aria-frontdesk && npm install && npm run dev` → http://localhost:5440/studio (no database setup needed) |
 | Finance email agent | open `finance-email-agent-demo/client-demo.html` in a browser |
 | SDR agent | open `sdr-email-agent-demo/sdr-client-demo.html` in a browser |
 
@@ -51,8 +52,9 @@ The HTML demos have **no dependencies and no build step** — just open the file
 ## Deployment
 
 A GitHub Actions workflow ([`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml))
-builds Helix Analytics and Aria Front Desk and publishes them alongside the HTML
-demos to GitHub Pages on every push to `main`.
+builds Helix Analytics and publishes it alongside the HTML demos to GitHub Pages on
+every push to `main`. Aria needs a server, so it is deployed to Vercel (project
+`aria-frontdesk`, Neon Postgres); `/aria/` on Pages redirects there.
 
 ## License
 

@@ -1,3 +1,7 @@
+> **Update, 23 Nov 2026:** Aria is now a full system (v2) on Vercel at https://aria-frontdesk.vercel.app with its
+> own Neon database. Everything below about Aria as a static export is history; see
+> [aria-frontdesk/README.md](aria-frontdesk/README.md). Deploy with `npx vercel deploy --prod` from `aria-frontdesk/`.
+
 # Technical Handoff — Helix / client-work / Portfolio
 
 _Session handoff. Captures everything built across this working session, where it lives, how to
