@@ -4,12 +4,13 @@
  * can only be booked by the booking service, which has the final say.
  */
 import { freeSlots, nearest, nextOpenDays, openRanges, slotAt, spread, type Slot } from "../core/availability";
-import { addDays, fmtDayLabel, fmtMin, fmtWhen } from "../core/time";
+import { addDays, clockLabel, fmtDayLabel, fmtMin, fmtWhen } from "../core/time";
 import type {
   Action, AgentReply, AgentState, ApptLite, Busy, Channel, ClinicConfig, Draft, Lang, PatientLite, Provider, Service, Wall,
 } from "../core/types";
 import { hoursText } from "../packs";
-import { KEEP_IT, parse, type Parsed } from "./nlu";
+import { priceDv, priceHi } from "../packs/hindi";
+import { detectLang, KEEP_IT, parse, type Parsed } from "./nlu";
 import { chip, say, type PhraseKey } from "./phrases";
 
 const HORIZON_DAYS = 45;
@@ -163,7 +164,7 @@ function merge(t: Turn, st: Pick<AgentState, "mode" | "draft">): Draft {
 
 function askTime(c: BrainCtx, st: AgentState, slots: Slot[], key: PhraseKey, vars: Record<string, string>, prefix: string[], more = true): Out {
   const shown = spread(slots, 4);
-  const chips = shown.map((s) => fmtMin(s.min));
+  const chips = shown.map((s) => clockLabel(s.min, st.lang));
   return {
     messages: [...prefix, tell(c, st.lang, key, vars)],
     state: { ...st, ask: "time" },
@@ -277,7 +278,7 @@ function nextStep(t: Turn, st0: AgentState, prefix: string[] = []): Out {
     return askTime(
       c,
       { ...st, draft: { ...draft, min: undefined, window: undefined } },
-      near, "taken", { day, time: fmtMin(draft.min) }, prefix, false
+      near, "taken", { day, time: clockLabel(draft.min, lang) }, prefix, false
     );
   }
 
@@ -653,7 +654,7 @@ function onTime(t: Turn, st: AgentState): Out | null {
     return {
       messages: [tell(ctx, st.lang, "moreTimes", { day })],
       state: { ...st, draft: { ...st.draft, window: undefined } },
-      quick: [...all.slice(0, 14).map((s) => fmtMin(s.min)), chip(st.lang, "otherDay")],
+      quick: [...all.slice(0, 14).map((s) => clockLabel(s.min, st.lang)), chip(st.lang, "otherDay")],
       intent: "more_times",
     };
   }
@@ -811,7 +812,20 @@ function menu(t: Turn, st: AgentState): Out {
 
 /* ---------------- main ---------------- */
 
-export function greeting(ctx: BrainCtx, lang: Lang = "en"): AgentReply {
+/** The same clinic, described in the language being spoken. */
+function localise(ctx: BrainCtx, lang: Lang): BrainCtx {
+  if (lang === "en") return ctx;
+  const services = ctx.services.map((s) =>
+    lang === "dv"
+      ? { ...s, name: s.dv?.name ?? s.name, blurb: s.dv?.blurb ?? "", priceLabel: priceDv(s.priceLabel), aliases: [...s.aliases, s.name.toLowerCase()] }
+      : { ...s, priceLabel: priceHi(s.priceLabel) }
+  );
+  const faqs = lang === "dv" ? ctx.cfg.faqs.map((f) => ({ ...f, answer: f.answerDv ?? f.answer })) : ctx.cfg.faqs;
+  return { ...ctx, services, cfg: { ...ctx.cfg, faqs } };
+}
+
+export function greeting(ctxIn: BrainCtx, lang: Lang = "en"): AgentReply {
+  const ctx = localise(ctxIn, lang);
   const messages = ctx.patient
     ? [tell(ctx, lang, "helloAgain", { first: first(ctx.patient.name) })]
     : [tell(ctx, lang, "hello")];
@@ -830,7 +844,7 @@ function understood(t: Turn): string[] {
   if (p.name) out.push(`name: ${p.name}`);
   if (p.contact.value) out.push("contact given");
   if (p.code) out.push(`code: ${p.code}`);
-  if (p.lang === "hi") out.push("language: Hindi/Hinglish");
+  if (p.lang !== "en") out.push(p.lang === "dv" ? "language: Hindi" : "language: Hinglish");
   return out;
 }
 
@@ -932,8 +946,9 @@ function route(t: Turn, st: AgentState): Out {
   return fallback(t, st);
 }
 
-export function respond(ctx: BrainCtx, prev: AgentState, textRaw: string): AgentReply {
+export function respond(ctxIn: BrainCtx, prev: AgentState, textRaw: string): AgentReply {
   const text = textRaw.trim().slice(0, 1000);
+  const ctx = localise(ctxIn, ctxIn.cfg.hinglish ? detectLang(text, prev.lang) : "en");
   const p = parse(
     text,
     { services: ctx.services, providers: ctx.providers, faqs: ctx.cfg.faqs, now: ctx.now, locale: ctx.cfg.locale, hinglish: ctx.cfg.hinglish },
@@ -963,14 +978,15 @@ export function respond(ctx: BrainCtx, prev: AgentState, textRaw: string): Agent
 }
 
 /** Used when the booking service refuses a slot that was free a moment ago. */
-export function slotLost(ctx: BrainCtx, state: AgentState, draft: Draft): AgentReply {
+export function slotLost(ctxIn: BrainCtx, state: AgentState, draft: Draft): AgentReply {
+  const ctx = localise(ctxIn, state.lang);
   const service = svcById(ctx, draft.serviceId);
   const day = draft.date ? dayLabel(ctx, draft.date, state.lang) : "";
   const slots = service && draft.date ? freeSlots(availability(ctx, service, draft.date)) : [];
   const st: AgentState = { ...state, mode: state.mode === "idle" ? "book" : state.mode, ask: "time", draft: { ...draft, min: undefined, providerId: undefined } };
   return {
     messages: [tell(ctx, state.lang, "justTaken", { day })],
-    quick: [...spread(slots, 4).map((s) => fmtMin(s.min)), chip(state.lang, "otherDay")],
+    quick: [...spread(slots, 4).map((s) => clockLabel(s.min, state.lang)), chip(state.lang, "otherDay")],
     state: st,
     actions: [],
     trace: { intent: "slot_lost", understood: [] },

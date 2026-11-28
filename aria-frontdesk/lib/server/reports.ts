@@ -15,6 +15,8 @@ export interface Report {
   series: { day: string; aria: number; staff: number }[];
   channels: { channel: string; n: number }[];
   noShowWeeks: { label: string; rate: number; visits: number }[];
+  via: { via: string; n: number; total: number }[];
+  calls: { answered: number; useful: number };
   topServices: { service_id: string; n: number; total: number }[];
 }
 
@@ -29,7 +31,7 @@ export async function buildReport(ws: Workspace, days: number): Promise<Report> 
   const since = nowMs(ws) - days * DAY;
   const today = nowWall(ws).date;
   const from = addDays(today, -days);
-  const [bySource, after, saved, visits, rows, channels, reply, rating, weeks, top] = await Promise.all([
+  const [bySource, after, saved, visits, rows, channels, reply, rating, weeks, top, via, calls] = await Promise.all([
     q<Agg>("SELECT source, by_aria, COUNT(*)::int AS n, COALESCE(SUM(price),0)::int AS total FROM appointments WHERE ws = $1 AND created_at >= $2 AND status <> 'cancelled' GROUP BY source, by_aria", [ws.slug, since]),
     one<{ n: number }>("SELECT COUNT(*)::int AS n FROM appointments WHERE ws = $1 AND created_at >= $2 AND by_aria AND after_hours AND status <> 'cancelled'", [ws.slug, since]),
     one<{ n: number; total: number }>("SELECT COUNT(*)::int AS n, COALESCE(SUM(price),0)::int AS total FROM appointments WHERE ws = $1 AND saved AND updated_at >= $2 AND status NOT IN ('cancelled','no_show') AND source NOT IN ('cancellation_fill','winback','recall','missed_call')", [ws.slug, since]),
@@ -46,6 +48,8 @@ export async function buildReport(ws: Workspace, days: number): Promise<Report> 
     one<{ avg: number | null; n: number }>("SELECT AVG(rating)::float AS avg, COUNT(rating)::int AS n FROM appointments WHERE ws = $1 AND day >= $2", [ws.slug, from]),
     q<{ day: string; status: string }>("SELECT day, status FROM appointments WHERE ws = $1 AND day >= $2 AND day < $3 AND status IN ('completed','no_show')", [ws.slug, addDays(today, -42), today]),
     q<{ service_id: string; n: number; total: number }>("SELECT service_id, COUNT(*)::int AS n, SUM(price)::int AS total FROM appointments WHERE ws = $1 AND created_at >= $2 AND by_aria AND status <> 'cancelled' GROUP BY service_id ORDER BY total DESC LIMIT 5", [ws.slug, since]),
+    q<{ via: string; n: number; total: number }>("SELECT via, COUNT(*)::int AS n, SUM(price)::int AS total FROM appointments WHERE ws = $1 AND created_at >= $2 AND status <> 'cancelled' GROUP BY via ORDER BY n DESC", [ws.slug, since]),
+    one<{ answered: number; useful: number }>("SELECT COUNT(*) FILTER (WHERE status = 'completed')::int AS answered, COUNT(*) FILTER (WHERE outcome IN ('Booked','Moved to a new time','Confirmed'))::int AS useful FROM calls WHERE ws = $1 AND started_at >= $2", [ws.slug, since]),
   ]);
 
   const pick = (s: string) => bySource.filter((r) => r.source === s).reduce((a, r) => ({ n: a.n + r.n, total: a.total + r.total }), { n: 0, total: 0 });
@@ -95,6 +99,8 @@ export async function buildReport(ws: Workspace, days: number): Promise<Report> 
       const ns = set.filter((w) => w.status === "no_show").length;
       return { label: start, visits: set.length, rate: set.length ? (ns / set.length) * 100 : 0 };
     }),
+    via,
+    calls: { answered: calls?.answered ?? 0, useful: calls?.useful ?? 0 },
     topServices: top,
   };
 }

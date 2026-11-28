@@ -1,5 +1,6 @@
 import "server-only";
 import { eligibleProviders, isFree, slotCells, SLOT_STEP } from "../core/availability";
+import { viaOf } from "../core/site";
 import { absMin, isValidDate } from "../core/time";
 import type { ApptSource, ApptStatus, Busy, Channel, Provider, Service } from "../core/types";
 import { phoneKey, titleCase } from "../agent/nlu";
@@ -58,6 +59,7 @@ export interface BookInput {
   byAria: boolean;
   price?: number;
   note?: string;
+  via?: string;
 }
 
 /**
@@ -88,8 +90,8 @@ export async function book(ws: Workspace, providers: Provider[], b: BookInput): 
       const rows = await q<ApptRow>(
         `WITH a AS (
            INSERT INTO appointments (id, ws, code, token, patient_id, service_id, provider_id, day, start_min, end_min,
-             status, source, channel, by_aria, after_hours, price, note, created_at, updated_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'booked',$11,$12,$13,$14,$15,$16,$17,$17) RETURNING *
+             status, source, channel, by_aria, after_hours, price, note, created_at, updated_at, via)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'booked',$11,$12,$13,$14,$15,$16,$17,$17,$19) RETURNING *
          ), l AS (
            INSERT INTO slot_locks (ws, provider_id, day, cell, appt_id)
            SELECT $2, $7, $8, c::int, $1 FROM jsonb_array_elements_text($18::jsonb) AS c
@@ -100,7 +102,7 @@ export async function book(ws: Workspace, providers: Provider[], b: BookInput): 
         [
           id, ws.slug, newCode(ws.cfg.clinicName), newToken(), b.patient.id, b.service.id, provider.id, b.date, b.min, end,
           b.source, b.channel, b.byAria, isAfterHours(ws), b.price ?? b.service.price, b.note ?? "", nowMs(ws),
-          JSON.stringify(slotCells(b.min, end)),
+          JSON.stringify(slotCells(b.min, end)), viaOf(b.via),
         ]
       );
       return rows[0];

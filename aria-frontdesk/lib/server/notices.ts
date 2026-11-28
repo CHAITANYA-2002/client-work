@@ -37,6 +37,19 @@ export async function sendReminder(ws: Workspace, a: ApptRow, p: PatientRow, s: 
   });
 }
 
+/** After a call nobody answered: a text that can still be confirmed in one tap. */
+export async function sendCallTried(ws: Workspace, a: ApptRow, p: PatientRow, s: Service): Promise<boolean> {
+  const w = whenText(ws, a);
+  const body = ws.cfg.hinglish
+    ? `${firstName(p)}, abhi aapko call kiya tha. Aapka ${s.name} ${w} hai. Aa rahe hain? C likhiye confirm ke liye, R time badalne ke liye.`
+    : `${firstName(p)}, we just tried to call about your ${s.name} ${w}. Reply C to confirm or R to move it.`;
+  return sendOutbound(ws, p, body, {
+    campaign: "reminder",
+    quick: ws.cfg.hinglish ? ["Confirm", "Reschedule", "Cancel karna hai"] : ["Confirm", "Reschedule", "I need to cancel"],
+    state: { ask: "reminder", apptId: a.id, draft: { name: p.name, contact: p.phone } },
+  });
+}
+
 export async function sendReviewAsk(ws: Workspace, a: ApptRow, p: PatientRow, s: Service): Promise<boolean> {
   const body = ws.cfg.hinglish
     ? `${firstName(p)}, aaj ka ${s.name} kaisa raha? 1 se 5 mein rate kijiye (5 = bahut achha).`

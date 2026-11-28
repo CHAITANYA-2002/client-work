@@ -1,8 +1,9 @@
 "use client";
 
-import { CalendarCheck, Send } from "lucide-react";
+import { CalendarCheck, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cx } from "../ui";
+import { canListen, hush, listen, speak, type Listener, type VoiceLang } from "../voice/speech";
 
 export interface ChatMsg {
   id: string;
@@ -32,6 +33,11 @@ export function useInject(inject: Inject | undefined, send: (t: string) => void)
   }, [inject]);
 }
 
+const WORDS = {
+  en: { name: "Your name", phone: "Your mobile number", aloud: "Read replies aloud", speak: "Speak", stop: "Done speaking", listening: "Listening. Speak now", noMic: "The microphone isn't available. Please type instead." },
+  dv: { name: "आपका नाम", phone: "आपका मोबाइल नंबर", aloud: "जवाब बोलकर सुनाएँ", speak: "बोलिए", stop: "बोल लिया", listening: "सुन रही हूँ, बोलिए", noMic: "माइक नहीं चल रहा। कृपया लिखकर बताएँ।" },
+};
+
 // a full stop after a link belongs to the sentence, not the address
 const LINK = /(https?:\/\/[^\s]*[^\s.,!?)])/g;
 
@@ -54,7 +60,7 @@ function Text({ body }: { body: string }) {
  * sends text; this component paces Aria's replies so they feel typed.
  */
 export function ChatBody({
-  messages, onSend, agent, placeholder, tone = "site", busy, aiOn = true, error,
+  messages, onSend, agent, placeholder, tone = "site", busy, aiOn = true, error, ask, lang, big,
 }: {
   messages: ChatMsg[];
   onSend: (text: string) => void;
@@ -64,10 +70,22 @@ export function ChatBody({
   busy: boolean;
   aiOn?: boolean;
   error?: string | null;
+  /** what Aria is waiting for, so the right box can be shown */
+  ask?: string | null;
+  /** turns on the microphone and reading aloud */
+  lang?: VoiceLang;
+  /** larger text and buttons */
+  big?: boolean;
 }) {
   const [text, setText] = useState("");
   const [shown, setShown] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const [aloud, setAloud] = useState(false);
+  const [hearing, setHearing] = useState(false);
+  const [micNote, setMicNote] = useState(false);
+  const mic = useRef<Listener | null>(null);
+  const read = useRef(0);
+  const w = WORDS[lang ?? "en"];
 
   // first load shows everything; later messages arrive one at a time
   useEffect(() => {
@@ -82,6 +100,9 @@ export function ChatBody({
     return () => clearTimeout(t);
   }, [messages, shown]);
 
+  const [canMic, setCanMic] = useState(false);
+  useEffect(() => setCanMic(canListen()), []);
+
   const visible = messages.slice(0, shown ?? 0);
   const pending = shown !== null && shown < messages.length && messages[shown].author !== "patient";
   const typing = aiOn && (busy || pending);
@@ -93,11 +114,55 @@ export function ChatBody({
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [visible.length, typing, quick.length]);
 
+  // read new replies aloud once the listener asked for it
+  useEffect(() => {
+    if (!lang || !aloud) {
+      read.current = shown ?? 0;
+      return;
+    }
+    const fresh = visible.slice(read.current).filter((m) => m.author !== "patient");
+    read.current = visible.length;
+    if (fresh.length) void speak(fresh.map((m) => m.body), lang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible.length, aloud, lang]);
+
+  useEffect(() => () => {
+    mic.current?.cancel();
+    hush();
+  }, []);
+
   const send = (t: string) => {
     const v = t.trim();
     if (!v || busy) return;
     setText("");
+    hush();
     onSend(v);
+  };
+
+  const toggleMic = () => {
+    if (!lang) return;
+    if (hearing) {
+      mic.current?.stop();
+      return;
+    }
+    hush();
+    setMicNote(false);
+    mic.current = listen(lang, {
+      partial: setText,
+      done: (said) => {
+        setHearing(false);
+        if (said) {
+          setAloud(true);
+          send(said);
+        }
+      },
+      fail: () => {
+        setHearing(false);
+        setMicNote(true);
+      },
+    });
+    if (mic.current) setHearing(true);
+    else setMicNote(true);
   };
 
   return (
@@ -108,7 +173,8 @@ export function ChatBody({
             {m.author === "staff" && <span className="mb-0.5 text-[11px] font-medium text-kept">{m.staff ?? "Clinic team"}</span>}
             <div
               className={cx(
-                "max-w-[84%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-[14px] leading-snug",
+                "max-w-[84%] whitespace-pre-line rounded-2xl px-3.5 py-2 leading-snug",
+                big ? "text-[17px]" : "text-[14px]",
                 m.author === "patient" ? "rounded-br-md bg-brand text-white" : m.author === "staff" ? "rounded-bl-md bg-kept-wash text-ink" : tone === "phone" ? "rounded-bl-md bg-white text-ink shadow-sm" : "rounded-bl-md bg-mist text-ink"
               )}
             >
@@ -125,15 +191,23 @@ export function ChatBody({
         {error && <p className="rounded-lg bg-lost-wash px-3 py-2 text-sm text-lost">{error}</p>}
       </div>
       {quick.length > 0 && (
-        <div className="thin-scroll flex max-h-28 flex-wrap gap-1.5 overflow-y-auto px-3 pb-2">
+        <div className={cx("thin-scroll flex flex-wrap gap-2 overflow-y-auto px-3 pb-3", big ? "max-h-44" : "max-h-28")}>
           {quick.map((q) => (
-            <button key={q} disabled={busy} onClick={() => send(q)} className="rounded-full border border-brand/40 bg-white px-3 py-1.5 text-[13px] font-medium text-brand hover:bg-brand hover:text-white disabled:opacity-50">{q}</button>
+            <button key={q} disabled={busy} onClick={() => send(q)} className={cx("rounded-full border-2 border-brand/30 bg-white font-semibold text-brand hover:border-brand hover:bg-brand hover:text-white disabled:opacity-50", big ? "min-h-[46px] px-4 py-2 text-[16px]" : "px-3 py-1.5 text-[13px]")}>{q}</button>
           ))}
         </div>
       )}
+      {micNote && <p className="px-4 pb-1 text-xs text-lost">{w.noMic}</p>}
+      {hearing && <p className="px-4 pb-1 text-sm font-medium text-kept" role="status">{w.listening}</p>}
       <form className="flex items-center gap-2 border-t border-line bg-white px-3 py-2.5" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <input value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label="Your message" className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-[15px] focus:border-brand focus:outline-none" />
-        <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
+        {lang && (
+          <button type="button" onClick={() => { if (aloud) hush(); setAloud((v) => !v); }} aria-pressed={aloud} aria-label={w.aloud} title={w.aloud} className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-full", aloud ? "bg-brand/10 text-brand" : "text-pencil hover:bg-mist")}>{aloud ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}</button>
+        )}
+        <input value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={ask === "name" ? w.name : ask === "contact" || ask === "handoff_contact" ? w.phone : placeholder} inputMode={ask === "contact" || ask === "handoff_contact" ? "tel" : "text"} autoComplete={ask === "name" ? "name" : ask === "contact" ? "tel" : "off"} aria-label="Your message" className={cx("min-w-0 flex-1 rounded-full border bg-white px-4 py-2.5 focus:border-brand focus:outline-none", big ? "text-[17px]" : "text-[15px]", ask === "name" || ask === "contact" ? "border-2 border-brand" : "border-line")} />
+        {lang && canMic && !text.trim() ? (
+          <button type="button" onClick={toggleMic} disabled={busy} aria-label={hearing ? w.stop : w.speak} className={cx("flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", hearing ? "bg-kept" : "bg-brand")}>{hearing ? <Square className="h-5 w-5" /> : <Mic className="h-6 w-6" />}</button>
+        ) : (
+        <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white disabled:opacity-40"><Send className="h-5 w-5" /></button>)}
       </form>
     </div>
   );

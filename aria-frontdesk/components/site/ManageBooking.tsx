@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { brandStyle, call } from "@/lib/client";
 import { fmtWhen } from "@/lib/core/time";
 import type { ApptStatus } from "@/lib/core/types";
 import type { ManageInput, ManageView } from "@/lib/server/manage";
 import { StatusTag } from "../ui";
 import { DaySlots } from "./BookOnline";
+import { VisitExtras } from "./VisitExtras";
 
 export function ManageBooking({ token, start }: { token: string; start: ManageView }) {
   const [v, setV] = useState(start);
@@ -15,6 +16,20 @@ export function ManageBooking({ token, start }: { token: string; start: ManageVi
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const { appt, clinic } = v;
+  const waiting = appt.day === v.today && !mode.startsWith("m") && !["cancelled", "no_show"].includes(appt.status) && !(appt.status === "completed" && v.bill && v.bill.due === 0);
+
+  // while they sit in the waiting room, the token count keeps itself current
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      fetch(`/api/manage/${token}`)
+        .then((r) => r.json())
+        .then((j: { success: boolean; data?: ManageView }) => j.success && j.data && setV(j.data))
+        .catch(() => undefined);
+    }, v.queue && !v.queue.inRoom ? 8000 : 20000);
+    return () => clearInterval(t);
+  }, [waiting, token, Boolean(v.queue && !v.queue.inRoom)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = async (input: ManageInput, done: string) => {
     setBusy(true);
@@ -80,6 +95,7 @@ export function ManageBooking({ token, start }: { token: string; start: ManageVi
               </div>
             </div>
           )}
+          <VisitExtras v={v} token={token} />
           <p className="mt-8 border-t border-line pt-4 text-sm text-pencil">Questions? Call {clinic.phone} or <a className="font-semibold text-brand underline" href={`/c/${clinic.slug}?chat=1`}>chat with us</a>.</p>
         </div>
       </div>

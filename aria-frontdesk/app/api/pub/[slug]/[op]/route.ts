@@ -3,7 +3,7 @@ import { guardRate, HttpError, openWorkspace, readJson, respondWith, runOp } fro
 
 export const dynamic = "force-dynamic";
 
-const LIMITS: Record<string, number> = { chatSend: 40, book: 12, phoneSend: 60, missedCall: 10, phoneCall: 20 };
+const LIMITS: Record<string, number> = { chatSend: 40, book: 12, phoneSend: 60, missedCall: 10, phoneCall: 20, webCall: 10, webCallSay: 40, phoneSay: 60 };
 
 export async function POST(req: Request, ctx: { params: Promise<{ slug: string; op: string }> }) {
   return respondWith(async () => {

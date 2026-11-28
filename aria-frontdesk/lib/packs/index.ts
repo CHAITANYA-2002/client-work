@@ -1,4 +1,6 @@
 import type { ClinicConfig, Faq, Provider, Region, Service, Vertical, WeekHours } from "../core/types";
+import { commonFaqDv, FAQ_DV, SERVICE_DV } from "./hindi";
+import { DEFAULT_AUTOMATIONS, defaultSite } from "../core/site";
 import { dental } from "./dental";
 import { medspa } from "./medspa";
 import type { PackService, VerticalPack } from "./pack";
@@ -136,6 +138,7 @@ export function buildClinic(o: ClinicOptions): { cfg: ClinicConfig; services: Se
     downtime: s.downtime,
     recallDays: s.recallDays ?? null,
     active: true,
+    dv: SERVICE_DV[o.vertical][s.id],
   }));
   const base = {
     address: o.address || r.address,
@@ -165,9 +168,10 @@ export function buildClinic(o: ClinicOptions): { cfg: ClinicConfig; services: Se
     hinglish: o.hinglish ?? o.region === "in",
     messaging: r.messaging,
     aiEnabled: true,
-    automations: { reminder24: true, reminder2: true, fill: true, missedCall: true, winback: true, recall: true, review: true },
+    automations: DEFAULT_AUTOMATIONS,
+    site: defaultSite({ vertical: o.vertical, region: o.region, address: base.address, city: base.city, clinicName: o.clinicName }, providers[0].name),
     baselineNoShow: o.region === "in" ? 22 : 18,
-    faqs: [...pack.faqs, ...commonFaqs(base)].map((f, i) => ({ ...f, id: `f${i + 1}` })),
+    faqs: [...pack.faqs, ...commonFaqs(base)].map((f, i) => ({ ...f, id: `f${i + 1}`, answerDv: FAQ_DV[f.question] ?? commonFaqDv(f.question, base) })),
   };
   return { cfg, services, providers };
 }

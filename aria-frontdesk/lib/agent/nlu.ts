@@ -8,23 +8,42 @@ import { addDays, dow, isValidDate } from "../core/time";
 
 /* ---------------- text preparation ---------------- */
 
-const DEVANAGARI: [RegExp, string][] = [
-  [/आज/g, " aaj "], [/परसों|परसो/g, " parso "], [/कल/g, " kal "], [/बजे/g, " baje "],
-  [/सुबह/g, " subah "], [/दोपहर/g, " dopahar "], [/शाम/g, " shaam "],
-  [/कितना|कितने|कितनी/g, " kitna "], [/चाहिए|चाहिये/g, " chahiye "], [/हाँ|हां/g, " haan "],
-  [/नहीं|नही/g, " nahi "], [/अपॉइंटमेंट|अपॉइन्टमेंट|अपॉइंटमेन्ट/g, " appointment "], [/बुक/g, " book "],
-  [/रद्द|कैंसिल/g, " cancel "], [/कहाँ|कहां/g, " kahan "], [/डॉक्टर/g, " doctor "], [/दर्द/g, " dard "],
-  [/खर्च|कीमत|फीस/g, " price "], [/समय|टाइम/g, " time "], [/नमस्ते|नमस्कार/g, " namaste "],
-  [/धन्यवाद|शुक्रिया/g, " dhanyavaad "], [/बाल/g, " baal "], [/मुहासे|मुँहासे|मुंहासे/g, " muhase "],
-  [/लेजर|लेज़र/g, " laser "], [/फेशियल/g, " facial "], [/सोमवार/g, " monday "], [/मंगलवार/g, " tuesday "],
-  [/बुधवार/g, " wednesday "], [/गुरुवार/g, " thursday "], [/शुक्रवार/g, " friday "], [/शनिवार/g, " saturday "], [/रविवार/g, " sunday "],
+const L = "[\\p{L}\\p{M}]";
+/** Whole Hindi words only: कल inside निकल is not "tomorrow". Longest forms first. */
+const WORDS: [string, string][] = [
+  ["परसों|परसो", "parso"], ["आज", "aaj"], ["कल", "kal"], ["बजे|बजकर", "baje"], ["सुबह|सवेरे", "subah"], ["दोपहर", "dopahar"], ["शाम", "shaam"], ["रात", "raat"],
+  ["साढ़े|साढे", "sadhe"], ["कितना|कितने|कितनी", "kitna"], ["चाहिए|चाहिये", "chahiye"], ["हाँ|हां|हा", "haan"], ["जी", "ji"], ["नहीं|नही|ना|न", "nahi"], ["मत", "mat"],
+  ["अपॉइंटमेंट|अपॉइन्टमेंट|अपॉइंटमेन्ट|अपॉइन्टमेन्ट|अपाइंटमेंट|अपोइंटमेंट", "appointment"], ["बुकिंग", "booking"], ["बुक", "book"], ["कैंसिल|कैंसल|केंसल|रद्द", "cancel"],
+  ["रीशेड्यूल|रिशेड्यूल", "reschedule"], ["शिफ्ट", "shift"], ["बदलना|बदलनी|बदलो|बदल|बदलवाना|चेंज", "badal"], ["कन्फर्म|कंफर्म|पक्का", "confirm"], ["वेटलिस्ट|वेटिंग लिस्ट", "waitlist"],
+  ["कहाँ|कहां|किधर", "kahan"], ["कब", "kab"], ["कौन", "kaun"], ["क्या", "kya"], ["डॉक्टर|डाक्टर|डॉ", "doctor"], ["दिखाना|दिखानी|दिखाने", "dikhana"], ["मिलना|मिलने", "milna"],
+  ["दर्द", "dard"], ["खर्च|खर्चा|कीमत|फीस|दाम|रेट|चार्ज|पैसे|पैसा|लगेगा|लगेंगे", "price"], ["महँगा|महंगा|महँगे|महंगे|सस्ता", "mehnga"], ["सेवाएँ|सेवाएं|सेवा|सर्विस", "services"],
+  ["समय|टाइम|वक्त|वक़्त", "time"], ["दिन", "din"], ["दूसरा|दूसरी", "dusra"], ["दूसरे", "dusre"], ["और", "aur"], ["पहला|पहली", "pehla"], ["नमस्ते|नमस्कार|राम राम", "namaste"],
+  ["धन्यवाद|शुक्रिया|थैंक यू|थैंक्यू", "dhanyavaad"], ["ठीक|ओके|सही", "theek"], ["कर दो|कर दीजिए|कर दीजिये|कर दें", "kar do"], ["रहने दो|रहने दीजिए|छोड़ो|छोड़िए", "rehne do"],
+  ["समझ", "samajh"], ["किसी से बात|इंसान से बात|आदमी से बात|स्टाफ से बात", "kisi se baat"], ["मैनेजर", "manager"], ["देर|लेट", "late ho"], ["पता", "address"], ["पार्किंग", "parking"],
+  ["खुला|खुले|खुलता|खुलेगा|टाइमिंग", "timing"], ["बंद", "closed"], ["बीमा|इंश्योरेंस", "insurance"], ["यूपीआई|पेमेंट", "upi"], ["सुरक्षित|सेफ", "safe"], ["कितनी बार|कितने सेशन|सेशन|सिटिंग", "sessions"],
+  ["सोमवार|सोम", "monday"], ["मंगलवार|मंगल", "tuesday"], ["बुधवार|बुध", "wednesday"], ["गुरुवार|गुरूवार|बृहस्पतिवार|गुरु|वीरवार", "thursday"], ["शुक्रवार|शुक्र", "friday"], ["शनिवार|शनि", "saturday"], ["रविवार|रवि|इतवार", "sunday"],
+  ["जनवरी", "january"], ["फरवरी|फ़रवरी", "february"], ["मार्च", "march"], ["अप्रैल", "april"], ["मई", "may"], ["जून", "june"], ["जुलाई", "july"], ["अगस्त", "august"], ["सितंबर|सितम्बर", "september"], ["अक्टूबर|अक्तूबर", "october"], ["नवंबर|नवम्बर", "november"], ["दिसंबर|दिसम्बर", "december"],
+  ["तारीख", "tareekh"], ["को", "ko"], ["गर्भवती|प्रेग्नेंट|प्रेगनेंट", "pregnant"], ["दवाई|दवा", "dawai"], ["शुगर|डायबिटीज", "diabetes"], ["एलर्जी", "allergy"],
+  ["सांस नहीं|साँस नहीं|सांस में तकलीफ|साँस में तकलीफ़", "saans nahi"], ["बेहोश", "behosh"], ["बहुत खून|खून बंद नहीं|खून नहीं रुक", "bahut khoon"], ["सूज गया|सूज गई|सूज गयी|सूज रहा|सूजन", "sooj"], ["चेहरा|चेहरे|मुँह|मुंह", "chehra"], ["होंठ|होठ", "honth"], ["आँख|आंख", "aankh"], ["गला|गले", "gala"], ["जीभ", "jeebh"],
+  ["मुहासे|मुँहासे|मुंहासे|मुहाँसे|मुँहासों|मुंहासों|पिंपल|पिम्पल|पिंपल्स|कील", "pimples"], ["बाल झड़|बाल झड़ना|बाल झड़ने|बाल झड़ रहे|बाल गिर", "hair fall"], ["गंजा|गंजापन", "baldness"], ["अनचाहे बाल", "laser"], ["बाल", "baal"],
+  ["दाग-धब्बे|दाग धब्बे|दाग-धब्बों|धब्बे|धब्बों|झाइयाँ|झाइयां|झाई|दाग", "pigmentation"], ["खुजली|रैश|दाद", "rash"], ["झुर्रियाँ|झुर्रियां|झुर्री|लकीरें", "wrinkles"], ["चमक|निखार", "glow"], ["फेशियल", "facial"], ["लेजर|लेज़र", "laser"], ["पीआरपी", "prp"], ["ट्रांसप्लांट", "transplant"], ["फिलर", "filler"], ["पील", "peel"], ["बोटॉक्स|बोटोक्स", "botox"], ["विटामिन ड्रिप|ड्रिप", "drip"], ["निशान", "scars"],
+  ["दाँत में दर्द|दांत में दर्द|दाँत दर्द|दांत दर्द", "toothache"], ["पीले दाँत|पीले दांत|दाँत चमकाना|दांत चमकाना", "whitening"], ["टेढ़े दाँत|टेढ़े दांत|टेढे दांत", "braces"], ["नकली दाँत|नकली दांत|इम्प्लांट", "implant"], ["कीड़ा|कीडा|कैविटी", "cavity"], ["रूट कैनाल|आरसीटी", "root canal"], ["सफाई|सफ़ाई", "safai"], ["कैप", "cap"], ["जाँच|जांच|चेकअप", "checkup"],
+  ["बच्चे|बच्चा|बच्ची|बेटा|बेटी", "child"], ["कंसल्टेशन|सलाह", "consultation"],
 ];
+// phrases of several words must be seen before their single words are rewritten
+const PHRASES_FIRST: [string, string][] = WORDS.flatMap(([w, to]) => w.split("|").map((x): [string, string] => [x, to])).sort((a, b) => b[0].split(" ").length - a[0].split(" ").length || b[0].length - a[0].length);
+const DEVANAGARI: [RegExp, string][] = PHRASES_FIRST.map(([w, to]) => [new RegExp(`(?<!${L})(?:${w})(?!${L})`, "gu"), ` ${to} `]);
+
+/** Spoken numbers, only where a time follows. */
+const NUM_DV: Record<string, number> = { एक: 1, दो: 2, तीन: 3, चार: 4, पाँच: 5, पांच: 5, छह: 6, छः: 6, छे: 6, सात: 7, आठ: 8, नौ: 9, दस: 10, ग्यारह: 11, बारह: 12 };
+const SPOKEN = new RegExp(`(?<!${L})(${Object.keys(NUM_DV).join("|")})(?=\\s+(?:बजे|बजकर))`, "gu");
 
 const DEV_DIGITS = "०१२३४५६७८९";
 
 export function normalise(text: string): string {
   let t = text.normalize("NFC").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"');
   t = t.replace(/[०-९]/g, (d) => String(DEV_DIGITS.indexOf(d)));
+  t = t.replace(SPOKEN, (w) => String(NUM_DV[w]));
   for (const [re, to] of DEVANAGARI) t = t.replace(re, to);
   return t.replace(/\s+/g, " ").trim();
 }
@@ -33,9 +52,9 @@ const HI_MARKERS =
   /\b(hai|hain|kya|kyu|kyun|kaise|kitna|kitne|kitni|chahiye|chaiye|mujhe|muje|nahi|nahin|nhi|haan|baje|karna|karwana|karva|karwani|krna|kar do|kardo|theek|thik|abhi|subah|shaam|dopahar|parso|namaste|kal|aaj|mera|meri|aap|aapka|bhai|kahan|kaha|kab|lena|milega|hoga|dikhana|batao|bataiye|acha|accha|hoon|hun|raha|rahi|karo|karu|kare|batati|batata|sakte|sakti|sakta|liye|kuch|aur|ka|ki|ko|ke|mein|bahut|toh|ji)\b/;
 
 export function detectLang(text: string, prev: Lang): Lang {
-  if (/[ऀ-ॿ]/.test(text)) return "hi";
+  if (/[ऀ-ॿ]/.test(text)) return "dv";
   const low = normalise(text);
-  if (HI_MARKERS.test(low)) return "hi";
+  if (HI_MARKERS.test(low)) return prev === "dv" && low.split(" ").length <= 2 ? "dv" : "hi";
   // very short replies ("ok", "5551234", a name) keep the current language
   const words = low.split(" ").filter((w) => /[a-z]{2,}/.test(w));
   if (words.length >= 4) return "en";
@@ -52,11 +71,16 @@ export function hasWord(low: string, phrase: string): boolean {
 
 /* ---------------- entities ---------------- */
 
+/** Every way a treatment may be named, in the same form the message was normalised to. */
+function namesOf(s: Service): string[] {
+  return [s.name.toLowerCase(), ...(s.dv ? [normalise(s.dv.name), normalise(s.name)] : []), ...s.aliases].filter((x) => x.length > 1);
+}
+
 export function findService(low: string, services: Service[]): Service | undefined {
   let best: { s: Service; len: number } | undefined;
   for (const s of services) {
     if (!s.active) continue;
-    for (const a of [s.name.toLowerCase(), ...s.aliases]) {
+    for (const a of namesOf(s)) {
       // "doctor" or "consultation" only decides when nothing more specific was named
       const weight = s.id === "consult" ? a.length / 100 : a.length;
       if (hasWord(low, a) && (!best || weight > best.len)) best = { s, len: weight };
@@ -142,16 +166,16 @@ export function phoneKey(raw: string): string {
 }
 
 const NAME_STOP = new Set(
-  "yes no ok okay sure thanks thank hi hello hey please book cancel appointment tomorrow today what when where why how price cost interested looking not just here fine good great done later maybe confirm change stop help menu treatments treatment time date the a an haan nahi ji theek kal aaj kya hai chahiye mujhe kitna going running trying calling writing sorry unable free available back new pregnant afraid scared worried allergic unhappy happy late number who are you instead working flexible first my it's its can could would do don't does will one".split(" ")
+  "हाँ हां जी नहीं नही ठीक कल आज बुक अपॉइंटमेंट धन्यवाद दाम समय yes no ok okay sure thanks thank hi hello hey please book cancel appointment tomorrow today what when where why how price cost interested looking not just here fine good great done later maybe confirm change stop help menu treatments treatment time date the a an haan nahi ji theek kal aaj kya hai chahiye mujhe kitna going running trying calling writing sorry unable free available back new pregnant afraid scared worried allergic unhappy happy late number who are you instead working flexible first my it's its can could would do don't does will one".split(" ")
 );
 
 export function findName(text: string, ask: Ask | null): string | undefined {
   const t = text.trim().replace(/[.!,]+$/, "");
   const explicit = t.match(
-    /(?:my (?:full |first |last )?name(?: is|'s)|name is|call me|mera naam|naam)\s+([\p{L}][\p{L}\p{M}'.-]*(?:\s+[\p{L}][\p{L}\p{M}'.-]*){0,2})/iu
+    /(?:my (?:full |first |last )?name(?: is|'s)|name is|call me|mera naam|naam|मेरा नाम|नाम)\s+([\p{L}][\p{L}\p{M}'.-]*(?:\s+[\p{L}][\p{L}\p{M}'.-]*){0,2})/iu
   ) ?? t.match(/\b(?:[Ii]'m|[Ii] am|[Tt]his is)\s+(\p{Lu}[\p{L}\p{M}'.-]+(?:\s+\p{Lu}[\p{L}\p{M}'.-]+){0,2})/u);
   if (explicit) {
-    const words = explicit[1].split(/\s+/).filter((w) => !/^(hai|and|for|here|at|on|from)$/i.test(w));
+    const words = explicit[1].split(/\s+/).filter((w) => !/^(hai|and|for|here|at|on|from|है|हैं|हूँ|और|को)$/i.test(w));
     const cut = words.slice(0, 2);
     if (cut.length && !NAME_STOP.has(cut[0].toLowerCase())) return titleCase(cut.join(" "));
   }
@@ -346,7 +370,7 @@ const RULES: [Intent, RegExp][] = [
   ],
   ["bot", /\b(are you (a |an )?(bot|robot|real|human|ai|machine|computer)|is this (a |an )?(bot|robot|ai)|am i talking to (a |an )?(bot|robot|ai|human|person))\b/],
   ["late", /\b(running (a (bit|little) )?late|be (a (bit|little) )?late|(bit|little) late|am late|i'm late|(running|be|am|i'm|reach\w*) (about |around )?\d{1,2} ?(min\w*|mins?) late|late ho|der ho|stuck in traffic|traffic me)\b/],
-  ["reschedule", /\b(re-?schedul\w*|postpone|prepone|(move|change|shift) (my|the|mera|meri) (appointment|appt|booking|visit|slot|time)|appointment (change|badal|aage)|come (in )?(later|earlier)|(an?|one|two|half an?|\d+) (hours?|hrs?|minutes?|mins?) (later|earlier))\b/],
+  ["reschedule", /\b(re-?schedul\w*|postpone|prepone|(move|change|shift) (my|the|mera|meri) (appointment|appt|booking|visit|slot|time)|(appointment|booking|time|visit) (change|badal|aage|shift)|(mera|meri|my) .{0,14}(booking|appointment|time).{0,12}(change|badal|shift)|come (in )?(later|earlier)|(an?|one|two|half an?|\d+) (hours?|hrs?|minutes?|mins?) (later|earlier))\b/],
   ["cancel", /\b(cancel(?! ?(lation)? policy)\w{0,4}|call off|can'?t make it|cannot make it|won'?t be able to (come|make)|nahi aa (paunga|paungi|sakta|sakti|payenge))\b/],
   ["when", /\b(when('s| is) (my|mera)|what time is my|my (next |upcoming )?(appointment|appt|booking|visit)( details)?|mera appointment|meri booking|appointment kab)\b/],
   ["waitlist", /\b(wait ?list|waiting list|if (anything|something|a slot) opens|notify me (if|when)|let me know if (anything|something|a (slot|spot|time|place)|one|any).{0,20}(opens?|free|comes up|cancel\w*|available))\b/],

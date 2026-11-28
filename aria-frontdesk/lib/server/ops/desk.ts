@@ -12,7 +12,9 @@ import { newId } from "../ids";
 import { addMessage, getConv, listMessages } from "../messaging";
 import { sendConfirmation } from "../notices";
 import { openOffer } from "../offers";
+import { atRisk } from "../calls";
 import { buildReport } from "../reports";
+import { checkIn, todayExtras, useSitting } from "./clinic";
 import { HttpError, none, op, type DeskCtx, type Op } from "../rpc";
 import {
   isAfterHours, loadBusy, loadPatient, loadProviders, loadServices, logEvent, nowMs, nowWall, saveConfig, type ApptRow, type PatientRow,
@@ -28,7 +30,9 @@ function forRole<T extends object>(role: Role, rows: T[]): T[] {
   return role === "provider" ? rows.map((r) => ({ ...r, token: "" })) : rows;
 }
 
-const APPT_JOIN = `SELECT a.*, p.name AS patient_name, p.phone AS patient_phone FROM appointments a JOIN patients p ON p.ws = a.ws AND p.id = a.patient_id`;
+const APPT_JOIN = `SELECT a.*, p.name AS patient_name, p.phone AS patient_phone,
+  (SELECT i.id FROM invoices i WHERE i.ws = a.ws AND i.appt_id = a.id AND i.void = FALSE LIMIT 1) AS invoice_id
+  FROM appointments a JOIN patients p ON p.ws = a.ws AND p.id = a.patient_id`;
 
 async function openSettings(ctx: DeskCtx) {
   const { ws, session } = ctx;
@@ -40,7 +44,7 @@ async function openSettings(ctx: DeskCtx) {
     ),
   ]);
   return {
-    slug: ws.slug, cfg: ws.cfg, services, providers,
+    slug: ws.slug, cfg: { ...ws.cfg, site: { ...ws.cfg.site, photo: "" } }, services, providers,
     session: { name: session.name, role: session.role, providerId: session.providerId },
     now: nowWall(ws), nowMs: nowMs(ws), afterHours: isAfterHours(ws), demo: DEMO_MODE,
     needsHuman: counts?.n ?? 0, urgent: counts?.urgent ?? 0,
@@ -76,6 +80,8 @@ const today: O = op(none, async ({ ws, session }: DeskCtx) => {
     waiting: wait?.n ?? 0,
     last24: owner ? overnight : null,
     report: owner ? report : null,
+    risk: clinician ? [] : await atRisk(ws),
+    extras: await todayExtras(ws, session.role),
   };
 });
 
@@ -204,11 +210,12 @@ const apptStatus: O = op(z.object({ id, status: z.enum(["booked", "confirmed", "
   if (i.status === "no_show" && absMin({ date: cur.day, min: cur.start_min }) > absMin(nowWall(ws))) {
     throw new BookingError("invalid", "This visit hasn't started yet.");
   }
-  const row = await setStatus(ws, i.id, i.status);
+  const row = i.status === "arrived" ? await checkIn(ws, i.id) : await setStatus(ws, i.id, i.status);
   const p = await loadPatient(ws.slug, row.patient_id);
   const words: Record<string, string> = { cancelled: "cancelled by the desk", no_show: "did not come", arrived: "arrived", completed: "visit completed", confirmed: "confirmed by the desk", booked: "set back to booked" };
   await logEvent(ws, i.status === "cancelled" ? "cancelled" : "desk", `${p?.name ?? "Patient"}: ${words[i.status]}`, { amount: i.status === "completed" ? row.price : 0 });
   if (i.status === "cancelled") await openOffer(ws, row);
+  if (i.status === "completed" && cur.status !== "completed") await useSitting(ws, row);
   return row;
 });
 
@@ -315,7 +322,7 @@ const waitRemove: O = op(z.object({ id }), async ({ ws }: DeskCtx, i) => {
 const automations: O = op(none, async ({ ws }: DeskCtx) => {
   const since = nowMs(ws) - 30 * 86_400_000;
   const [sent, booked, wb, rc] = await Promise.all([
-    q<{ kind: string; n: number }>("SELECT kind, COUNT(*)::int AS n FROM events WHERE ws = $1 AND created_at >= $2 AND kind IN ('reminder','offer','winback','recall','review','missed') GROUP BY kind", [ws.slug, since]),
+    q<{ kind: string; n: number }>("SELECT kind, COUNT(*)::int AS n FROM events WHERE ws = $1 AND created_at >= $2 AND kind IN ('reminder','offer','winback','recall','review','missed','call') GROUP BY kind", [ws.slug, since]),
     q<{ source: string; n: number; total: number }>("SELECT source, COUNT(*)::int AS n, SUM(price)::int AS total FROM appointments WHERE ws = $1 AND created_at >= $2 AND status <> 'cancelled' GROUP BY source", [ws.slug, since]),
     campaignAudience(ws, "winback"),
     campaignAudience(ws, "recall"),
@@ -323,7 +330,7 @@ const automations: O = op(none, async ({ ws }: DeskCtx) => {
   return { info: AUTOMATION_INFO, on: ws.cfg.automations, sent, booked, audience: { winback: wb, recall: rc } };
 }, STAFF);
 
-const toggle: O = op(z.object({ key: z.enum(["reminder24", "reminder2", "fill", "missedCall", "winback", "recall", "review"]), on: z.boolean() }), async ({ ws }: DeskCtx, i) => {
+const toggle: O = op(z.object({ key: z.enum(["reminder24", "reminder2", "callConfirm", "fill", "missedCall", "winback", "recall", "review"]), on: z.boolean() }), async ({ ws }: DeskCtx, i) => {
   await saveConfig(ws.slug, { ...ws.cfg, automations: { ...ws.cfg.automations, [i.key]: i.on } });
 }, ["owner"]);
 

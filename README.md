@@ -18,11 +18,11 @@ and live-chat ops. Runs entirely on an in-memory mock dataset — no backend, op
 already signed in. See [its README](helix-analytics/README.md).
 
 ### 💆 [`aria-frontdesk/`](aria-frontdesk/) · [live ↗](https://aria-frontdesk.vercel.app)
-**Aria — AI Front Desk.** A working front-desk system for dental, skin, hair and aesthetic
-clinics: an agent (English, Hindi, Hinglish) that books into a real calendar, refills
-cancelled slots, reminds, wins old enquiries back and hands over to a person; a staff desk
-(inbox, calendar, patients, waitlist, automations, reports); a patient site; and a demo
-studio. Next.js 15, TypeScript, Postgres. See [its README](aria-frontdesk/README.md).
+**Aria — AI Front Desk.** A one-stop system for dental, skin, hair and aesthetic clinics:
+an agent (English, Hindi, Hinglish; chat and voice) that books into a real calendar, phones
+patients who haven't confirmed, refills cancelled slots and hands over to a person; a clinic
+desk (queue and tokens, prescriptions, billing with UPI, day book, stock, calls, reports); a
+patient website with results and reviews; and a demo studio. Next.js 15, TypeScript, Postgres. See [its README](aria-frontdesk/README.md).
 
 ### 💶 [`finance-email-agent-demo/`](finance-email-agent-demo/) · [live ↗](https://chaitanya-2002.github.io/client-work/finance-email-agent-demo/client-demo.html)
 **Northwind Finance — Lifecycle Email Agent.** An agent for the whole borrower

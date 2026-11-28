@@ -14,8 +14,8 @@ interface Data {
   audience: { winback: number; recall: number };
 }
 
-const ORDER: AutomationKey[] = ["reminder24", "reminder2", "fill", "missedCall", "winback", "recall", "review"];
-const SENT: Partial<Record<AutomationKey, string>> = { reminder24: "reminder", fill: "offer", missedCall: "missed", winback: "winback", recall: "recall", review: "review" };
+const ORDER: AutomationKey[] = ["reminder24", "reminder2", "callConfirm", "fill", "missedCall", "winback", "recall", "review"];
+const SENT: Partial<Record<AutomationKey, string>> = { reminder24: "reminder", callConfirm: "call", fill: "offer", missedCall: "missed", winback: "winback", recall: "recall", review: "review" };
 const SRC: Partial<Record<AutomationKey, string>> = { fill: "cancellation_fill", missedCall: "missed_call", winback: "winback", recall: "recall" };
 
 export default function AutomationsPage() {

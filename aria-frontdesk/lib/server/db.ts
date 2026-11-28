@@ -21,7 +21,7 @@ function tidy(rows: Row[]): Row[] {
 }
 
 const BIGINT_COLS = new Set([
-  "clock_offset", "busy_until", "created_at", "updated_at", "last_active", "last_tick", "last_at", "last_outreach", "offered_at", "n", "total", "id_num",
+  "clock_offset", "busy_until", "created_at", "updated_at", "last_active", "last_tick", "last_at", "last_outreach", "offered_at", "reminded_at", "called_at_ms", "checkin_at", "room_at", "ring_until", "started_at", "ended_at", "n", "total", "id_num",
 ]);
 
 function numeric(rows: Row[]): Row[] {
@@ -55,12 +55,12 @@ async function remote(url: string): Promise<Db> {
   const { neon } = await import("@neondatabase/serverless");
   const sql = neon(url);
   // cold starts check one row; only the first ever run creates the tables, under a lock
-  const ready = await sql.query("SELECT to_regclass('schema_v1') IS NOT NULL AS ok");
+  const ready = await sql.query("SELECT to_regclass('schema_v3') IS NOT NULL AS ok");
   if (!(ready[0] as { ok: boolean }).ok) {
     await sql.transaction([
       sql.query("SELECT pg_advisory_xact_lock(720431)"),
       ...SCHEMA.map((stmt) => sql.query(stmt)),
-      sql.query("CREATE TABLE IF NOT EXISTS schema_v1 (id INT)"),
+      sql.query("CREATE TABLE IF NOT EXISTS schema_v3 (id INT)"),
     ]);
   }
   return {

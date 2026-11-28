@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CalendarDays, ChevronDown, Clock3, Hourglass, Inbox, LogOut, Megaphone, RotateCcw, Settings, Sun, Users } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronDown, Clock3, Globe, Hourglass, Inbox, ListOrdered, Menu, LogOut, Megaphone, Package, Phone, Receipt, RotateCcw, Settings, Sun, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -40,9 +40,14 @@ export function useDesk(): DeskValue {
 
 const NAV: { href: string; label: string; icon: typeof Sun; roles: Role[] }[] = [
   { href: "/desk", label: "Today", icon: Sun, roles: ["owner", "frontdesk", "provider"] },
+  { href: "/desk/queue", label: "Queue", icon: ListOrdered, roles: ["owner", "frontdesk", "provider"] },
   { href: "/desk/inbox", label: "Inbox", icon: Inbox, roles: ["owner", "frontdesk"] },
   { href: "/desk/calendar", label: "Calendar", icon: CalendarDays, roles: ["owner", "frontdesk", "provider"] },
+  { href: "/desk/calls", label: "Calls", icon: Phone, roles: ["owner", "frontdesk"] },
   { href: "/desk/patients", label: "Patients", icon: Users, roles: ["owner", "frontdesk", "provider"] },
+  { href: "/desk/billing", label: "Billing", icon: Receipt, roles: ["owner", "frontdesk"] },
+  { href: "/desk/stock", label: "Stock", icon: Package, roles: ["owner", "frontdesk", "provider"] },
+  { href: "/desk/website", label: "Website", icon: Globe, roles: ["owner", "frontdesk"] },
   { href: "/desk/waitlist", label: "Waitlist", icon: Hourglass, roles: ["owner", "frontdesk"] },
   { href: "/desk/automations", label: "Automations", icon: Megaphone, roles: ["owner", "frontdesk"] },
   { href: "/desk/reports", label: "Reports", icon: BarChart3, roles: ["owner"] },
@@ -114,17 +119,45 @@ function Inner({ children }: { children: React.ReactNode }) {
           </main>
         </div>
 
-        <nav className="thin-scroll fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-line bg-white md:hidden" aria-label="Desk">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex min-w-[72px] flex-1 flex-col items-center gap-0.5 px-2 py-2 text-[11px] font-medium", path === n.href ? "text-plum" : "text-pencil")}>
-              <n.icon className="h-5 w-5" />
-              {n.label}
-              {n.href === "/desk/inbox" && data.needsHuman > 0 && <span className="absolute right-3 top-1 rounded-full bg-lost px-1.5 text-[10px] font-bold text-white">{data.needsHuman}</span>}
-            </Link>
-          ))}
-        </nav>
+        <MobileNav nav={nav} path={path} badge={data.needsHuman} />
       </div>
     </Ctx.Provider>
+  );
+}
+
+type NavItem = (typeof NAV)[number];
+
+/** On a phone: the four pages used all day, and everything else one tap away. */
+function MobileNav({ nav, path, badge }: { nav: NavItem[]; path: string; badge: number }) {
+  const [more, setMore] = useState(false);
+  const main = nav.slice(0, 4);
+  const rest = nav.slice(4);
+  const item = (n: NavItem, onClick?: () => void) => (
+    <Link key={n.href} href={n.href} onClick={onClick} aria-current={path === n.href ? "page" : undefined} className={cx("relative flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] font-medium", path === n.href ? "text-plum" : "text-pencil")}>
+      <n.icon className="h-5 w-5" />
+      {n.label}
+      {n.href === "/desk/inbox" && badge > 0 && <span className="absolute right-2 top-1 rounded-full bg-lost px-1.5 text-[10px] font-bold text-white">{badge}</span>}
+    </Link>
+  );
+  return (
+    <>
+      {more && (
+        <div className="fixed inset-0 z-40 bg-plum-deep/30 md:hidden" onClick={() => setMore(false)}>
+          <div className="absolute inset-x-0 bottom-[58px] grid grid-cols-3 gap-1 rounded-t-2xl bg-white p-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            {rest.map((n) => item(n, () => setMore(false)))}
+          </div>
+        </div>
+      )}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white md:hidden" aria-label="Desk">
+        {main.map((n) => item(n))}
+        {rest.length > 0 && (
+          <button onClick={() => setMore((m) => !m)} aria-expanded={more} className={cx("flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] font-medium", more || rest.some((n) => n.href === path) ? "text-plum" : "text-pencil")}>
+            <Menu className="h-5 w-5" />
+            More
+          </button>
+        )}
+      </nav>
+    </>
   );
 }
 

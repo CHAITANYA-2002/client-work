@@ -61,17 +61,35 @@ export function fmtDate(date: string, locale: string, opts?: Intl.DateTimeFormat
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+const DAYS_DV = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+const MONTHS_DV = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+
+function dateDv(date: string): string {
+  return `${DAYS_DV[dow(date)]}, ${Number(date.slice(8))} ${MONTHS_DV[Number(date.slice(5, 7)) - 1]}`;
+}
+
+/** "5:30 PM", or "शाम 5:30" in Hindi. */
+export function clockLabel(min: number, lang: Lang): string {
+  if (lang !== "dv") return fmtMin(min);
+  const part = min < 720 ? "सुबह" : min < 960 ? "दोपहर" : min < 1200 ? "शाम" : "रात";
+  return `${part} ${fmtMin(min).replace(/ (AM|PM)$/, "")}`;
+}
+
 /** "Today", "Tomorrow", or "Fri, Nov 27". */
 export function fmtDayLabel(date: string, today: string, locale: string, lang: Lang = "en"): string {
   const d = diffDays(today, date);
-  if (d === 0) return lang === "hi" ? "Aaj" : "Today";
-  if (d === 1) return lang === "hi" ? "Kal" : "Tomorrow";
-  return fmtDate(date, locale);
+  if (d === 0) return { en: "Today", hi: "Aaj", dv: "आज" }[lang];
+  if (d === 1) return { en: "Tomorrow", hi: "Kal", dv: "कल" }[lang];
+  return lang === "dv" ? dateDv(date) : fmtDate(date, locale);
 }
 
 /** "today at 2:30 PM" or "Fri, Nov 27 at 2:30 PM", for use inside sentences. */
 export function fmtWhen(date: string, min: number, today: string, locale: string, lang: Lang = "en"): string {
   const d = diffDays(today, date);
+  if (lang === "dv") {
+    const day = d === 0 ? "आज" : d === 1 ? `कल (${dateDv(date)})` : dateDv(date);
+    return `${day}, ${clockLabel(min, "dv")}`;
+  }
   const hi = lang === "hi";
   const day =
     d === 0

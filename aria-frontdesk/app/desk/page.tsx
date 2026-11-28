@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertTriangle, BellRing, CalendarCheck, CalendarX2, CheckCheck, Hourglass, MessageCircle, PhoneMissed, Star, Undo2 } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarCheck, CalendarX2, CheckCheck, Hourglass, IndianRupee, MessageCircle, Package, PhoneCall, PhoneMissed, Receipt, Star, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ApptPanel } from "@/components/desk/ApptPanel";
 import { useDesk } from "@/components/desk/DeskShell";
 import { NewBooking } from "@/components/desk/NewBooking";
+import { TodayExtras, type Extras, type Risk } from "@/components/desk/TodayExtras";
 import type { DeskAppt } from "@/components/desk/types";
 import { CHANNEL, cx, Empty, Loading, LoadError, SOURCE, StatusTag, useAct } from "@/components/ui";
 import { ago, desk, usePoll } from "@/lib/client";
@@ -20,6 +21,8 @@ interface Today {
   waiting: number;
   last24: { n: number; total: number } | null;
   report: (Omit<Report, "recovered"> & { recovered: Report["recovered"] | null }) | null;
+  risk: Risk[];
+  extras: Extras;
 }
 
 const ICON: Record<string, [typeof Star, string]> = {
@@ -34,6 +37,10 @@ const ICON: Record<string, [typeof Star, string]> = {
   rating: [Star, "text-brass-text"],
   review: [Star, "text-pencil"],
   reminder: [BellRing, "text-pencil"],
+  call: [PhoneCall, "text-kept"],
+  bill: [Receipt, "text-pencil"],
+  paid: [IndianRupee, "text-kept"],
+  stock: [Package, "text-lost"],
 };
 
 export default function TodayPage() {
@@ -124,6 +131,7 @@ export default function TodayPage() {
         </section>
 
         <div className="space-y-5">
+          <TodayExtras risk={data.risk} extras={data.extras} refresh={refresh} />
           {data.offers.length > 0 && (
             <section className="sheet border-dashed border-brass">
               <h2 className="border-b border-line px-4 py-3 font-semibold">Filling now</h2>
@@ -188,7 +196,7 @@ export default function TodayPage() {
                   return (
                     <li key={f.id} className="flex animate-rise gap-3 px-4 py-2.5 text-sm">
                       <Icon className={cx("mt-0.5 h-4 w-4 shrink-0", tone)} />
-                      <p className="min-w-0 flex-1">{f.body}{f.kind === "booked" && f.amount > 0 && <span className="font-semibold text-kept"> {d.money(f.amount)}</span>}</p>
+                      <p className="min-w-0 flex-1">{f.body}{["booked", "paid"].includes(f.kind) && f.amount > 0 && <span className="font-semibold text-kept"> {d.money(f.amount)}</span>}</p>
                       <span className="whitespace-nowrap text-xs text-pencil">{ago(f.created_at, d.nowMs)}</span>
                     </li>
                   );
