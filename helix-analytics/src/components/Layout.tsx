@@ -279,14 +279,14 @@ export default function Layout({ children }: LayoutProps) {
       <header className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-50 transition-colors">
         {/* Row 1: Logo + Nav + Currency/Sync/User */}
         <div className="max-w-[1600px] mx-auto px-6 py-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-y-2">
             {/* Logo */}
             <NavLink to="/" className="flex items-center" aria-label="Helix home">
               <Logo size="md" />
             </NavLink>
 
             {/* Navigation */}
-            <nav className="flex items-center gap-1">
+            <nav className="flex flex-wrap items-center gap-1">
               {!!openDropdown && (
                 <div className="fixed inset-0 z-40" onClick={closeDropdowns} />
               )}
@@ -312,7 +312,7 @@ export default function Layout({ children }: LayoutProps) {
                     <NavLink
                       key={item.path}
                       to={item.path}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
                         isActive
                           ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
                           : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -349,7 +349,7 @@ export default function Layout({ children }: LayoutProps) {
                       onClick={() => toggleDropdown(item.id)}
                       aria-expanded={isOpen}
                       aria-haspopup="true"
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                         isDropdownActive || isOpen
                           ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
                           : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
@@ -461,7 +461,7 @@ export default function Layout({ children }: LayoutProps) {
             </div>
 
             {/* Right side: Currency + Sync + User */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {/* Currency Switcher */}
               {/* Command palette trigger */}
               <button
@@ -643,11 +643,11 @@ export default function Layout({ children }: LayoutProps) {
         {isDashboard && (
           <div className="border-t border-neutral-100 dark:border-neutral-800">
             <div className="max-w-[1600px] mx-auto px-6 py-2">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <DateRangePicker />
                 <GranularityToggle />
                 <CompareToggle />
-                <div className="w-px h-6 bg-neutral-200 dark:bg-neutral-700" />
+                <div className="hidden sm:block w-px h-6 bg-neutral-200 dark:bg-neutral-700" />
                 <IntervalToggle />
               </div>
             </div>
@@ -656,7 +656,9 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[1600px] mx-auto">
+      {/* Below lg, wide tables and boards scroll sideways inside main so the
+          header and page never shift. Desktop keeps visible overflow for popovers. */}
+      <main className="max-w-[1600px] mx-auto max-lg:overflow-x-auto">
         {children}
       </main>
 

@@ -451,7 +451,7 @@ export default function EmailPage() {
       {/* ─── Left Panel: Email List ──────────────────────────── */}
       <div
         style={{ width: leftWidth }}
-        className="flex-shrink-0 border-r border-neutral-200 dark:border-neutral-800 flex flex-col bg-white dark:bg-neutral-900"
+        className="flex-shrink-0 max-w-full border-r border-neutral-200 dark:border-neutral-800 flex flex-col bg-white dark:bg-neutral-900"
       >
         {/* Header Controls — collapsible */}
         <div className="border-b border-neutral-100 dark:border-neutral-800">
