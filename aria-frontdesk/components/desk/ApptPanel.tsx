@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { desk } from "@/lib/client";
 import { fmtDate, fmtMin, fmtWhen } from "@/lib/core/time";
 import type { ApptStatus } from "@/lib/core/types";
 import { CHANNEL, Panel, SOURCE, StatusTag, useAct } from "../ui";
 import { useDesk } from "./DeskShell";
+import { BillPanel } from "./BillPanel";
+import { RecordPanel } from "./RecordPanel";
 import { SlotPicker } from "./SlotPicker";
-import type { DeskAppt } from "./types";
+import type { DeskAppt, Invoice } from "./types";
 
 const NEXT: Partial<Record<ApptStatus, [ApptStatus, string][]>> = {
   booked: [["confirmed", "Mark confirmed"], ["arrived", "Patient is here"]],
@@ -20,6 +22,7 @@ export function ApptPanel({ appt, onClose, onChanged }: { appt: DeskAppt; onClos
   const { run, busy } = useAct();
   const [moving, setMoving] = useState(false);
   const [sure, setSure] = useState(false);
+  const [side, setSide] = useState<"note" | "bill" | null>(null);
   const service = d.svc(appt.service_id);
   const started = appt.day < d.now.date || (appt.day === d.now.date && appt.start_min <= d.now.min);
   const live = appt.status === "booked" || appt.status === "confirmed";
@@ -42,6 +45,10 @@ export function ApptPanel({ appt, onClose, onChanged }: { appt: DeskAppt; onClos
     ["Came from", `${SOURCE[appt.source] ?? appt.source}${appt.channel !== "desk" ? `, ${CHANNEL[appt.channel] ?? appt.channel}` : ""}${appt.after_hours ? ", after hours" : ""}`],
   ];
 
+  const seen = appt.status === "arrived" || appt.status === "completed";
+  if (side === "note") return <RecordPanel appt={appt} onClose={() => setSide(null)} onChanged={onChanged} />;
+  if (side === "bill") return <VisitBill appt={appt} onClose={() => setSide(null)} onChanged={onChanged} />;
+
   return (
     <Panel title={appt.patient_name} onClose={onClose}>
       <div className="flex items-center justify-between gap-3">
@@ -60,12 +67,18 @@ export function ApptPanel({ appt, onClose, onChanged }: { appt: DeskAppt; onClos
 
       {canEdit && !moving && (
         <div className="mt-5 flex flex-wrap gap-2">
-          {(NEXT[appt.status] ?? []).filter(([s]) => s === "confirmed" || appt.day <= d.now.date).map(([s, label]) => (
+          {(NEXT[appt.status] ?? []).filter(([s]) => s === "confirmed" || (s === "arrived" ? appt.day === d.now.date : appt.day <= d.now.date)).map(([s, label]) => (
             <button key={s} disabled={busy} onClick={() => set(s, `${appt.patient_name}: ${label.toLowerCase()}`)} className="btn-main">{label}</button>
           ))}
           {live && d.session.role !== "provider" && <button className="btn-line" onClick={() => setMoving(true)}>Move</button>}
           {live && started && <button disabled={busy} onClick={() => set("no_show", "Marked as a no-show")} className="btn-danger">Didn&apos;t come</button>}
           {live && !sure && <button className="btn-danger" onClick={() => setSure(true)}>Cancel booking</button>}
+        </div>
+      )}
+      {seen && !moving && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="btn-line" onClick={() => setSide("note")}>Visit note and prescription</button>
+          {d.session.role !== "provider" && appt.price > 0 && <button className="btn-line" onClick={() => setSide("bill")}>{appt.invoice_id ? "Bill and payment" : "Make bill"}</button>}
         </div>
       )}
       {sure && live && (
@@ -105,4 +118,15 @@ export function ApptPanel({ appt, onClose, onChanged }: { appt: DeskAppt; onClos
       </p>
     </Panel>
   );
+}
+
+/** Opens the visit's existing bill, or a new one. */
+function VisitBill({ appt, onClose, onChanged }: { appt: DeskAppt; onClose: () => void; onChanged: () => void }) {
+  const [inv, setInv] = useState<Invoice | null | undefined>(appt.invoice_id ? undefined : null);
+  useEffect(() => {
+    if (!appt.invoice_id) return;
+    desk<Invoice>("bill", { id: appt.invoice_id }).then(setInv).catch(() => setInv(null));
+  }, [appt.invoice_id]);
+  if (inv === undefined) return null;
+  return <BillPanel patient={{ id: appt.patient_id, name: appt.patient_name }} apptId={appt.id} serviceId={appt.service_id} price={appt.price} token={appt.token} invoice={inv ?? undefined} onClose={onClose} onChanged={onChanged} />;
 }

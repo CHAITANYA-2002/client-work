@@ -1,6 +1,7 @@
 import "server-only";
 import { newState } from "../agent/brain";
-import type { AgentState, Channel } from "../core/types";
+import { viaOf } from "../core/site";
+import type { AgentState, Channel, Lang } from "../core/types";
 import { one, q } from "./db";
 import { newId } from "./ids";
 import { nowMs, type PatientRow, type Workspace } from "./workspace";
@@ -20,6 +21,7 @@ export interface ConvRow {
   created_at: number;
   last_at: number;
   busy_until: number;
+  via: string;
 }
 
 export type Author = "patient" | "aria" | "staff" | "system";
@@ -49,7 +51,7 @@ export async function addMessage(
   );
 }
 
-export async function listMessages(ws: string, convId: string, limit = 200): Promise<MsgRow[]> {
+export async function listMessages(ws: string, convId: string, limit = 400): Promise<MsgRow[]> {
   return q<MsgRow>(
     `SELECT * FROM (
        SELECT id::text AS id, author, body, meta, created_at, id AS ord FROM messages WHERE ws = $1 AND conv_id = $2 ORDER BY ord DESC LIMIT $3
@@ -62,13 +64,13 @@ export async function getConv(ws: string, id: string): Promise<ConvRow | null> {
   return one<ConvRow>("SELECT * FROM conversations WHERE ws = $1 AND id = $2", [ws, id]);
 }
 
-export async function convForVisitor(ws: Workspace, visitor: string, channel: Channel, create: boolean): Promise<ConvRow | null> {
+export async function convForVisitor(ws: Workspace, visitor: string, channel: Channel, create: boolean, opts: { lang?: Lang; via?: string } = {}): Promise<ConvRow | null> {
   const found = await one<ConvRow>("SELECT * FROM conversations WHERE ws = $1 AND visitor = $2", [ws.slug, visitor]);
   if (found || !create) return found;
   const rows = await q<ConvRow>(
-    `INSERT INTO conversations (id, ws, channel, visitor, state, created_at, last_at) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$6)
+    `INSERT INTO conversations (id, ws, channel, visitor, state, created_at, last_at, via) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$6,$7)
      ON CONFLICT (ws, visitor) WHERE visitor IS NOT NULL DO UPDATE SET visitor = EXCLUDED.visitor RETURNING *`,
-    [newId("cv"), ws.slug, channel, visitor, JSON.stringify(newState(ws.cfg.hinglish ? "hi" : "en")), nowMs(ws)]
+    [newId("cv"), ws.slug, channel, visitor, JSON.stringify(newState(ws.cfg.hinglish ? opts.lang ?? "hi" : "en")), nowMs(ws), viaOf(opts.via)]
   );
   return rows[0];
 }

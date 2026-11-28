@@ -21,6 +21,7 @@ export interface DeskAppt {
   note: string;
   created_at: number;
   rating: number | null;
+  invoice_id?: string | null;
 }
 
 export interface DeskPatient {
@@ -61,4 +62,49 @@ export interface DeskMessage {
   body: string;
   meta: { trace?: { intent: string; understood: string[] }; staff?: string; card?: Record<string, string> };
   created_at: number;
+}
+
+export interface QueueRow {
+  id: string;
+  code: string;
+  token: string;
+  patient_id: string;
+  patient_name: string;
+  patient_phone: string;
+  service_id: string;
+  provider_id: string;
+  start_min: number;
+  status: ApptStatus;
+  token_no: number | null;
+  checkin_at: number;
+  room_at: number;
+  price: number;
+  has_record: boolean;
+  invoice_id: string | null;
+}
+
+export interface Invoice {
+  id: string;
+  number: string;
+  patient_id: string;
+  patient_name?: string;
+  appt_id: string | null;
+  token?: string | null;
+  day: string;
+  items: { name: string; qty: number; price: number }[];
+  discount: number;
+  tax: number;
+  total: number;
+  paid: number;
+  void: boolean;
+}
+
+export interface RecordData {
+  complaint: string;
+  findings: string;
+  diagnosis: string;
+  advice: string;
+  meds: { name: string; dose: string; when: string; days: string }[];
+  tests: string;
+  followUpDays: number;
 }

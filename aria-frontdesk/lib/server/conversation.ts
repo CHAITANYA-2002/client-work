@@ -17,10 +17,11 @@ import {
 
 /** Channels where the number itself proves who is writing. */
 const VERIFIED = new Set(["sms", "whatsapp", "phone"]);
+const isVerified = (conv: ConvRow): boolean => VERIFIED.has(conv.channel) && !conv.visitor;
 
 export async function buildCtx(ws: Workspace, conv: ConvRow, text: string): Promise<BrainCtx> {
   const now = nowWall(ws);
-  const verified = VERIFIED.has(conv.channel) && conv.patient_id;
+  const verified = isVerified(conv) && conv.patient_id;
   const code = findCode(text);
   const [services, providers, busy, patient, coded, offer] = await Promise.all([
     loadServices(ws.slug),
@@ -128,10 +129,11 @@ async function doBook(env: Env, out: Outcome, a: Extract<Action, { type: "book" 
   const patient = await patientFor(env, a.name, a.contact, a.serviceId);
   try {
     const row = await book(ws, ctx.providers, {
-      patient, service, providerId: a.providerId, date: a.date, min: a.min, source, channel: conv.channel, byAria: true, price, note: forSomeoneElse(patient, a.name),
+      patient, service, providerId: a.providerId, date: a.date, min: a.min, source, channel: conv.channel, byAria: true, price, note: forSomeoneElse(patient, a.name), via: conv.channel === "phone" ? "call" : conv.via,
     });
     await logBooked(ws, row, patient, service);
-    if (!VERIFIED.has(conv.channel)) await sendConfirmation(ws, row, patient, service, prov(ctx, row.provider_id));
+    // the booking code should also be in their messages, whichever way they talked to us
+    if (!isVerified(conv) || conv.channel === "phone") await sendConfirmation(ws, row, patient, service, prov(ctx, row.provider_id));
     await q("UPDATE waitlist SET status = 'booked' WHERE ws = $1 AND patient_id = $2 AND service_id = $3 AND status = 'waiting'", [ws.slug, patient.id, service.id]);
     return {
       ...out,

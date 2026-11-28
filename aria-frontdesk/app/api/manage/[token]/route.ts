@@ -14,7 +14,7 @@ const form = z.object({
 export async function GET(_req: Request, ctx: { params: Promise<{ token: string }> }) {
   return respondWith(async () => {
     const params = await ctx.params;
-    await guardRate("manage", 60);
+    await guardRate("manage-view", 400);
     return viewByToken(params.token);
   });
 }

@@ -28,6 +28,7 @@ function Room({ c, shareUrl, qr }: { c: PublicClinic; shareUrl: string; qr: stri
   const [inject, setInject] = useState<Inject | undefined>();
   const [ready, setReady] = useState(false);
   const [share, setShare] = useState(false);
+  const [calling, setCalling] = useState(false);
   const [mobile, setMobile] = useState<"patient" | "desk">("patient");
   const frame = useRef<HTMLIFrameElement>(null);
   const { run, busy } = useAct();
@@ -78,6 +79,12 @@ function Room({ c, shareUrl, qr }: { c: PublicClinic; shareUrl: string; qr: stri
         setLeft("phone");
         setPerson(r.patient?.id ?? null);
         toast(r.sent ? `${r.sent} messages sent. This is ${r.patient?.name}'s phone.` : "Everyone due has been messaged already.");
+      }
+      if (a === "callConfirm") {
+        const r = await call<{ patient: { id: string; name: string } }>("/api/demo/storyCall", { slug: c.slug });
+        setLeft("phone");
+        setPerson(r.patient.id);
+        toast(`Aria is calling ${r.patient.name}. Pick up on the phone.`);
       }
       if (a === "missed") {
         const r = await call<{ patientId: string }>(`/api/pub/${c.slug}/missedCall`);
@@ -146,7 +153,7 @@ function Room({ c, shareUrl, qr }: { c: PublicClinic; shareUrl: string; qr: stri
           <div className="min-h-0 flex-1">
             {/* both stay mounted so switching keeps each conversation */}
             <div className={cx("h-full", left !== "site" && "hidden")}>
-              <SiteChat slug={c.slug} agent={c.agentName} clinic={c.shortName} hinglish={c.hinglish} inject={inject?.to === "site" ? inject : undefined} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lg" />
+              <SiteChat slug={c.slug} agent={c.agentName} clinic={c.shortName} hinglish={c.hinglish} lang={c.hinglish ? undefined : "en"} calling={calling} onCalling={setCalling} inject={inject?.to === "site" ? inject : undefined} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lg" />
             </div>
             <div className={cx("h-full", left !== "phone" && "hidden")}>
               <PhoneSim c={c} person={person} onPerson={setPerson} inject={inject?.to === "phone" ? inject : undefined} />

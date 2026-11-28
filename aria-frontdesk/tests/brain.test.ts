@@ -281,7 +281,7 @@ describe("Hinglish and Hindi", () => {
   it("understands Devanagari", () => {
     const r = talk(ctx, ["कल शाम को फेशियल बुक करना है"]);
     expect(r.state.draft).toMatchObject({ serviceId: "hydra", date: "2026-11-24" });
-    expect(r.state.lang).toBe("hi");
+    expect(r.state.lang).toBe("dv");
   });
   it("respects the afternoon break in a split shift", () => {
     const r = talk(ctx, ["kal 3 baje laser"]);

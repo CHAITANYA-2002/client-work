@@ -130,7 +130,7 @@ function Thread({ id, onBack, onChange }: { id: string; onBack: () => void; onCh
           <button onClick={onBack} aria-label="Back to conversations" className="rounded-lg p-1.5 hover:bg-mist md:hidden"><ArrowLeft className="h-5 w-5" /></button>
           <div className="mr-auto min-w-0">
             <p className="truncate font-semibold">{patient?.name ?? "Website visitor"}</p>
-            <p className="text-xs text-pencil">{CHANNEL[conv.channel]}{conv.lang === "hi" ? ", Hinglish" : ""}{patient?.opted_out ? ", opted out of messages" : ""}</p>
+            <p className="text-xs text-pencil">{CHANNEL[conv.channel]}{conv.lang === "hi" ? ", Hinglish" : conv.lang === "dv" ? ", Hindi" : ""}{patient?.opted_out ? ", opted out of messages" : ""}</p>
           </div>
           {conv.ai_on ? (
             <button disabled={busy} onClick={() => act("takeover", "Aria is paused here")} className="btn-line min-h-[36px] py-1.5"><User className="h-4 w-4" /> Take over</button>

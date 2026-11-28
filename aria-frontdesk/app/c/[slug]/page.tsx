@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ClinicSite } from "@/components/site/ClinicSite";
+import { viaOf } from "@/lib/core/site";
 import { publicClinic } from "@/lib/server/ops/public";
 import { HttpError, openWorkspace } from "@/lib/server/rpc";
 
@@ -20,8 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: c ? c.clinicName : "Clinic not found", description: c?.tagline };
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ chat?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ chat?: string; talk?: string; via?: string; utm_source?: string }> }) {
   const c = await load((await params).slug);
   if (!c) notFound();
-  return <ClinicSite c={c} startOpen={(await searchParams).chat === "1"} />;
+  const s = await searchParams;
+  const start = s.talk === "call" ? "call" : s.talk === "chat" || s.chat === "1" ? "chat" : null;
+  return <ClinicSite c={c} start={start} via={viaOf(s.via ?? s.utm_source)} />;
 }

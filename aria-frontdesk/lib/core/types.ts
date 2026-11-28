@@ -1,6 +1,9 @@
 /** Shared domain types. No server or browser imports here. */
 
-export type Lang = "en" | "hi";
+import type { SiteProfile } from "./site";
+
+/** English, Hinglish (Roman), Hindi (Devanagari) */
+export type Lang = "en" | "hi" | "dv";
 export type Region = "us" | "in";
 export type Vertical = "medspa" | "dental" | "skin";
 export type Channel = "web" | "sms" | "whatsapp" | "instagram" | "phone";
@@ -39,6 +42,8 @@ export interface Service {
   downtime: string;
   recallDays: number | null;
   active: boolean;
+  /** Hindi name and description */
+  dv?: { name: string; blurb: string };
 }
 
 export interface Provider {
@@ -56,11 +61,13 @@ export interface Faq {
   question: string;
   keywords: string[];
   answer: string;
+  answerDv?: string;
 }
 
 export type AutomationKey =
   | "reminder24"
   | "reminder2"
+  | "callConfirm"
   | "fill"
   | "missedCall"
   | "winback"
@@ -96,6 +103,7 @@ export interface ClinicConfig {
   /** No-show rate before Aria, 0–100, entered by the owner. */
   baselineNoShow: number;
   faqs: Faq[];
+  site: SiteProfile;
 }
 
 export interface PatientLite {

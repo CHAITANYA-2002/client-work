@@ -1,6 +1,7 @@
 import "server-only";
 import { absMin, addDays } from "../core/time";
 import type { AutomationKey, Service } from "../core/types";
+import { confirmCalls, sweepCalls } from "./calls";
 import { one, q } from "./db";
 import { convForPatient, midQuestion } from "./messaging";
 import { sendRecall, sendReminder, sendReviewAsk, sendWinback } from "./notices";
@@ -23,6 +24,8 @@ export async function tick(ws: Workspace, force = false): Promise<void> {
   const services = await loadServices(ws.slug);
   await expireOffers(ws);
   await reminders(ws, services);
+  await sweepCalls(ws);
+  await confirmCalls(ws);
   await reviews(ws, services);
   await dailyBatch(ws);
 }
@@ -55,7 +58,7 @@ async function reminders(ws: Workspace, services: Service[]): Promise<void> {
     // two visits the same day share one reminder
     const once = `${a.patient_id}|${a.day}|${soon}`;
     const col = soon ? "reminded2" : "reminded24";
-    const won = await one(`UPDATE appointments SET ${col} = TRUE WHERE ws = $1 AND id = $2 AND ${col} = FALSE RETURNING id`, [ws.slug, a.id]);
+    const won = await one(`UPDATE appointments SET ${col} = TRUE, reminded_at = $3 WHERE ws = $1 AND id = $2 AND ${col} = FALSE RETURNING id`, [ws.slug, a.id, nowMs(ws)]);
     if (!won) continue;
     const p = await loadPatient(ws.slug, a.patient_id);
     const s = services.find((x) => x.id === a.service_id);
@@ -162,6 +165,7 @@ export async function runCampaign(ws: Workspace, key: "winback" | "recall", limi
 export const AUTOMATION_INFO: Record<AutomationKey, { name: string; what: string }> = {
   reminder24: { name: "Day-before reminder", what: "Asks every patient to confirm or move, 24 hours ahead." },
   reminder2: { name: "Two-hour nudge", what: "A second message to anyone who hasn't confirmed." },
+  callConfirm: { name: "Confirmation call", what: "Aria phones anyone who hasn't answered the message, twice at most, between 10 and 7." },
   fill: { name: "Cancellation fill", what: "Offers a freed slot to the waitlist, one person at a time, 15 minutes each." },
   missedCall: { name: "Missed-call text back", what: "Messages anyone whose call you couldn't answer." },
   winback: { name: "Win-back", what: "Reaches out to enquiries older than 45 days that never booked." },

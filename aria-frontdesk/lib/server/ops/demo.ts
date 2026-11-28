@@ -4,11 +4,13 @@ import { checkPin, DEMO_MODE, limited, setSession, studioOpen, unlockStudio } fr
 import type { Role } from "../../core/types";
 import { one, q } from "../db";
 import { addMessage, convForPatient } from "../messaging";
+import { DATA_TABLES } from "../schema";
 import { guardRate, HttpError, none, op, openWorkspace, type Op } from "../rpc";
 import { createWorkspace, DEMO_PIN, ensurePresets, resetWorkspace } from "../seed";
 import { isPreset, PRESETS } from "../../packs";
 import { absMin, fmtWhen } from "../../core/time";
-import { setStatus } from "../booking";
+import { getAppt, setStatus } from "../booking";
+import { atRisk, startConfirmCall } from "../calls";
 import { loadPatient, loadServices, logEvent, nowWall, type ApptRow } from "../workspace";
 import { openOffer } from "../offers";
 import { runCampaign } from "../automations";
@@ -44,6 +46,7 @@ interface StaffRow {
 
 const login: O = op(z.object({ slug, staffId: z.string().max(40), pin: z.string().max(12).optional() }), async (_c, i) => {
   await guardRate("login", 30);
+  if (DEMO_MODE) await studioFor(i.slug);
   const ws = await openWorkspace(i.slug);
   const s = await one<StaffRow>("SELECT * FROM staff WHERE ws = $1 AND id = $2", [ws.slug, i.staffId]);
   if (!s) throw new HttpError(404, "That team member doesn't exist.");
@@ -104,7 +107,7 @@ const remove: O = op(z.object({ slug }), async (_c, i) => {
   await studio();
   if (PRESETS.some((p) => p.slug === i.slug)) throw new HttpError(400, "The ready-made clinics can't be removed.");
   await resetWorkspace(i.slug);
-  for (const t of ["slot_locks", "messages", "conversations", "offers", "waitlist", "events", "unanswered", "appointments", "patients", "services", "providers", "staff"]) {
+  for (const t of [...DATA_TABLES, "staff"]) {
     await q(`DELETE FROM ${t} WHERE ws = $1`, [i.slug]);
   }
   await q("DELETE FROM workspaces WHERE slug = $1 AND is_preset = FALSE", [i.slug]);
@@ -172,4 +175,15 @@ const storyReminder: O = op(z.object({ slug }), async (_c, i) => {
   return { patient: r ? { id: r.patient_id, name: r.name } : null };
 });
 
-export const demoOps: Record<string, O> = { login, unlock, staff, list, create, remove, reset, storyCancel, storyWinback, storyReminder };
+/** Aria phones someone who hasn't confirmed, so the presenter can pick up as the patient. */
+const storyCall: O = op(z.object({ slug }), async (_c, i) => {
+  await studioFor(i.slug);
+  const ws = await openWorkspace(i.slug);
+  for (const r of (await atRisk(ws)).slice(0, 10)) {
+    const [a, p] = await Promise.all([getAppt(ws.slug, r.id), loadPatient(ws.slug, r.patient_id)]);
+    if (a && p && (await startConfirmCall(ws, a, p))) return { patient: { id: p.id, name: p.name } };
+  }
+  throw new HttpError(409, "Everyone due today and tomorrow has confirmed. Start the demo fresh to try again.");
+});
+
+export const demoOps: Record<string, O> = { login, unlock, staff, list, create, remove, reset, storyCancel, storyWinback, storyReminder, storyCall };

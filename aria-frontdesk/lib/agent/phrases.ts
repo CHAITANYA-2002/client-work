@@ -1,7 +1,8 @@
 /** Everything Aria says, in English and Hinglish. {name} style placeholders. */
 import type { Lang } from "../core/types";
+import { DV, DVQ } from "./phrases.dv";
 
-type Pair = Record<Lang, string>;
+type Pair = { en: string; hi: string };
 
 export const P = {
   hello: {
@@ -186,13 +187,23 @@ export const P = {
     en: "I don't want to keep guessing, so I've passed this to our team. They'll reply here.",
     hi: "Main andaza nahi lagana chahti, isliye team ko bhej diya hai. Woh yahin jawab denge.",
   },
+  callReminder: {
+    en: "Hi {first}, this is {agent} calling from {clinic}. You have {service} {when}. Will you be there? You can say yes, move it, or cancel.",
+    hi: "Namaste {first}, main {clinic} se {agent} bol rahi hoon. {when} aapka {service} hai. Kya aap aa rahe hain? Haan, time badalna hai, ya cancel, bata dijiye.",
+  },
+  callGreeting: {
+    en: "Hello, thanks for calling {clinic}. This is {agent}. What can I help you with today?",
+    hi: "Namaste, {clinic} mein aapka swagat hai. Main {agent} bol rahi hoon. Bataiye, kya madad karoon?",
+  },
+  callBye: { en: "Thank you, have a good day.", hi: "Dhanyavaad, aapka din shubh ho." },
   anythingElse: { en: "Anything else I can help with?", hi: "Aur kuch madad chahiye?" },
 } satisfies Record<string, Pair>;
 
 export type PhraseKey = keyof typeof P;
 
 export function say(lang: Lang, key: PhraseKey, vars: Record<string, string | number> = {}): string {
-  return P[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => (k in vars ? String(vars[k]) : `{${k}}`));
+  const text = lang === "dv" ? DV[key] : P[key][lang];
+  return text.replace(/\{(\w+)\}/g, (_, k: string) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
 
 /** Quick-reply labels. */
@@ -223,5 +234,6 @@ export const Q = {
 } satisfies Record<string, Pair>;
 
 export function chip(lang: Lang, key: keyof typeof Q, vars: Record<string, string> = {}): string {
-  return Q[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+  const text = lang === "dv" ? DVQ[key] : Q[key][lang];
+  return text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
 }

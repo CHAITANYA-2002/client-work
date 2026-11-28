@@ -1,7 +1,7 @@
 import type { PublicClinic } from "@/lib/server/ops/public";
 
 export type Left = "site" | "phone";
-export type StepAction = "cancel" | "reminder" | "winback" | "missed";
+export type StepAction = "cancel" | "reminder" | "winback" | "missed" | "callConfirm";
 
 export interface Step {
   id: string;
@@ -52,6 +52,15 @@ export function storyFor(c: PublicClinic): Step[] {
       action: { run: "reminder", label: "Skip ahead and send reminders" },
       lines: hi ? ["C", "R"] : ["C", "R"],
       hint: "C confirms. R moves the visit, and the freed slot is offered out again.",
+    },
+    {
+      id: "callConfirm", title: "Confirmation call", left: "phone", desk: "/desk/calls",
+      say: hi
+        ? "Har koi message ka jawab nahi deta. Jo confirm nahi karta, Aria use khud phone karti hai, Hindi mein. Doctor ka ek bhi appointment chupchaap miss nahi hota."
+        : "Not everyone answers a message. Aria phones the ones who haven't confirmed, so no visit is lost without anyone noticing.",
+      action: { run: "callConfirm", label: "Let Aria call a patient" },
+      lines: [],
+      hint: "The patient's phone rings. Pick up, then tap an answer or speak. The call and its result appear in Calls on the right.",
     },
     {
       id: "winback", title: "Old enquiries", left: "phone", desk: "/desk/automations",

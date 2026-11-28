@@ -6,7 +6,7 @@ import { brandStyle, call, usePoll } from "@/lib/client";
 import type { PublicClinic } from "@/lib/server/ops/public";
 import { ChatBody, useInject, type ChatMsg, type Inject } from "../chat/ChatBody";
 import { cx, Loading, Mark } from "../ui";
-import { VoiceCall } from "./VoiceCall";
+import { IncomingCall, VoiceCall } from "./VoiceCall";
 
 interface Person {
   id: string;
@@ -70,13 +70,14 @@ interface ThreadData {
   patient: { id: string; name: string; phone: string; optedOut: boolean };
   messages: ChatMsg[];
   aiOn: boolean;
+  ringing: string | null;
 }
 
 function ThreadView({ c, id, onBack, inject }: { c: PublicClinic; id: string; onBack: () => void; inject?: Inject }) {
   const [data, setData] = useState<ThreadData | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [calling, setCalling] = useState(false);
+  const [calling, setCalling] = useState<{ callId?: string } | null>(null);
   const sending = useRef(false);
 
   const load = useCallback(async () => {
@@ -116,7 +117,11 @@ function ThreadView({ c, id, onBack, inject }: { c: PublicClinic; id: string; on
   useInject(inject, send);
 
   if (!data) return error ? <p className="p-6 text-center text-sm text-lost">{error}<button className="btn-line mt-3" onClick={onBack}>Back</button></p> : <Loading />;
-  if (calling) return <VoiceCall c={c} patientId={id} name={data.patient.name} onEnd={() => { setCalling(false); void load(); }} />;
+  if (calling) return <VoiceCall c={c} patientId={id} name={data.patient.name.split(" ")[0]} callId={calling.callId} onEnd={() => { setCalling(null); void load(); }} />;
+  if (data.ringing) {
+    const callId = data.ringing;
+    return <IncomingCall c={c} patientId={id} callId={callId} onAnswer={() => setCalling({ callId })} onDone={() => { setData({ ...data, ringing: null }); void load(); }} />;
+  }
 
   return (
     <>
@@ -127,7 +132,7 @@ function ThreadView({ c, id, onBack, inject }: { c: PublicClinic; id: string; on
           <p className="truncate text-sm font-semibold">{c.shortName}</p>
           <p className="truncate text-[11px] text-pencil">{data.patient.name}&apos;s {c.messaging === "whatsapp" ? "WhatsApp" : "texts"}</p>
         </div>
-        <button onClick={() => setCalling(true)} aria-label={`Call ${c.shortName}`} title={`Call ${c.shortName}`} className="rounded-full p-2 text-kept hover:bg-kept-wash"><Phone className="h-5 w-5" /></button>
+        <button onClick={() => setCalling({})} aria-label={`Call ${c.shortName}`} title={`Call ${c.shortName}`} className="rounded-full p-2 text-kept hover:bg-kept-wash"><Phone className="h-5 w-5" /></button>
       </header>
       {data.messages.length === 0 && <p className="px-6 py-6 text-center text-sm text-pencil">No messages yet. Text the clinic as {data.patient.name.split(" ")[0]}, or tap the phone to call.</p>}
       <ChatBody messages={data.messages} onSend={send} agent={c.agentName} tone="phone" busy={busy} aiOn={data.aiOn} error={error} placeholder={`Text as ${data.patient.name.split(" ")[0]}`} />

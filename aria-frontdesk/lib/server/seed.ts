@@ -8,6 +8,7 @@ import { DEMO_MODE, hashPin } from "./auth";
 import { batch, bulk, one, q, type Row, type Statement } from "./db";
 import { newCode, newId, newToken } from "./ids";
 import { DATA_TABLES } from "./schema";
+import { seedCalls, seedClinic } from "./seedClinic";
 
 const DAY = 86_400_000;
 const START_MIN = 10 * 60 + 5; // demos open at 10:05 on a working day
@@ -97,7 +98,15 @@ async function seedData(slug: string, cfg: ClinicConfig, services: Service[], pr
   const patients = makePatients(cfg, services, rand);
   const ago = (days: number) => now - Math.round(days * DAY);
 
-  const { rows: appts, locks } = makeAppointments(slug, cfg, services, providers, patients, wall, now, rand);
+  const made = makeAppointments(slug, cfg, services, providers, patients, wall, now, rand);
+  const locks = made.locks;
+  // today's arrivals already hold tokens, in the order they were due
+  const here = made.rows.filter((a) => a.day === wall.date && (a.status === "arrived" || a.status === "completed")).sort((a, b) => a.start_min - b.start_min);
+  const appts = made.rows.map((a) => {
+    const n = here.indexOf(a);
+    if (n < 0) return a;
+    return { ...a, token_no: n + 1, checkin_at: now - 25 * 60_000, room_at: a.status === "completed" || n % 2 === 0 ? now - 10 * 60_000 : 0 };
+  });
   // this one already has a win-back thread in the inbox
   const written = patients.find((p) => p.status === "dormant")?.id;
   const seen = new Set(appts.map((a) => a.patient_id as string));
@@ -116,12 +125,14 @@ async function seedData(slug: string, cfg: ClinicConfig, services: Service[], pr
     {
       id: "text", ws: "text", code: "text", token: "text", patient_id: "text", service_id: "text", provider_id: "text", day: "text", start_min: "int", end_min: "int",
       status: "text", source: "text", channel: "text", by_aria: "boolean", after_hours: "boolean", price: "int", note: "text", reminded24: "boolean", reminded2: "boolean",
-      reviewed: "boolean", recalled: "boolean", saved: "boolean", rating: "int", created_at: "bigint", updated_at: "bigint",
+      reviewed: "boolean", recalled: "boolean", saved: "boolean", rating: "int", created_at: "bigint", updated_at: "bigint", via: "text", token_no: "int", checkin_at: "bigint", room_at: "bigint", reminded_at: "bigint",
     },
     appts
   );
   add("slot_locks", { ws: "text", provider_id: "text", day: "text", cell: "int", appt_id: "text" }, locks);
   seedThreads(work, slug, cfg, services, patients, appts, now, wall.date);
+  seedClinic(work, slug, cfg, services, appts, now, wall.date, rand);
+  seedCalls(work, slug, appts, now, wall.date);
   await batch(work);
 }
 
@@ -254,6 +265,8 @@ function makeRow(x: {
     reminded24: off <= 1, reminded2: off < 0 || (off === 0 && x.t < x.wall.min + 160), reviewed: off < 0 || x.isPastSlot,
     recalled: false, saved: aria && off <= 0 && rand() < 0.05, rating: status === "completed" && off < 0 && rand() < 0.5 ? (rand() < 0.8 ? 5 : 4) : null,
     created_at: Math.round(created), updated_at: Math.round(Math.min(x.now, x.now + off * DAY)),
+    via: source === "staff" ? (rand() < 0.4 ? "walkin" : "desk") : source === "missed_call" ? "call" : source === "chat" || source === "online" ? ["google", "google", "instagram", "whatsapp", "qr", "direct"][Math.floor(rand() * 6)] : "whatsapp",
+    token_no: null, checkin_at: 0, room_at: 0, reminded_at: off <= 1 ? x.now - 4 * 3_600_000 : 0,
   };
 }
 

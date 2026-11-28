@@ -2,6 +2,7 @@ import "server-only";
 import { absMin, addDays, wallFrom } from "../core/time";
 import type { ApptLite, ApptStatus, Busy, ClinicConfig, PatientLite, Provider, Range, Service, Wall } from "../core/types";
 import { busyKey, openRanges } from "../core/availability";
+import { withDefaults } from "../core/site";
 import { one, q } from "./db";
 
 export interface Workspace {
@@ -31,7 +32,7 @@ export async function loadWorkspace(slug: string): Promise<Workspace | null> {
   if (!r) return null;
   return {
     slug: r.slug,
-    cfg: r.config,
+    cfg: withDefaults(r.config),
     clockOffset: Number(r.clock_offset),
     isPreset: r.is_preset,
     lastActive: Number(r.last_active),

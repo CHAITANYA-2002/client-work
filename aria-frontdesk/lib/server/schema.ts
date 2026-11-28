@@ -53,6 +53,14 @@ export const SCHEMA: string[] = [
   `CREATE INDEX IF NOT EXISTS appointments_day ON appointments (ws, day)`,
   `CREATE INDEX IF NOT EXISTS appointments_patient ON appointments (ws, patient_id)`,
   // One row per occupied 15-minute cell. The primary key makes a double booking impossible.
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS reminded_at BIGINT NOT NULL DEFAULT 0`,
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS calls INT NOT NULL DEFAULT 0`,
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS called_at_ms BIGINT NOT NULL DEFAULT 0`,
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS token_no INT`,
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS checkin_at BIGINT NOT NULL DEFAULT 0`,
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS room_at BIGINT NOT NULL DEFAULT 0`,
+  `ALTER TABLE appointments ADD COLUMN IF NOT EXISTS via TEXT NOT NULL DEFAULT 'direct'`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS appointments_token_no ON appointments (ws, day, token_no) WHERE token_no IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS slot_locks (
     ws TEXT NOT NULL, provider_id TEXT NOT NULL, day TEXT NOT NULL, cell INT NOT NULL, appt_id TEXT NOT NULL,
     PRIMARY KEY (ws, provider_id, day, cell)
@@ -69,6 +77,65 @@ export const SCHEMA: string[] = [
   `ALTER TABLE conversations ADD COLUMN IF NOT EXISTS busy_until BIGINT NOT NULL DEFAULT 0`,
   `CREATE INDEX IF NOT EXISTS conversations_last ON conversations (ws, last_at DESC)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS conversations_visitor ON conversations (ws, visitor) WHERE visitor IS NOT NULL`,
+  `ALTER TABLE conversations ADD COLUMN IF NOT EXISTS via TEXT NOT NULL DEFAULT 'direct'`,
+  `CREATE TABLE IF NOT EXISTS calls (
+    id TEXT NOT NULL, ws TEXT NOT NULL, patient_id TEXT, conv_id TEXT, appt_id TEXT,
+    direction TEXT NOT NULL, purpose TEXT NOT NULL, via TEXT NOT NULL, status TEXT NOT NULL,
+    outcome TEXT NOT NULL DEFAULT '', ring_until BIGINT NOT NULL DEFAULT 0,
+    started_at BIGINT NOT NULL, ended_at BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS calls_ws ON calls (ws, started_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS records (
+    id TEXT NOT NULL, ws TEXT NOT NULL, patient_id TEXT NOT NULL, appt_id TEXT NOT NULL, provider_id TEXT NOT NULL, day TEXT NOT NULL,
+    data JSONB NOT NULL, created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS records_appt ON records (ws, appt_id)`,
+  `CREATE TABLE IF NOT EXISTS invoices (
+    id TEXT NOT NULL, ws TEXT NOT NULL, number TEXT NOT NULL, patient_id TEXT NOT NULL, appt_id TEXT, day TEXT NOT NULL,
+    items JSONB NOT NULL, discount INT NOT NULL DEFAULT 0, tax INT NOT NULL DEFAULT 0, total INT NOT NULL, paid INT NOT NULL DEFAULT 0,
+    void BOOLEAN NOT NULL DEFAULT FALSE, created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS invoices_no ON invoices (ws, number)`,
+  `CREATE INDEX IF NOT EXISTS invoices_day ON invoices (ws, day)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS invoices_one_per_visit ON invoices (ws, appt_id) WHERE appt_id IS NOT NULL AND void = FALSE`,
+  `CREATE TABLE IF NOT EXISTS payments (
+    id TEXT NOT NULL, ws TEXT NOT NULL, invoice_id TEXT NOT NULL, amount INT NOT NULL, method TEXT NOT NULL, day TEXT NOT NULL,
+    by_name TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS payments_day ON payments (ws, day)`,
+  `CREATE TABLE IF NOT EXISTS packages (
+    id TEXT NOT NULL, ws TEXT NOT NULL, patient_id TEXT NOT NULL, service_id TEXT NOT NULL, total INT NOT NULL, used INT NOT NULL DEFAULT 0,
+    created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS stock (
+    id TEXT NOT NULL, ws TEXT NOT NULL, name TEXT NOT NULL, unit TEXT NOT NULL, qty INT NOT NULL, min_qty INT NOT NULL,
+    expiry TEXT NOT NULL DEFAULT '', updated_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS expenses (
+    id TEXT NOT NULL, ws TEXT NOT NULL, day TEXT NOT NULL, category TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', amount INT NOT NULL,
+    method TEXT NOT NULL, by_name TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS tasks (
+    id TEXT NOT NULL, ws TEXT NOT NULL, title TEXT NOT NULL, who TEXT NOT NULL, due TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT FALSE, created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS cases (
+    id TEXT NOT NULL, ws TEXT NOT NULL, pos INT NOT NULL DEFAULT 0, data JSONB NOT NULL, before_img TEXT NOT NULL DEFAULT '', after_img TEXT NOT NULL DEFAULT '',
+    published BOOLEAN NOT NULL DEFAULT TRUE, created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS testimonials (
+    id TEXT NOT NULL, ws TEXT NOT NULL, name TEXT NOT NULL, body TEXT NOT NULL, body_dv TEXT NOT NULL DEFAULT '', rating INT NOT NULL, service_id TEXT,
+    source TEXT NOT NULL DEFAULT 'visit', published BOOLEAN NOT NULL DEFAULT FALSE, created_at BIGINT NOT NULL,
+    PRIMARY KEY (ws, id)
+  )`,
   `CREATE TABLE IF NOT EXISTS messages (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, ws TEXT NOT NULL, conv_id TEXT NOT NULL,
     author TEXT NOT NULL, body TEXT NOT NULL, meta JSONB NOT NULL DEFAULT '{}', created_at BIGINT NOT NULL
@@ -99,5 +166,6 @@ export const SCHEMA: string[] = [
 
 /** Everything except workspaces and staff, cleared on a demo reset. */
 export const DATA_TABLES = [
+  "calls", "records", "payments", "invoices", "packages", "stock", "expenses", "tasks", "cases", "testimonials",
   "slot_locks", "messages", "conversations", "offers", "waitlist", "events", "unanswered", "appointments", "patients", "services", "providers",
 ] as const;
