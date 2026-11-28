@@ -1,0 +1,54 @@
+name: Healthcare CI
+
+on:
+  pull_request:
+    paths:
+      - 'healthcare-bi/**'
+      - '.github/workflows/healthcare-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'healthcare-bi/**'
+      - '.github/workflows/healthcare-ci.yml'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: healthcare-bi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: healthcare-bi/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: healthcare-bi/web/package-lock.json
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build deterministic demo database
+        run: |
+          python etl/generate_raw.py
+          python etl/run_etl.py
+          python etl/seed_ops.py
+
+      - name: API and authorization tests
+        run: pytest -q
+
+      - name: Validate schema inventory
+        run: |
+          test "$(grep -c '^CREATE TABLE ' db/postgresql/001_oltp_schema.sql)" -eq 80
+          test "$(grep -c '^CREATE TABLE ' db/postgresql/002_analytics_star_schema.sql)" -eq 20
+
+      - name: Build web application
+        working-directory: healthcare-bi/web
+        run: npm ci && npm run build

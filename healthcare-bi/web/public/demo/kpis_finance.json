@@ -1,0 +1,1 @@
+{"role": "finance", "as_of": "2026-06-27", "window_days": 30, "kpis": [{"key": "billing_cycle", "label": "Billing Cycle", "unit": "days", "good": "lower", "value": 38.7, "previous": 40.2, "delta_pct": -3.7}, {"key": "cost_per_patient", "label": "Cost per Patient", "unit": "$", "good": "lower", "value": 5870.0, "previous": 5997.0, "delta_pct": -2.1}]}

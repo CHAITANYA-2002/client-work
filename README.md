@@ -1,15 +1,22 @@
 # Client Work
 
-A collection of client-facing demos and front-end builds. Each folder is an
+A collection of client-facing demos and product builds. Each folder is an
 independent, self-contained project that runs on sample data — safe to drive
 live in front of a client, with no production credentials required.
 
 ### ▶︎ Live demos: **https://chaitanya-2002.github.io/client-work/**
 
-Helix and the email agents are deployed to GitHub Pages from this repo; Aria runs on
-Vercel with its own database. Open the link above and launch any of them.
+VitalView, Helix and the email agents are deployed to GitHub Pages from this repo;
+Aria runs on Vercel with its own database. Open the link above and launch any of them.
 
 ## Projects
+
+### 🩺 [`healthcare-bi/`](healthcare-bi/) · [live ↗](https://chaitanya-2002.github.io/client-work/healthcare/)
+**VitalView Enterprise** — a full-stack healthcare equipment operations and BI
+platform spanning sales, installation, service, inventory, finance, analytics,
+and four permission-scoped portals. Built with FastAPI, React, SQLite/PostgreSQL
+data models, deterministic ETL, and synthetic data. The hosted demo uses static
+snapshots and safe demo logins. See [its README](healthcare-bi/README.md).
 
 ### 📊 [`helix-analytics/`](helix-analytics/) · [live ↗](https://chaitanya-2002.github.io/client-work/helix/)
 **Helix Analytics** — a Revenue & Customer Intelligence dashboard (React + Vite +
@@ -42,6 +49,7 @@ See [its README](sdr-email-agent-demo/README.md).
 
 | Project | Run |
 | --- | --- |
+| VitalView Enterprise | `cd healthcare-bi && .\scripts\bootstrap.ps1` → API on http://localhost:8000 and web app on http://localhost:5173 |
 | Helix Analytics | `cd helix-analytics && npm install && npm run dev` → http://localhost:5173 (opens signed in as a demo admin) |
 | Aria Front Desk | `cd aria-frontdesk && npm install && npm run dev` → http://localhost:5440/studio (no database setup needed) |
 | Finance email agent | open `finance-email-agent-demo/client-demo.html` in a browser |
@@ -52,9 +60,11 @@ The HTML demos have **no dependencies and no build step** — just open the file
 ## Deployment
 
 A GitHub Actions workflow ([`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml))
-builds Helix Analytics and publishes it alongside the HTML demos to GitHub Pages on
-every push to `main`. Aria needs a server, so it is deployed to Vercel (project
-`aria-frontdesk`, Neon Postgres); `/aria/` on Pages redirects there.
+builds VitalView and Helix Analytics, then publishes them alongside the HTML demos
+to GitHub Pages on every push to `main`. VitalView also has a dedicated
+[CI workflow](.github/workflows/healthcare-ci.yml) for its API tests, schema
+validation, and production web build. Aria needs a server, so it is deployed to
+Vercel (project `aria-frontdesk`, Neon Postgres); `/aria/` on Pages redirects there.
 
 ## License
 
