@@ -39,10 +39,11 @@ approval. Single-file HTML demo plus a data-validation script.
 See [its README](finance-email-agent-demo/README.md).
 
 ### 🤝 [`sdr-email-agent-demo/`](sdr-email-agent-demo/) · [live ↗](https://chaitanya-2002.github.io/client-work/sdr-email-agent-demo/sdr-client-demo.html)
-**FlowOps — AI SDR / Cold-Outreach Agent.** An AI sales-development rep that builds
-the list, researches prospects, writes personalized outreach, runs follow-ups,
-classifies replies, and books meetings — with an 11-check compliance &
-deliverability gate on every send. Single-file HTML demo.
+**FlowOps — AI SDR Agent Console.** A live simulation of an AI sales-development rep
+working a 24-prospect list over two weeks: research, personalized writing, an 11-check
+compliance & deliverability gate on every send, reply classification and meeting
+booking. Approve drafts, reply as a prospect, burn a domain, or test any prospect in
+the Gate lab. Static ES-module app with a tested engine, no backend.
 See [its README](sdr-email-agent-demo/README.md).
 
 ## Run locally
