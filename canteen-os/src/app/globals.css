@@ -1,0 +1,211 @@
+@import 'tailwindcss';
+
+/* Rasoi: ivory paper, espresso ink, deep emerald for "go", brass for tokens and accents. */
+@theme {
+  --color-paper: #f6f1e8;
+  --color-card: #fffdf8;
+  --color-ink: #1c1913;
+  --color-ink-2: #4a443a;
+  --color-mute: #736a5d;
+  --color-line: #e5dccc;
+  --color-line-2: #efe9dd;
+  --color-leaf: #1f5641;
+  --color-leaf-2: #153e2f;
+  --color-leaf-soft: #e6eee7;
+  --color-saffron: #c29a5b;
+  --color-saffron-soft: #f5ecdc;
+  --color-brass-ink: #7a5a22;
+  --color-chili: #a8433a;
+  --color-chili-soft: #f6e5e0;
+  --color-sky: #2f6f9f;
+  --color-night: #13110e;
+  --color-night-2: #1d1a16;
+  --color-night-3: #2a2620;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Brass small caps for labels like BESTSELLER or PICKUP FROM. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 2px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum' 1;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indian food marks: green square-dot for veg, red triangle for non-veg. */
+.veg-mark,
+.nonveg-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid;
+  border-radius: 3px;
+  flex: none;
+}
+.veg-mark {
+  border-color: #1f7a4d;
+}
+.veg-mark::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #1f7a4d;
+}
+.nonveg-mark {
+  border-color: #b3261e;
+}
+.nonveg-mark::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid #b3261e;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: background-color 0.15s, transform 0.05s, opacity 0.15s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.btn-primary {
+  background: var(--color-leaf);
+  color: #fffdf8;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 16px -8px rgba(21, 62, 47, 0.6);
+}
+.btn-primary:hover {
+  background: var(--color-leaf-2);
+}
+.btn-ghost {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+}
+.btn-ghost:hover {
+  background: var(--color-line-2);
+}
+.btn-dark {
+  background: var(--color-ink);
+  color: white;
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-card);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  outline: none;
+}
+.field:focus {
+  border-color: var(--color-leaf);
+  box-shadow: 0 0 0 3px var(--color-leaf-soft);
+}
+
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(60, 45, 20, 0.04);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in 0.25s ease-out both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(194, 154, 91, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(194, 154, 91, 0);
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
+
+/* Horizontal chip rows scroll by touch without a visible bar. */
+.overflow-x-auto {
+  scrollbar-width: none;
+}
+.overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
