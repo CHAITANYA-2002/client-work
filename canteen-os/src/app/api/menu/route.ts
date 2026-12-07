@@ -1,4 +1,5 @@
 import { handle, ok } from '@/lib/api'
+import { photoFor } from '@/lib/dish-photos'
 import { dishStats, listCategories, listDishes } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +14,7 @@ export const GET = handle(async () => {
     categories,
     dishes: dishes.map(({ active: _active, ...d }) => {
       const s = byId.get(d.id)
-      return { ...d, rating: s && s.ratings >= 5 ? s.rating : null, ratings: s?.ratings ?? 0, bestseller: top.has(d.id) }
+      return { ...d, image: photoFor(d.name), rating: s && s.ratings >= 5 ? s.rating : null, ratings: s?.ratings ?? 0, bestseller: top.has(d.id) }
     }),
   })
 })

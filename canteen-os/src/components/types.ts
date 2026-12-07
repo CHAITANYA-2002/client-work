@@ -18,6 +18,7 @@ export type MenuDish = {
   rating?: number | null
   ratings?: number
   bestseller?: boolean
+  image?: string | null
 }
 
 export type Menu = { categories: MenuCategory[]; dishes: MenuDish[] }
