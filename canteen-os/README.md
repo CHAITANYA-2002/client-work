@@ -74,3 +74,7 @@ Deploy: `npx vercel@latest deploy --prod --yes --scope chaitanya2002s-projects` 
 - Employees import (HRMS CSV / SSO se login — next phase), sample data hatana
 - Thermal printer (80 mm) pe bill print test; TV ke liye `/tv` full-screen
 - Optional next: Razorpay se app mein wallet recharge, inventory (raw material), multiple counters / outlets
+
+## Dish photos
+
+Saari 88 dishes ki photos Wikimedia Commons se hain (free licences: CC BY / BY-SA / CC0). Map `src/lib/dish-photos.ts` me hai, credits `/credits` page pe (home footer me link). Client ki apni photos aayen to us file me `src` badal do; jis dish ki entry nahi hai uska emoji dikhta hai.

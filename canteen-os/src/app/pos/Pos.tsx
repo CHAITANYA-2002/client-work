@@ -188,7 +188,12 @@ export function Pos({ canteen, role }: Props) {
                   className={`relative flex flex-col rounded-2xl border bg-card p-3 text-left transition ${out ? 'opacity-45' : 'hover:-translate-y-0.5 hover:border-leaf hover:shadow-md'} ${inCart ? 'border-leaf ring-2 ring-leaf/20' : 'border-line'}`}
                 >
                   <div className="flex items-start justify-between">
-                    <span className="text-3xl">{d.emoji}</span>
+                    {d.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={d.image} alt="" loading="lazy" decoding="async" className="h-12 w-12 rounded-xl bg-line-2 object-cover" />
+                    ) : (
+                      <span className="text-3xl">{d.emoji}</span>
+                    )}
                     <FoodMark veg={d.veg} />
                   </div>
                   <span className="mt-2 line-clamp-2 text-sm font-semibold leading-snug">{d.name}</span>

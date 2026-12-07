@@ -236,7 +236,7 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
                   <div className="mt-3 flex items-start gap-4 overflow-x-auto px-5 pb-1">
                     {usuals.map((d) => (
                       <button key={d.id} onClick={() => add(d.id, 1)} className="flex w-[76px] shrink-0 flex-col items-center text-center">
-                        <Medallion emoji={d.emoji} size="md" />
+                        <Medallion emoji={d.emoji} image={d.image} size="md" />
                         <span className="mt-2 line-clamp-2 text-xs font-semibold leading-snug">{d.name}</span>
                         <span className="mt-0.5 text-[11px] font-bold text-leaf">{cart.get(d.id) ? `${cart.get(d.id)} added` : `+ ${rupees(d.price)}`}</span>
                       </button>

@@ -39,8 +39,20 @@ export function nextShiftLabel(d: MenuDish, now: ShiftKey) {
   return null
 }
 
-export function Medallion({ emoji, size = 'lg' }: { emoji: string; size?: 'lg' | 'md' }) {
+export function Medallion({ emoji, image, size = 'lg' }: { emoji: string; image?: string | null; size?: 'lg' | 'md' }) {
   const box = size === 'lg' ? 'h-[104px] w-[104px] text-[46px] rounded-[28px]' : 'h-[68px] w-[68px] text-[32px] rounded-full'
+  if (image) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={image}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className={`block shrink-0 bg-line-2 object-cover shadow-[inset_0_0_0_1px_rgba(194,154,91,0.35),0_8px_18px_-10px_rgba(60,45,20,0.55)] ${box}`}
+      />
+    )
+  }
   return (
     <span className={`grid place-items-center bg-[radial-gradient(circle_at_35%_30%,#fffdf8,#f1e8d8)] shadow-[inset_0_0_0_1px_rgba(194,154,91,0.35),0_6px_14px_-10px_rgba(60,45,20,0.5)] ${box}`}>
       <span className="drop-shadow-[0_4px_4px_rgba(60,45,20,0.18)]">{emoji}</span>
@@ -79,7 +91,7 @@ export function DishRow({ dish: d, qty, now, onAdd }: RowProps) {
         {orderable && d.stock !== null && d.stock <= 10 && <p className="mt-1.5 text-[11px] font-semibold text-brass-ink">Only {d.stock} left in this batch</p>}
       </div>
       <div className="relative shrink-0 self-start pb-4">
-        <Medallion emoji={d.emoji} />
+        <Medallion emoji={d.emoji} image={d.image} />
         <div className="absolute inset-x-1.5 bottom-0">
           {!d.available ? (
             <div className="rounded-xl border border-line bg-card py-2 text-center text-xs font-bold text-chili shadow-sm">Sold out</div>

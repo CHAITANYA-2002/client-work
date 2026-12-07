@@ -149,7 +149,12 @@ function DishCard({ dish: d, qty, onAdd }: { dish: MenuDish; qty: number; onAdd:
   return (
     <div className={`card flex flex-col p-4 ${d.available ? '' : 'opacity-50'}`}>
       <button onClick={() => d.available && qty === 0 && onAdd(1)} className="flex flex-col items-center text-center" disabled={!d.available} aria-label={`Add ${d.name}`}>
-        <Medallion emoji={d.emoji} />
+        {d.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={d.image} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-2xl bg-line-2 object-cover" />
+        ) : (
+          <Medallion emoji={d.emoji} />
+        )}
         <span className="mt-3 flex items-center gap-2">
           <FoodMark veg={d.veg} />
           {d.bestseller && <span className="eyebrow text-brass-ink">Bestseller</span>}

@@ -97,7 +97,11 @@ export default async function Home() {
         </ol>
       </section>
 
-      <footer className="mt-10 text-center text-xs text-mute">Rasoi canteen system · prices include GST · all names and numbers in this demo are sample data</footer>
+      <footer className="mt-10 text-center text-xs text-mute">Rasoi canteen system · prices include GST · all names and numbers in this demo are sample data ·{' '}
+        <Link href="/credits" className="underline-offset-2 hover:underline">
+          Photo credits
+        </Link>
+      </footer>
     </main>
   )
 }
