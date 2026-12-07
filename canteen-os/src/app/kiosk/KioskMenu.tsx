@@ -36,47 +36,47 @@ export function KioskMenu(p: Props) {
   const count = p.lines.reduce((s, l) => s + l.qty, 0)
 
   return (
-    <div className="flex h-screen flex-col">
-      <header className="flex items-center gap-4 border-b border-line bg-card px-6 py-4">
+    <div className="flex h-dvh flex-col">
+      <header className="flex items-center gap-3 border-b border-line bg-card px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
         <button onClick={p.onLogo} aria-label={p.canteen}>
-          <LogoMark size={44} />
+          <LogoMark size={40} />
         </button>
-        <div className="min-w-0">
-          <div className="font-display truncate text-2xl font-semibold">{p.canteen}</div>
-          <div className="truncate text-sm text-mute">
+        <div className="min-w-0 flex-1">
+          <div className="font-display truncate text-lg font-semibold sm:text-2xl">{p.canteen}</div>
+          <div className="truncate text-xs text-mute sm:text-sm">
             {p.shiftLabel && `${p.shiftLabel} menu · `}
             {p.site}
           </div>
         </div>
         <button
           onClick={() => setVeg((v) => !v)}
-          className={`ml-auto flex items-center gap-2 rounded-full border px-5 py-3 text-base font-semibold ${veg ? 'border-leaf bg-leaf text-[#fffdf8]' : 'border-line'}`}
+          className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base ${veg ? 'border-leaf bg-leaf text-[#fffdf8]' : 'border-line'}`}
         >
-          <span className="veg-mark" /> Veg only
+          <span className="veg-mark" /> Veg<span className="hidden sm:inline"> only</span>
         </button>
-        <button onClick={p.onStartOver} className="flex items-center gap-2 rounded-full border border-line px-5 py-3 text-base font-semibold text-ink-2">
-          <RotateCcw size={18} /> Start over
+        <button onClick={p.onStartOver} aria-label="Start over" className="flex shrink-0 items-center gap-2 rounded-full border border-line p-2.5 text-base font-semibold text-ink-2 sm:px-5 sm:py-3">
+          <RotateCcw size={18} /> <span className="hidden sm:inline">Start over</span>
         </button>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <nav className="w-60 shrink-0 overflow-auto border-r border-line bg-card p-3">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <nav className="flex shrink-0 gap-2 overflow-x-auto border-b border-line bg-card px-3 py-2.5 md:block md:w-60 md:overflow-y-auto md:border-b-0 md:border-r md:p-3">
           {[{ id: 'popular' as const, name: 'Most loved', icon: '⭐' }, ...cats].map((c) => (
             <button
               key={c.id}
               onClick={() => setActive(c.id)}
-              className={`mb-1.5 flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-[15px] font-semibold ${active === c.id ? 'bg-night text-saffron' : 'text-ink-2'}`}
+              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold md:mb-1.5 md:w-full md:gap-3 md:whitespace-normal md:rounded-2xl md:px-3 md:py-3 md:text-left md:text-[15px] ${active === c.id ? 'bg-night text-saffron' : 'border border-line text-ink-2 md:border-0'}`}
             >
-              <span className="text-2xl">{c.icon}</span>
+              <span className="text-lg md:text-2xl">{c.icon}</span>
               <span className="leading-tight">{c.name}</span>
             </button>
           ))}
         </nav>
 
-        <main className="min-w-0 flex-1 overflow-auto p-6">
-          <h2 className="text-4xl font-semibold">{title}</h2>
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto p-4 sm:p-6">
+          <h2 className="text-2xl font-semibold sm:text-4xl">{title}</h2>
           {!p.menu && <p className="mt-6 text-mute">Loading the menu…</p>}
-          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4">
             {current.map((d) => (
               <DishCard key={d.id} dish={d} qty={p.cart.get(d.id) ?? 0} onAdd={(delta) => p.onAdd(d.id, delta)} />
             ))}
@@ -118,8 +118,8 @@ export function KioskMenu(p: Props) {
 
 function CheckoutButton({ count, total, onClick }: { count: number; total: number; onClick: () => void }) {
   return (
-    <div className="p-5">
-      <button onClick={onClick} disabled={count === 0} className="btn btn-primary flex w-full justify-between rounded-2xl px-6 py-5 text-lg">
+    <div className="p-3 sm:p-5">
+      <button onClick={onClick} disabled={count === 0} className="btn btn-primary flex w-full justify-between rounded-2xl px-5 py-4 text-base sm:px-6 sm:py-5 sm:text-lg">
         <span>
           {count} item{count === 1 ? '' : 's'} · <span className="num">{rupees(total)}</span>
         </span>
@@ -131,14 +131,14 @@ function CheckoutButton({ count, total, onClick }: { count: number; total: numbe
   )
 }
 
-export function Stepper({ qty, max, name, onAdd }: { qty: number; max: number | null; name: string; onAdd: (delta: number) => void }) {
+export function Stepper({ qty, max, name, onAdd, wide = false }: { qty: number; max: number | null; name: string; onAdd: (delta: number) => void; wide?: boolean }) {
   return (
-    <span className="flex items-center rounded-2xl bg-leaf text-[#fffdf8]">
-      <button onClick={() => onAdd(-1)} className="grid h-12 w-12 place-items-center" aria-label={`One less ${name}`}>
+    <span className={`flex items-center rounded-2xl bg-leaf text-[#fffdf8] ${wide ? 'w-full justify-between sm:w-auto' : ''}`}>
+      <button onClick={() => onAdd(-1)} className="grid h-10 w-10 place-items-center sm:h-12 sm:w-12" aria-label={`One less ${name}`}>
         <Minus size={18} />
       </button>
       <span className="num w-6 text-center text-lg font-bold">{qty}</span>
-      <button onClick={() => onAdd(1)} disabled={max !== null && qty >= max} className="grid h-12 w-12 place-items-center disabled:opacity-40" aria-label={`One more ${name}`}>
+      <button onClick={() => onAdd(1)} disabled={max !== null && qty >= max} className="grid h-10 w-10 place-items-center disabled:opacity-40 sm:h-12 sm:w-12" aria-label={`One more ${name}`}>
         <Plus size={18} />
       </button>
     </span>
@@ -147,31 +147,31 @@ export function Stepper({ qty, max, name, onAdd }: { qty: number; max: number | 
 
 function DishCard({ dish: d, qty, onAdd }: { dish: MenuDish; qty: number; onAdd: (delta: number) => void }) {
   return (
-    <div className={`card flex flex-col p-4 ${d.available ? '' : 'opacity-50'}`}>
+    <div className={`card flex flex-col p-3 sm:p-4 ${d.available ? '' : 'opacity-50'}`}>
       <button onClick={() => d.available && qty === 0 && onAdd(1)} className="flex flex-col items-center text-center" disabled={!d.available} aria-label={`Add ${d.name}`}>
         {d.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={d.image} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-2xl bg-line-2 object-cover" />
         ) : (
-          <Medallion emoji={d.emoji} />
+          <Medallion emoji={d.emoji} size="md" />
         )}
-        <span className="mt-3 flex items-center gap-2">
+        <span className="mt-2.5 flex items-center gap-2 sm:mt-3">
           <FoodMark veg={d.veg} />
           {d.bestseller && <span className="eyebrow text-brass-ink">Bestseller</span>}
         </span>
-        <span className="font-display mt-1.5 text-xl font-semibold leading-snug">{d.name}</span>
-        <span className="mt-1 line-clamp-2 text-sm text-mute">{d.description}</span>
+        <span className="font-display mt-1 text-base font-semibold leading-snug sm:mt-1.5 sm:text-xl">{d.name}</span>
+        <span className="mt-1 hidden text-sm text-mute sm:line-clamp-2">{d.description}</span>
       </button>
-      <div className="mt-auto flex items-center justify-between pt-4">
-        <span className="num text-xl font-semibold">{rupees(d.price)}</span>
+      <div className="mt-auto flex flex-col items-stretch gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+        <span className="num text-center text-base font-semibold sm:text-left sm:text-xl">{rupees(d.price)}</span>
         {!d.available ? (
-          <span className="text-sm font-bold text-chili">Sold out</span>
+          <span className="text-center text-sm font-bold text-chili">Sold out</span>
         ) : qty === 0 ? (
-          <button onClick={() => onAdd(1)} className="rounded-2xl border border-leaf/30 px-6 py-3 text-base font-extrabold tracking-[0.12em] text-leaf">
+          <button onClick={() => onAdd(1)} className="rounded-2xl border border-leaf/30 px-6 py-2.5 text-sm font-extrabold tracking-[0.12em] text-leaf sm:py-3 sm:text-base">
             ADD
           </button>
         ) : (
-          <Stepper qty={qty} max={d.stock} name={d.name} onAdd={onAdd} />
+          <Stepper qty={qty} max={d.stock} name={d.name} onAdd={onAdd} wide />
         )}
       </div>
     </div>
