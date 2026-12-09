@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ChevronDown, Minus, Plus, Star } from 'lucide-react'
+import { useT } from '@/components/Lang'
 import { FoodMark } from '@/components/Logo'
 import type { MenuDish } from '@/components/types'
 import { rupees } from '@/lib/client'
@@ -34,7 +35,7 @@ export function nextShiftLabel(d: MenuDish, now: ShiftKey) {
   const start = SHIFTS.findIndex((s) => s.key === now)
   for (let i = 1; i <= SHIFTS.length; i++) {
     const s = SHIFTS[(start + i) % SHIFTS.length]
-    if (d.shifts.includes(s.key)) return s.label.toLowerCase()
+    if (d.shifts.includes(s.key)) return s.label
   }
   return null
 }
@@ -63,6 +64,7 @@ export function Medallion({ emoji, image, size = 'lg' }: { emoji: string; image?
 type RowProps = { dish: MenuDish; qty: number; now: ShiftKey | null; onAdd: (delta: number) => void }
 
 export function DishRow({ dish: d, qty, now, onAdd }: RowProps) {
+  const { t } = useT()
   const inShift = !now || d.shifts.includes(now)
   const orderable = d.available && inShift
   const badge = d.bestseller ? 'Bestseller' : d.tags.includes('chef') ? "Chef's special" : d.tags.includes('new') ? 'New' : null
@@ -72,8 +74,8 @@ export function DishRow({ dish: d, qty, now, onAdd }: RowProps) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <FoodMark veg={d.veg} />
-          {badge && <span className="eyebrow text-brass-ink">{badge}</span>}
-          {d.tags.includes('spicy') && <span className="eyebrow text-chili">Spicy</span>}
+          {badge && <span className="eyebrow text-brass-ink">{t(badge)}</span>}
+          {d.tags.includes('spicy') && <span className="eyebrow text-chili">{t('Spicy')}</span>}
         </div>
         <h3 className="mt-1.5 text-[18px] font-semibold leading-snug">{d.name}</h3>
         <div className="num mt-1 text-[15px] font-semibold">{rupees(d.price)}</div>
@@ -84,28 +86,28 @@ export function DishRow({ dish: d, qty, now, onAdd }: RowProps) {
               <span className="font-normal text-mute">({d.ratings})</span>
             </span>
           ) : null}
-          <span>{Math.max(d.prep_min, 1)} min</span>
-          {d.calories > 0 && <span>{d.calories} kcal</span>}
+          <span>{t('{n} min', { n: Math.max(d.prep_min, 1) })}</span>
+          {d.calories > 0 && <span>{t('{n} kcal', { n: d.calories })}</span>}
         </div>
         <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-mute">{d.description}</p>
-        {orderable && d.stock !== null && d.stock <= 10 && <p className="mt-1.5 text-[11px] font-semibold text-brass-ink">Only {d.stock} left in this batch</p>}
+        {orderable && d.stock !== null && d.stock <= 10 && <p className="mt-1.5 text-[11px] font-semibold text-brass-ink">{t('Only {n} left in this batch', { n: d.stock })}</p>}
       </div>
       <div className="relative shrink-0 self-start pb-4">
         <Medallion emoji={d.emoji} image={d.image} />
         <div className="absolute inset-x-1.5 bottom-0">
           {!d.available ? (
-            <div className="rounded-xl border border-line bg-card py-2 text-center text-xs font-bold text-chili shadow-sm">Sold out</div>
+            <div className="rounded-xl border border-line bg-card py-2 text-center text-xs font-bold text-chili shadow-sm">{t('Sold out')}</div>
           ) : !inShift ? (
             <div className="rounded-xl border border-line bg-card px-1 py-1.5 text-center text-[10px] font-semibold leading-tight text-mute shadow-sm">
-              Served at {(now && nextShiftLabel(d, now)) ?? 'another time'}
+              {t('Served at {shift}', { shift: t((now && nextShiftLabel(d, now)) || 'another time').toLowerCase() })}
             </div>
           ) : qty === 0 ? (
             <button
               onClick={() => onAdd(1)}
               className="relative w-full rounded-xl border border-leaf/25 bg-card py-2 text-sm font-extrabold tracking-[0.14em] text-leaf shadow-[0_6px_14px_-8px_rgba(31,86,65,0.55)] active:scale-95"
-              aria-label={`Add ${d.name}`}
+              aria-label={`${t('ADD')} ${d.name}`}
             >
-              ADD
+              {t('ADD')}
               <Plus size={11} strokeWidth={3} className="absolute right-1.5 top-1.5" />
             </button>
           ) : (

@@ -133,6 +133,10 @@ export async function moveTicket(id: number, action: keyof typeof NEXT) {
   const row = await one(`UPDATE orders SET ${step.set}, simulated = FALSE WHERE id = $1 AND status = ANY($2::text[]) RETURNING id`, [id, step.from])
   if (!row) throw new OrderError('This order has already moved on.')
   if (action === 'ready' || action === 'collect') await q(`UPDATE order_items SET done = TRUE WHERE order_id = $1`, [id])
+  if (action === 'ready') {
+    const { notifyReady } = await import('./push')
+    await notifyReady(id)
+  }
 }
 
 export async function toggleItem(itemId: number) {

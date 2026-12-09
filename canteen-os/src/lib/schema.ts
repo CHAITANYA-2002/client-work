@@ -82,6 +82,17 @@ export const SCHEMA: string[] = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS wallet_txns_customer_idx ON wallet_txns (customer_id)`,
+  // Phones that asked to be told when their order is ready (Web Push).
+  `CREATE TABLE IF NOT EXISTS push_subs (
+    id SERIAL PRIMARY KEY,
+    customer_id INT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    endpoint TEXT UNIQUE NOT NULL,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    lang TEXT NOT NULL DEFAULT 'en',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS push_subs_customer_idx ON push_subs (customer_id)`,
 ]
 
-export const TABLES = ['wallet_txns', 'order_items', 'orders', 'customers', 'dishes', 'categories', 'settings']
+export const TABLES = ['push_subs', 'wallet_txns', 'order_items', 'orders', 'customers', 'dishes', 'categories', 'settings']

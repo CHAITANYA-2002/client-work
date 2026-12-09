@@ -1,6 +1,7 @@
 'use client'
 
 import { ChevronLeft, Minus, NotebookPen, Plus, Store, Wallet } from 'lucide-react'
+import { useT } from '@/components/Lang'
 import { FoodMark } from '@/components/Logo'
 import type { MenuDish } from '@/components/types'
 import { rupees } from '@/lib/client'
@@ -27,6 +28,7 @@ type Props = {
 }
 
 export function CartSheet(p: Props) {
+  const { t } = useT()
   const readyIn = Math.max(...p.lines.map((l) => l.dish.prep_min), 1) + 2
   const walletOk = p.wallet >= p.total
   const problems = p.lines.filter((l) => l.problem)
@@ -34,13 +36,13 @@ export function CartSheet(p: Props) {
   return (
     <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-paper">
       <header className="flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
-        <button onClick={p.onClose} className="rounded-full p-2 hover:bg-line-2" aria-label="Back to menu">
+        <button onClick={p.onClose} className="rounded-full p-2 hover:bg-line-2" aria-label={t('Back to menu')}>
           <ChevronLeft size={22} />
         </button>
         <div className="min-w-0">
-          <div className="font-display truncate text-lg font-semibold leading-tight">Your order</div>
+          <div className="font-display truncate text-lg font-semibold leading-tight">{t('Your order')}</div>
           <div className="truncate text-xs text-mute">
-            Pickup at {p.canteen} · {p.site}
+            {t('Pickup at {place}', { place: `${p.canteen} · ${p.site}` })}
           </div>
         </div>
       </header>
@@ -48,9 +50,9 @@ export function CartSheet(p: Props) {
       <div className="flex-1 space-y-3 overflow-auto p-4 pb-44">
         {p.lines.length === 0 && (
           <div className="py-20 text-center">
-            <div className="font-display text-2xl">Your order is empty</div>
+            <div className="font-display text-2xl">{t('Your order is empty')}</div>
             <button onClick={p.onClose} className="btn btn-primary mt-6">
-              Browse the menu
+              {t('Browse the menu')}
             </button>
           </div>
         )}
@@ -58,7 +60,7 @@ export function CartSheet(p: Props) {
         {p.lines.length > 0 && (
           <>
             <section className="card p-4">
-              <div className="eyebrow text-brass-ink">Ready in about {readyIn} min · self pickup</div>
+              <div className="eyebrow text-brass-ink">{t('Ready in about {n} min · self pickup', { n: readyIn })}</div>
               <ul className="mt-3 divide-y divide-line-2">
                 {p.lines.map((l) => (
                   <li key={l.dish.id} className="py-3 text-sm">
@@ -70,7 +72,7 @@ export function CartSheet(p: Props) {
                       </span>
                       {l.problem ? (
                         <button onClick={() => p.onRemove(l.dish.id)} className="rounded-lg border border-chili/30 px-3 py-1.5 text-xs font-bold text-chili">
-                          Remove
+                          {t('Remove')}
                         </button>
                       ) : (
                         <span className="flex items-center rounded-xl border border-leaf/25 bg-leaf-soft text-leaf">
@@ -100,43 +102,43 @@ export function CartSheet(p: Props) {
                   value={p.note}
                   onChange={(e) => p.onNote(e.target.value)}
                   maxLength={140}
-                  placeholder="Note for the chef, e.g. less spicy"
+                  placeholder={t('Note for the chef, e.g. less spicy')}
                   className="w-full bg-transparent text-sm outline-none placeholder:text-mute"
                 />
               </label>
             </section>
 
             <section className="card p-4">
-              <h3 className="text-base font-semibold">Payment</h3>
+              <h3 className="text-base font-semibold">{t('Payment')}</h3>
               <div className="mt-3 space-y-2">
                 <PayOption
                   active={p.pay === 'wallet'}
                   disabled={!walletOk}
                   icon={<Wallet size={20} />}
-                  title="Canteen wallet"
-                  hint={walletOk ? `Balance ${rupees(p.wallet)} · nothing to pay at pickup` : `Balance ${rupees(p.wallet)} · top up at the counter`}
+                  title={t('Canteen wallet')}
+                  hint={walletOk ? t('Balance {amount} · nothing to pay at pickup', { amount: rupees(p.wallet) }) : t('Balance {amount} · top up at the counter', { amount: rupees(p.wallet) })}
                   onClick={() => p.onPay('wallet')}
                 />
-                <PayOption active={p.pay === 'counter'} icon={<Store size={20} />} title="Pay at pickup" hint="UPI, cash or card when you collect" onClick={() => p.onPay('counter')} />
+                <PayOption active={p.pay === 'counter'} icon={<Store size={20} />} title={t('Pay at pickup')} hint={t('UPI, cash or card when you collect')} onClick={() => p.onPay('counter')} />
               </div>
             </section>
 
             <section className="card p-4">
-              <h3 className="text-base font-semibold">Bill</h3>
+              <h3 className="text-base font-semibold">{t('Bill')}</h3>
               <div className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between text-ink-2">
-                  <span>Item total</span>
+                  <span>{t('Item total')}</span>
                   <span className="num">{rupees(p.total)}</span>
                 </div>
                 <div className="flex justify-between text-ink-2">
-                  <span>Pickup &amp; packing</span>
-                  <span className="font-semibold text-leaf">Free</span>
+                  <span>{t('Pickup & packing')}</span>
+                  <span className="font-semibold text-leaf">{t('Free')}</span>
                 </div>
                 <div className="flex justify-between border-t border-line pt-2.5 text-base font-bold">
-                  <span>To pay</span>
+                  <span>{t('To pay')}</span>
                   <span className="num">{rupees(p.total)}</span>
                 </div>
-                <p className="text-[11px] text-mute">All prices include GST. A GST bill is available at the counter.</p>
+                <p className="text-[11px] text-mute">{t('All prices include GST. A GST bill is available at the counter.')}</p>
               </div>
             </section>
           </>
@@ -145,11 +147,11 @@ export function CartSheet(p: Props) {
 
       {p.lines.length > 0 && (
         <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-md border-t border-line bg-paper/95 p-4 backdrop-blur">
-          {problems.length > 0 && <p className="mb-3 rounded-xl bg-chili-soft px-3 py-2 text-sm text-chili">Remove the marked items to continue.</p>}
+          {problems.length > 0 && <p className="mb-3 rounded-xl bg-chili-soft px-3 py-2 text-sm text-chili">{t('Remove the marked items to continue.')}</p>}
           {p.message && <p className="mb-3 rounded-xl bg-chili-soft px-3 py-2 text-sm text-chili">{p.message}</p>}
           <button onClick={p.onPlace} disabled={p.busy || !canPlace} className="btn btn-primary flex w-full justify-between rounded-2xl px-5 py-4 text-base">
             <span className="num">{rupees(p.total)}</span>
-            <span>{p.busy ? 'Placing your order…' : p.pay === 'wallet' ? 'Pay & place order' : 'Place order'}</span>
+            <span>{p.busy ? t('Placing your order…') : p.pay === 'wallet' ? t('Pay & place order') : t('Place order')}</span>
           </button>
         </footer>
       )}

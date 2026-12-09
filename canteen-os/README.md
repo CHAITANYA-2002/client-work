@@ -78,3 +78,11 @@ Deploy: `npx vercel@latest deploy --prod --yes --scope chaitanya2002s-projects` 
 ## Dish photos
 
 Saari 88 dishes ki photos Wikimedia Commons se hain (free licences: CC BY / BY-SA / CC0). Map `src/lib/dish-photos.ts` me hai, credits `/credits` page pe (home footer me link). Client ki apni photos aayen to us file me `src` badal do; jis dish ki entry nahi hai uska emoji dikhta hai.
+
+## Hindi / English, combos, ready notifications
+
+- **हिंदी / English:** app, kiosk, POS aur kitchen ke header me button. Choice cookie `co_lang` me save hoti hai (har device apni). Hindi `src/lib/i18n.ts` me hai; English text hi key hai, jo string wahan nahi hai woh English me dikhti hai. Dish ke naam English hi rehte hain.
+- **Order again:** app me "Your last order" card + Past orders me har order pe button. Jo dish abhi nahi mil rahi woh skip hoti hai aur cart me message aata hai.
+- **Quick combos:** `src/lib/combos.ts` (jaise Chai + Samosa). Normal daam ka total, koi discount nahi, isliye billing/GST same. Sirf woh combo dikhta hai jiski har dish abhi shift me aur stock me ho. App + kiosk me.
+- **Ready notification (Web Push):** kitchen "Ready" dabaye to employee ke phone pe notification, app band ho tab bhi. Env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (Vercel production me set), optional `VAPID_SUBJECT`. Local ke liye `.env.development.local` (git me nahi). Android/desktop Chrome pe seedha; iPhone pe pehle "Add to Home Screen", phir wahan se app kholna padta hai (iOS 16.4+). Server sirf asli push services (Google/Mozilla/Apple/Microsoft) pe bhejta hai.
+- Kitchen me naye order pe awaaz pehle se thi (bell button se on/off).

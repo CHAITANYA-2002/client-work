@@ -99,7 +99,7 @@ function sampleCustomers(rand: () => number) {
 }
 
 export async function resetDemo(query: QueryFn) {
-  await query(`TRUNCATE wallet_txns, order_items, orders, customers, dishes, categories RESTART IDENTITY CASCADE`)
+  await query(`TRUNCATE push_subs, wallet_txns, order_items, orders, customers, dishes, categories RESTART IDENTITY CASCADE`)
   await query(`DELETE FROM settings`)
   await putSetting(query, 'canteen', DEFAULT_CANTEEN)
   await putSetting(query, 'pins', {
