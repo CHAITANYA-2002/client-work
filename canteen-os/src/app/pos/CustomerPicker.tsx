@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/components/Lang";
 import { Search, UserRound, WalletMinimal, X } from "lucide-react";
 import { postJson, rupees } from "@/lib/client";
 
@@ -29,6 +30,7 @@ export function CustomerPicker({
   value: PickedCustomer | null;
   onChange: (c: PickedCustomer | null) => void;
 }) {
+  const { t } = useT();
   const [term, setTerm] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
@@ -71,7 +73,7 @@ export function CustomerPicker({
             <div className="text-xs text-ink-2">
               {value.kind === "employee" ? (
                 <>
-                  Wallet balance <b className="num">{rupees(value.wallet)}</b>
+                  {t("Wallet balance")} <b className="num">{rupees(value.wallet)}</b>
                 </>
               ) : (
                 value.dept
@@ -83,7 +85,7 @@ export function CustomerPicker({
               onClick={() => setTopping((t) => !t)}
               className="flex items-center gap-1 rounded-lg border border-leaf/30 bg-card px-2 py-1 text-xs font-semibold text-leaf"
             >
-              <WalletMinimal size={13} /> Top up
+              <WalletMinimal size={13} /> {t("Top up")}
             </button>
           )}
           <button
@@ -118,7 +120,7 @@ export function CustomerPicker({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Walk-in · or search employee ID / name"
+          placeholder={t("Walk-in · or search employee ID / name")}
           className="w-full bg-transparent py-2.5 text-sm outline-none"
         />
         <Search size={15} className="text-mute" />
@@ -158,6 +160,7 @@ function TopUp({
   customer: PickedCustomer;
   onDone: (wallet: number) => void;
 }) {
+  const { t } = useT();
   const [amount, setAmount] = useState(500);
   const [mode, setMode] = useState<"UPI" | "Cash" | "Card">("UPI");
   const [busy, setBusy] = useState(false);
@@ -173,7 +176,7 @@ function TopUp({
       );
       onDone(res.wallet);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not top up.");
+      setError(e instanceof Error ? e.message : t("Could not top up."));
     } finally {
       setBusy(false);
     }
@@ -182,7 +185,7 @@ function TopUp({
   return (
     <div className="mt-2 rounded-xl border border-line bg-card p-3 text-sm">
       <div className="text-xs font-semibold text-mute">
-        Add money to {customer.name.split(" ")[0]}&apos;s wallet
+        {t("Add money to {name}'s wallet", { name: customer.name.split(" ")[0] })}
       </div>
       <div className="mt-2 grid grid-cols-4 gap-1.5">
         {[200, 500, 1000, 2000].map((a) => (
@@ -213,7 +216,7 @@ function TopUp({
             onClick={() => setMode(m)}
             className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${mode === m ? "border-ink bg-ink text-white" : "border-line"}`}
           >
-            {m}
+            {t(m)}
           </button>
         ))}
       </div>
@@ -223,7 +226,7 @@ function TopUp({
         disabled={busy || amount < 10 || amount > 20000}
         className="btn btn-primary mt-2 w-full py-2"
       >
-        {busy ? "Adding…" : `Received ₹${amount} by ${mode} · add to wallet`}
+        {busy ? t("Adding…") : t("Received ₹{amount} by {mode} · add to wallet", { amount, mode: t(mode) })}
       </button>
     </div>
   );

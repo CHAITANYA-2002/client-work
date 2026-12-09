@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { Check } from 'lucide-react'
+import { useT } from '@/components/Lang'
 import { rupees } from '@/lib/client'
 
 export type Done = { token: number; total: number; wallet: number | null; name: string | null; payment: 'counter' | 'wallet'; minutes: number }
@@ -10,6 +11,7 @@ export type Done = { token: number; total: number; wallet: number | null; name: 
 const BACK_IN = 30
 
 export function KioskDone({ done, upi, canteen, onFinish }: { done: Done; upi: string; canteen: string; onFinish: () => void }) {
+  const { t } = useT()
   const [left, setLeft] = useState(BACK_IN)
   const [qr, setQr] = useState<string | null>(null)
 
@@ -32,12 +34,12 @@ export function KioskDone({ done, upi, canteen, onFinish }: { done: Done; upi: s
       <span className="pop-in grid h-16 w-16 place-items-center sm:h-20 sm:w-20 rounded-full border border-saffron/50 text-saffron">
         <Check size={40} strokeWidth={2.5} />
       </span>
-      <div className="eyebrow mt-6 text-saffron sm:mt-8">{done.name ? `Thank you, ${done.name}` : 'Order received'}</div>
+      <div className="eyebrow mt-6 text-saffron sm:mt-8">{done.name ? t('Thank you, {name}', { name: done.name }) : t('Order received')}</div>
       <div className="font-display mt-3 text-[96px] font-semibold leading-none text-saffron sm:text-[150px]">#{done.token}</div>
-      <p className="font-display mt-2 text-2xl sm:text-3xl">Your token number</p>
+      <p className="font-display mt-2 text-2xl sm:text-3xl">{t('Your token number')}</p>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-        Ready in about {done.minutes} minutes. Collect at the counter when this number shows on the screen.
-        {done.payment === 'wallet' && done.wallet !== null && ` Paid from your wallet. Balance ${rupees(done.wallet)}.`}
+        {t('Ready in about {n} minutes. Collect at the counter when this number shows on the screen.', { n: done.minutes })}
+        {done.payment === 'wallet' && done.wallet !== null && ` ${t('Paid from your wallet. Balance {amount}.', { amount: rupees(done.wallet) })}`}
       </p>
 
       {done.payment === 'counter' && (
@@ -47,14 +49,14 @@ export function KioskDone({ done, upi, canteen, onFinish }: { done: Done; upi: s
             <img src={qr} alt="UPI payment QR" className="h-40 w-40" />
           )}
           <div className="max-w-xs">
-            <div className="font-display text-2xl font-semibold sm:text-3xl">Pay {rupees(done.total)}</div>
-            <p className="mt-2 text-sm text-ink-2">Scan now with any UPI app to save time, and show the payment at pickup. Or pay by cash or card at the counter.</p>
+            <div className="font-display text-2xl font-semibold sm:text-3xl">{t('Pay {amount}', { amount: rupees(done.total) })}</div>
+            <p className="mt-2 text-sm text-ink-2">{t('Scan now with any UPI app to save time, and show the payment at pickup. Or pay by cash or card at the counter.')}</p>
           </div>
         </div>
       )}
 
       <button onClick={onFinish} className="mt-8 rounded-full bg-saffron px-8 py-4 text-lg font-bold text-night sm:mt-10 sm:px-12 sm:py-5 sm:text-xl">
-        Done · next customer ({left})
+        {t('Done · next customer ({n})', { n: left })}
       </button>
     </div>
   )

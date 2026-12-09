@@ -1,15 +1,19 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronRight, LogOut, ReceiptText, Search, UtensilsCrossed, Wallet, X } from 'lucide-react'
+import { BookOpen, ChevronRight, LogOut, ReceiptText, RotateCcw, Search, UtensilsCrossed, Wallet, X } from 'lucide-react'
+import { ComboStrip } from '@/components/ComboStrip'
+import { LangToggle, useT } from '@/components/Lang'
 import { LogoMark } from '@/components/Logo'
 import { useShift } from '@/components/ShiftClock'
 import type { Menu, MenuDish } from '@/components/types'
 import { chime, postJson, rupees, usePoll } from '@/lib/client'
+import { liveCombos, type Combo } from '@/lib/combos'
 import { employeeLogoutAction } from '../actions'
 import { CartSheet, type Line, type Pay } from './CartSheet'
 import { DishRow, FILTERS, matches, Medallion, MenuSection, nextShiftLabel, type Filter } from './menu'
 import { LiveOrder, OrderHistory, Placed, type MyOrder } from './parts'
+import { PushPrompt } from './PushPrompt'
 import { useCart } from './useCart'
 
 type Me = { me: { name: string; emp_code: string; dept: string; wallet: number }; orders: MyOrder[]; favourites: number[] }
@@ -22,7 +26,8 @@ function greeting(minutes: number | undefined) {
   return 'Working late'
 }
 
-export function EmployeeApp({ canteen, site }: { canteen: string; site: string }) {
+export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site: string; pushKey: string | null }) {
+  const { t } = useT()
   const { data: menu, refresh: refreshMenu } = usePoll<Menu>('/api/menu', 10_000)
   const { data: me, refresh: refreshMe, error } = usePoll<Me>('/api/app/me', 4000)
   const shift = useShift()
@@ -74,17 +79,36 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
     .map((l) => ({
       ...l,
       problem: !l.dish.available
-        ? 'Sold out just now'
+        ? t('Sold out just now')
         : now && !l.dish.shifts.includes(now)
-          ? `Served at ${nextShiftLabel(l.dish, now) ?? 'another time'}, not right now`
+          ? t('Served at {shift}, not right now', { shift: t(nextShiftLabel(l.dish, now) ?? 'another time').toLowerCase() })
           : l.dish.stock !== null && l.qty > l.dish.stock
-            ? `Only ${l.dish.stock} left`
+            ? t('Only {n} left', { n: l.dish.stock })
             : null,
     }))
   const total = lines.reduce((s, l) => s + l.dish.price * l.qty, 0)
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const wallet = me?.me.wallet ?? 0
   const payNow: Pay = pay === 'wallet' && wallet < total ? 'counter' : pay
+
+  const combos = useMemo(() => liveCombos(menu?.dishes ?? [], now), [menu, now])
+  const lastOrder = me?.orders.find((o) => !o.live && o.status !== 'cancelled') ?? null
+
+  function addCombo(c: Combo) {
+    for (const l of c.lines) add(l.dish.id, l.qty)
+  }
+
+  /** Puts a past order back in the cart, skipping anything not orderable right now. */
+  function reorder(o: MyOrder) {
+    let skipped = false
+    for (const i of o.items) {
+      const dish = menu?.dishes.find((d) => d.id === i.dish_id)
+      if (dish && servable(dish)) add(dish.id, dish.stock === null ? i.qty : Math.min(i.qty, dish.stock))
+      else skipped = true
+    }
+    setMessage(skipped ? t('Some items are not available right now.') : null)
+    setCartOpen(true)
+  }
 
   function toggle(f: Filter) {
     setFilters((s) => {
@@ -114,7 +138,7 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
       refreshMe()
       refreshMenu()
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Could not place the order. Please try again.')
+      setMessage(e instanceof Error ? e.message : t('Could not place the order. Please order at the counter.'))
       refreshMenu()
     } finally {
       setBusy(false)
@@ -153,23 +177,24 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
         <div className="flex items-center gap-3">
           <LogoMark size={34} />
           <div className="min-w-0 flex-1">
-            <div className="eyebrow text-brass-ink">Pickup from</div>
+            <div className="eyebrow text-brass-ink">{t('Pickup from')}</div>
             <div className="truncate text-sm font-semibold">
               {canteen} <span className="font-normal text-mute">· {site}</span>
             </div>
           </div>
           <div className="relative">
-            <button onClick={() => setWalletTip((v) => !v)} className="flex items-center gap-1.5 rounded-full bg-night px-3 py-1.5 text-xs font-semibold text-saffron" aria-label="Wallet balance">
+            <button onClick={() => setWalletTip((v) => !v)} className="flex items-center gap-1.5 rounded-full bg-night px-3 py-1.5 text-xs font-semibold text-saffron" aria-label={t('Wallet balance')}>
               <Wallet size={13} /> <span className="num">{rupees(wallet)}</span>
             </button>
             {walletTip && (
               <div className="pop-in absolute right-0 top-10 z-30 w-56 rounded-2xl bg-night p-3 text-xs leading-relaxed text-white/80 shadow-xl">
-                Canteen wallet. Top it up at the counter with UPI or cash, then order without paying each time.
+                {t('Canteen wallet. Top it up at the counter with UPI or cash, then order without paying each time.')}
               </div>
             )}
           </div>
+          <LangToggle />
           <form action={employeeLogoutAction}>
-            <button className="grid h-8 w-8 place-items-center rounded-full border border-line text-mute" aria-label="Sign out">
+            <button className="grid h-8 w-8 place-items-center rounded-full border border-line text-mute" aria-label={t('Sign out')}>
               <LogOut size={14} />
             </button>
           </form>
@@ -177,10 +202,10 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
         {tab === 'menu' && (
           <div className="mt-6">
             <h1 className="text-[30px] font-semibold leading-tight">
-              {greeting(shift?.minutes)}
+              {t(greeting(shift?.minutes))}
               {firstName && `, ${firstName}`}
             </h1>
-            <p className="mt-1 text-sm text-mute">{shift ? `${shift.label} is being served · ${shift.hours}` : 'What would you like today?'}</p>
+            <p className="mt-1 text-sm text-mute">{shift ? t('{shift} is being served · {hours}', { shift: t(shift.label), hours: shift.hours }) : t('What would you like today?')}</p>
           </div>
         )}
       </header>
@@ -189,9 +214,9 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
         <div className="sticky top-0 z-20 bg-paper/95 px-5 pb-3 pt-2 backdrop-blur">
           <label className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 shadow-[0_6px_18px_-14px_rgba(60,45,20,0.6)]">
             <Search size={17} className="text-mute" />
-            <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search biryani, dosa, chai…" className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-mute" />
+            <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={t('Search biryani, dosa, chai…')} className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-mute" />
             {term && (
-              <button onClick={() => setTerm('')} aria-label="Clear search" className="text-mute">
+              <button onClick={() => setTerm('')} aria-label={t('Clear search')} className="text-mute">
                 <X size={16} />
               </button>
             )}
@@ -203,13 +228,15 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
                 onClick={() => toggle(f.key)}
                 className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${filters.has(f.key) ? 'border-leaf bg-leaf text-[#fffdf8]' : 'border-line bg-card text-ink-2'}`}
               >
-                {f.label}
+                {t(f.label)}
                 {filters.has(f.key) && <X size={11} className="ml-1 inline" />}
               </button>
             ))}
           </div>
         </div>
       )}
+
+      {pushKey && <PushPrompt publicKey={pushKey} />}
 
       {live.length > 0 && (
         <div className="space-y-3 px-5 pt-3">
@@ -221,8 +248,8 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
 
       {tab === 'orders' && (
         <div className="px-5 pt-4">
-          <h1 className="mb-4 text-[28px] font-semibold">Past orders</h1>
-          <OrderHistory orders={me?.orders ?? []} onRated={refreshMe} />
+          <h1 className="mb-4 text-[28px] font-semibold">{t('Past orders')}</h1>
+          <OrderHistory orders={me?.orders ?? []} onRated={refreshMe} onReorder={reorder} />
         </div>
       )}
 
@@ -230,15 +257,29 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
         <>
           {browsing && (
             <>
+              {lastOrder && live.length === 0 && (
+                <section className="mx-5 mt-4 flex items-center gap-3 rounded-2xl border border-line bg-card p-3.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="eyebrow block text-brass-ink">{t('Your last order')}</span>
+                    <span className="mt-0.5 block truncate text-sm font-semibold">{lastOrder.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}</span>
+                  </span>
+                  <button onClick={() => reorder(lastOrder)} className="flex shrink-0 items-center gap-1.5 rounded-xl bg-leaf px-3 py-2 text-xs font-bold text-[#fffdf8]">
+                    <RotateCcw size={13} /> {t('Order again')}
+                  </button>
+                </section>
+              )}
+
+              <ComboStrip combos={combos} onAdd={addCombo} />
+
               {usuals.length > 0 && (
-                <section className="mt-5">
-                  <h2 className="px-5 text-xl font-semibold">Your usuals</h2>
+                <section className="mt-7">
+                  <h2 className="px-5 text-xl font-semibold">{t('Your usuals')}</h2>
                   <div className="mt-3 flex items-start gap-4 overflow-x-auto px-5 pb-1">
                     {usuals.map((d) => (
                       <button key={d.id} onClick={() => add(d.id, 1)} className="flex w-[76px] shrink-0 flex-col items-center text-center">
                         <Medallion emoji={d.emoji} image={d.image} size="md" />
                         <span className="mt-2 line-clamp-2 text-xs font-semibold leading-snug">{d.name}</span>
-                        <span className="mt-0.5 text-[11px] font-bold text-leaf">{cart.get(d.id) ? `${cart.get(d.id)} added` : `+ ${rupees(d.price)}`}</span>
+                        <span className="mt-0.5 text-[11px] font-bold text-leaf">{cart.get(d.id) ? t('{n} added', { n: cart.get(d.id) ?? 0 }) : `+ ${rupees(d.price)}`}</span>
                       </button>
                     ))}
                   </div>
@@ -246,12 +287,12 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
               )}
 
               <section className="mt-7">
-                <h2 className="px-5 text-xl font-semibold">Browse the menu</h2>
+                <h2 className="px-5 text-xl font-semibold">{t('Browse the menu')}</h2>
                 <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-4 px-5">
                   {sections.map((c) => (
                     <button key={c.id} onClick={() => goTo(`cat-${c.id}`)} className="flex flex-col items-center gap-1.5">
                       <Medallion emoji={c.icon} size="md" />
-                      <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight text-ink-2">{c.name}</span>
+                      <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight text-ink-2">{t(c.name)}</span>
                     </button>
                   ))}
                 </div>
@@ -259,7 +300,7 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
 
               {recommended.length > 0 && (
                 <div className="mt-7">
-                  <MenuSection id="recommended" title="Most loved" note="What colleagues order most this month" dishes={recommended} cart={cart} now={now} onAdd={add} />
+                  <MenuSection id="recommended" title={t('Most loved')} note={t('What colleagues order most this month')} dishes={recommended} cart={cart} now={now} onAdd={add} />
                 </div>
               )}
             </>
@@ -276,14 +317,14 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
           {!browsing && menu && (
             <ul className="divide-y divide-line-2 px-5 pt-2">
               <li className="pb-1 pt-3 text-xs font-semibold text-mute">
-                {shown.length} dish{shown.length === 1 ? '' : 'es'}
+                {t(shown.length === 1 ? '{n} dish' : '{n} dishes', { n: shown.length })}
               </li>
               {shown.map((d) => (
                 <DishRow key={d.id} dish={d} qty={cart.get(d.id) ?? 0} now={now} onAdd={(delta) => add(d.id, delta)} />
               ))}
               {shown.length === 0 && (
                 <li className="py-14 text-center">
-                  <div className="font-display text-xl">Nothing matches</div>
+                  <div className="font-display text-xl">{t('Nothing matches')}</div>
                   <button
                     onClick={() => {
                       setTerm('')
@@ -291,7 +332,7 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
                     }}
                     className="mt-3 text-sm font-semibold text-leaf underline underline-offset-2"
                   >
-                    Clear search and filters
+                    {t('Clear search and filters')}
                   </button>
                 </li>
               )}
@@ -301,12 +342,12 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
           {browsing && menu && (
             <div>
               {sections.map((c) => (
-                <MenuSection key={c.id} id={`cat-${c.id}`} title={c.name} dishes={c.dishes} cart={cart} now={now} onAdd={add} defaultOpen={c.dishes.some(servable)} />
+                <MenuSection key={c.id} id={`cat-${c.id}`} title={t(c.name)} dishes={c.dishes} cart={cart} now={now} onAdd={add} defaultOpen={c.dishes.some(servable)} />
               ))}
               <p className="border-t border-line px-5 py-8 text-center text-xs leading-relaxed text-mute">
-                All prices include GST.
+                {t('All prices include GST.')}
                 <br />
-                Pickup only, from {canteen}.
+                {t('Pickup only, from {canteen}.', { canteen })}
               </p>
             </div>
           )}
@@ -318,16 +359,16 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
           onClick={() => setJump(true)}
           className={`fixed right-[max(1.25rem,calc(50%-12.75rem))] z-20 flex items-center gap-1.5 rounded-full bg-night px-4 py-3 text-xs font-bold tracking-[0.14em] text-saffron shadow-xl ${count ? 'bottom-[148px]' : 'bottom-[84px]'}`}
         >
-          <BookOpen size={15} /> MENU
+          <BookOpen size={15} /> {t('MENU')}
         </button>
       )}
 
       {jump && (
         <div className="fixed inset-0 z-30 flex items-end justify-center bg-night/50 pb-40" onClick={() => setJump(false)}>
           <ul className="pop-in max-h-[60vh] w-[calc(100%-3rem)] max-w-sm overflow-auto rounded-3xl bg-night p-2 text-sm text-white" onClick={(e) => e.stopPropagation()}>
-            {recommended.length > 0 && <JumpItem label="Most loved" count={recommended.length} onClick={() => goTo('recommended')} />}
+            {recommended.length > 0 && <JumpItem label={t('Most loved')} count={recommended.length} onClick={() => goTo('recommended')} />}
             {sections.map((c) => (
-              <JumpItem key={c.id} label={c.name} count={c.dishes.length} onClick={() => goTo(`cat-${c.id}`)} />
+              <JumpItem key={c.id} label={t(c.name)} count={c.dishes.length} onClick={() => goTo(`cat-${c.id}`)} />
             ))}
           </ul>
         </div>
@@ -343,12 +384,12 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
         >
           <span className="text-left">
             <span className="block text-sm font-bold">
-              {count} item{count > 1 ? 's' : ''} · <span className="num">{rupees(total)}</span>
+              {t(count > 1 ? '{n} items' : '{n} item', { n: count })} · <span className="num">{rupees(total)}</span>
             </span>
-            <span className="text-xs text-white/70">Pickup at the counter</span>
+            <span className="text-xs text-white/70">{t('Pickup at the counter')}</span>
           </span>
           <span className="flex items-center gap-1 font-bold text-saffron">
-            View order <ChevronRight size={18} />
+            {t('View order')} <ChevronRight size={18} />
           </span>
         </button>
       )}
@@ -362,7 +403,7 @@ export function EmployeeApp({ canteen, site }: { canteen: string; site: string }
         ).map(([key, label, Icon]) => (
           <button key={key} onClick={() => setTab(key)} className={`relative flex flex-col items-center gap-1 py-3 text-[11px] font-bold tracking-wide ${tab === key ? 'text-leaf' : 'text-mute'}`}>
             <Icon size={20} />
-            {label}
+            {t(label)}
             {key === 'orders' && live.length > 0 && <span className="absolute right-[calc(50%-18px)] top-2.5 h-2 w-2 rounded-full bg-saffron" />}
           </button>
         ))}

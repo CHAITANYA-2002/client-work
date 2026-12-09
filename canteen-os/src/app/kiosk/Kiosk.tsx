@@ -89,6 +89,7 @@ export function Kiosk({ canteen, site, upi }: { canteen: string; site: string; u
           lines={lines}
           total={total}
           onAdd={add}
+          onCombo={(items) => items.forEach((i) => add(i.id, i.qty))}
           onCheckout={() => setStage('pay')}
           onStartOver={reset}
           onLogo={secretTap}

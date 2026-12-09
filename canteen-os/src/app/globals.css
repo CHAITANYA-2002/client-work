@@ -22,8 +22,8 @@
   --color-night-2: #1d1a16;
   --color-night-3: #2a2620;
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -208,4 +208,14 @@ body {
 }
 .overflow-x-auto::-webkit-scrollbar {
   display: none;
+}
+
+/* Devanagari joins letters into one shape; letter-spacing and small caps break those joins. */
+[lang='hi'] .eyebrow,
+[lang='hi'] [class*='tracking-'] {
+  letter-spacing: 0;
+  text-transform: none;
+}
+[lang='hi'] .eyebrow {
+  font-size: 0.75rem;
 }
