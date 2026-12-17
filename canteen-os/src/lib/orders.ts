@@ -63,6 +63,21 @@ export async function createOrder(input: OrderInput) {
     }
   }
 
+  try {
+    return await saveOrder(input, dishes, lines, { gross, discount, total, customerId: customer?.id ?? null })
+  } catch (error) {
+    // Stock and wallet were already taken: give both back so a failed order never costs anyone.
+    await restoreStock(taken)
+    if (input.payment === 'wallet') await q(`UPDATE customers SET wallet = wallet + $2 WHERE id = $1`, [customer!.id, total])
+    throw error
+  }
+}
+
+type Money = { gross: number; discount: number; total: number; customerId: number | null }
+
+async function saveOrder(input: OrderInput, dishes: DishRow[], lines: Map<number, number>, money: Money) {
+  const { gross, discount, total, customerId } = money
+  const customer = customerId ? { id: customerId } : null
   const day = istNow().day
   const paid = input.payment !== 'counter'
   let order: { id: number; token: number } | null = null
@@ -85,9 +100,16 @@ export async function createOrder(input: OrderInput) {
     const n = params.length
     return `($${n - 5},$${n - 4},$${n - 3},$${n - 2},$${n - 1},$${n})`
   })
-  await q(`INSERT INTO order_items (order_id, dish_id, name, price, qty, station) VALUES ${values.join(',')}`, params)
-  if (input.payment === 'wallet') {
-    await q(`INSERT INTO wallet_txns (customer_id, amount, kind, order_id) VALUES ($1, $2, 'order', $3)`, [customer!.id, -total, order.id])
+  try {
+    await q(`INSERT INTO order_items (order_id, dish_id, name, price, qty, station) VALUES ${values.join(',')}`, params)
+    if (input.payment === 'wallet') {
+      await q(`INSERT INTO wallet_txns (customer_id, amount, kind, order_id) VALUES ($1, $2, 'order', $3)`, [customer!.id, -total, order.id])
+    }
+  } catch (error) {
+    // No half-saved order (a ticket with no items) may reach the kitchen or the reports.
+    await q(`DELETE FROM order_items WHERE order_id = $1`, [order.id])
+    await q(`DELETE FROM orders WHERE id = $1`, [order.id])
+    throw error
   }
   return { id: order.id, token: order.token, total }
 }

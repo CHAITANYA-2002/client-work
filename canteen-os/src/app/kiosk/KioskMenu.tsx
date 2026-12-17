@@ -129,7 +129,7 @@ function CheckoutButton({ count, total, onClick }: { count: number; total: numbe
   const { t } = useT()
   return (
     <div className="p-3 sm:p-5">
-      <button onClick={onClick} disabled={count === 0} className="btn btn-primary flex w-full justify-between rounded-2xl px-5 py-4 text-base sm:px-6 sm:py-5 sm:text-lg">
+      <button onClick={onClick} disabled={count === 0} data-cart-target className="btn btn-primary flex w-full justify-between rounded-2xl px-5 py-4 text-base sm:px-6 sm:py-5 sm:text-lg">
         <span>
           {t(count === 1 ? '{n} item' : '{n} items', { n: count })} · <span className="num">{rupees(total)}</span>
         </span>

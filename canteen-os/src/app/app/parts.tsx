@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, ChefHat, ConciergeBell, RotateCcw, Star } from 'lucide-react'
+import { Check, ChefHat, ConciergeBell, ReceiptText, RotateCcw, Star } from 'lucide-react'
 import { useT } from '@/components/Lang'
 import { clock, postJson, rupees } from '@/lib/client'
 
@@ -20,9 +20,9 @@ export type MyOrder = {
 }
 
 const STEPS = [
-  { key: 'new', label: 'Received' },
-  { key: 'preparing', label: 'Cooking' },
-  { key: 'ready', label: 'Ready' },
+  { key: 'new', label: 'Received', Icon: ReceiptText },
+  { key: 'preparing', label: 'Cooking', Icon: ChefHat },
+  { key: 'ready', label: 'Ready', Icon: ConciergeBell },
 ]
 
 const STATUS: Record<string, string> = {
@@ -68,13 +68,31 @@ export function LiveOrder({ order, onChanged }: { order: MyOrder; onChanged: () 
         </span>
       </div>
       <p className="mt-3 line-clamp-2 text-sm text-white/75">{order.items.map((i) => `${i.qty} × ${i.name}`).join(' · ')}</p>
-      <div className="mt-4 flex items-center gap-2">
-        {STEPS.map((s, i) => (
-          <div key={s.key} className="flex flex-1 flex-col gap-1.5">
-            <div className={`h-1 rounded-full ${i <= at ? 'bg-saffron' : 'bg-white/15'}`} />
-            <span className={`text-[11px] font-semibold ${i <= at ? 'text-white' : 'text-white/40'}`}>{t(s.label)}</span>
-          </div>
-        ))}
+      {/* Live tracker: each step lights up as the kitchen moves the order; the current one glows. */}
+      <div className="mt-5 flex items-start">
+        {STEPS.map((s, i) => {
+          const doneStep = i < at || (ready && i === at)
+          const current = i === at && !ready
+          return (
+            <div key={s.key} className="flex flex-1 items-start last:flex-none">
+              <div className="flex w-16 flex-col items-center gap-1.5">
+                <span
+                  className={`grid h-11 w-11 place-items-center rounded-full transition-all duration-500 ${
+                    doneStep ? 'bg-saffron text-night' : current ? 'step-glow scale-110 bg-saffron text-night' : 'bg-white/10 text-white/35'
+                  }`}
+                >
+                  {doneStep && i < at ? <Check size={20} strokeWidth={3} /> : <s.Icon size={20} className={current && s.key === 'preparing' ? 'animate-bounce' : ''} />}
+                </span>
+                <span className={`text-[11px] font-semibold ${i <= at ? 'text-white' : 'text-white/40'}`}>{t(s.label)}</span>
+              </div>
+              {i < STEPS.length - 1 && (
+                <div className="mt-5 h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+                  <div className={`h-full rounded-full transition-all duration-700 ${i < at ? 'w-full bg-saffron' : i === at ? 'track-live w-1/2' : 'w-0'}`} />
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-white/70">
         <span>

@@ -8,6 +8,7 @@ import { LogoMark } from '@/components/Logo'
 import { useShift } from '@/components/ShiftClock'
 import type { Menu, MenuDish } from '@/components/types'
 import { chime, postJson, rupees, usePoll } from '@/lib/client'
+import { buzz, confetti, flyToCart } from '@/lib/fx'
 import { liveCombos, type Combo } from '@/lib/combos'
 import { employeeLogoutAction } from '../actions'
 import { CartSheet, type Line, type Pay } from './CartSheet'
@@ -32,7 +33,15 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
   const { data: me, refresh: refreshMe, error } = usePoll<Me>('/api/app/me', 4000)
   const shift = useShift()
   const now = shift?.key ?? null
-  const { cart, add, remove, clear } = useCart()
+  const { cart, add: addToCart, remove, clear } = useCart()
+  /** Adding from a tap: the dish flies into the cart and the phone gives a tiny buzz. */
+  const add = (id: number, delta: number) => {
+    if (delta > 0) {
+      flyToCart()
+      buzz()
+    }
+    addToCart(id, delta)
+  }
   const [tab, setTab] = useState<'menu' | 'orders'>('menu')
   const [term, setTerm] = useState('')
   const [filters, setFilters] = useState<Set<Filter>>(new Set())
@@ -56,7 +65,8 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
       if (o.status === 'ready' && !readySeen.current.has(o.id)) {
         readySeen.current.add(o.id)
         chime()
-        navigator.vibrate?.([200, 100, 200])
+        buzz([200, 100, 200])
+        confetti()
       }
     }
   }, [live])
@@ -95,7 +105,9 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
   const lastOrder = me?.orders.find((o) => !o.live && o.status !== 'cancelled') ?? null
 
   function addCombo(c: Combo) {
-    for (const l of c.lines) add(l.dish.id, l.qty)
+    flyToCart()
+    buzz()
+    for (const l of c.lines) addToCart(l.dish.id, l.qty)
   }
 
   /** Puts a past order back in the cart, skipping anything not orderable right now. */
@@ -103,7 +115,7 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
     let skipped = false
     for (const i of o.items) {
       const dish = menu?.dishes.find((d) => d.id === i.dish_id)
-      if (dish && servable(dish)) add(dish.id, dish.stock === null ? i.qty : Math.min(i.qty, dish.stock))
+      if (dish && servable(dish)) addToCart(dish.id, dish.stock === null ? i.qty : Math.min(i.qty, dish.stock))
       else skipped = true
     }
     setMessage(skipped ? t('Some items are not available right now.') : null)
@@ -380,6 +392,7 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
             setMessage(null)
             setCartOpen(true)
           }}
+          data-cart-target
           className="fixed inset-x-0 bottom-[76px] z-20 mx-auto flex w-[calc(100%-1.5rem)] max-w-[26.5rem] items-center justify-between rounded-2xl bg-leaf px-5 py-3.5 text-[#fffdf8] shadow-[0_14px_30px_-12px_rgba(21,62,47,0.8)]"
         >
           <span className="text-left">
