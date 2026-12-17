@@ -193,6 +193,74 @@ body {
   animation: pulse-ring 1.6s ease-out infinite;
 }
 
+/* Flying "added to cart" dot and ready confetti (driven from src/lib/fx.ts). */
+.fly-dot {
+  position: fixed;
+  z-index: 60;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #c29a5b;
+  box-shadow: 0 6px 16px -4px rgba(21, 62, 47, 0.6);
+  pointer-events: none;
+}
+.confetti-bit {
+  position: fixed;
+  top: 0;
+  z-index: 70;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Kitchen: a ticket waiting too long blinks so nobody misses it. */
+@keyframes late-blink {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(212, 87, 59, 0.95);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(212, 87, 59, 0);
+  }
+}
+.late-blink {
+  animation: late-blink 1s ease-in-out infinite;
+}
+
+/* Order tracker: the current step glows, cooking steam rises. */
+@keyframes step-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(194, 154, 91, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(194, 154, 91, 0);
+  }
+}
+.step-glow {
+  animation: step-glow 1.5s ease-in-out infinite;
+}
+@keyframes track-fill {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 40px 0;
+  }
+}
+.track-live {
+  background-image: repeating-linear-gradient(90deg, #c29a5b 0 20px, #e0c48f 20px 40px);
+  animation: track-fill 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .late-blink,
+  .step-glow,
+  .track-live,
+  .pulse-ring {
+    animation: none;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

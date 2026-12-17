@@ -9,6 +9,7 @@ import { KioskDone, type Done } from './KioskDone'
 import { KioskMenu } from './KioskMenu'
 import { KioskPay } from './KioskPay'
 import { Welcome } from './Welcome'
+import { flyToCart } from '@/lib/fx'
 
 type Stage = 'welcome' | 'menu' | 'pay' | 'done'
 export type KLine = { dish: MenuDish; qty: number }
@@ -50,6 +51,7 @@ export function Kiosk({ canteen, site, upi }: { canteen: string; site: string; u
   const total = lines.reduce((s, l) => s + l.dish.price * l.qty, 0)
 
   function add(id: number, delta: number) {
+    if (delta > 0) flyToCart()
     setCart((c) => {
       const next = new Map(c)
       const dish = menu?.dishes.find((d) => d.id === id)
