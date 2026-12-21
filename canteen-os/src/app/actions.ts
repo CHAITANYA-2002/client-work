@@ -13,7 +13,8 @@ export async function staffLoginAction(_: unknown, form: FormData): Promise<{ er
   const role = String(form.get('role')) as Role
   const pin = String(form.get('pin') ?? '').trim()
   if (!ROLES.includes(role) || !/^\d{4,6}$/.test(pin)) return { error: 'Enter your 4-digit PIN.' }
-  const result = await staffLogin(role, pin)
+  const outlet = Number(form.get('outlet')) || 1
+  const result = await staffLogin(role, pin, outlet)
   if (result.locked) return { error: 'Too many wrong PINs. Try again in 15 minutes.' }
   if (!result.ok || !result.role) return { error: 'Wrong PIN. Check with the canteen manager.' }
   // The PIN decides the screen: a counter PIN typed with "Manager" selected still opens the counter.
@@ -44,7 +45,7 @@ export async function employeeLogoutAction() {
 export async function unlockKioskAction(_: unknown, form: FormData): Promise<{ error?: string }> {
   const pin = String(form.get('pin') ?? '').trim()
   if (!/^\d{4,6}$/.test(pin)) return { error: 'Enter the counter PIN.' }
-  const result = await unlockKiosk(pin)
+  const result = await unlockKiosk(pin, Number(form.get('outlet')) || 1)
   if (result.locked) return { error: 'Too many wrong PINs. Try again in 15 minutes.' }
   if (!result.ok) return { error: 'Wrong PIN.' }
   redirect('/kiosk')

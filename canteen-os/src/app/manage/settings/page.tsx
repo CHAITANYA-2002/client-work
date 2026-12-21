@@ -10,13 +10,13 @@ export default async function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-extrabold tracking-tight">Settings</h1>
       <section className="card p-5">
-        <h2 className="font-bold">Canteen</h2>
-        <p className="text-xs text-mute">Shown on bills, the token screen and the employee app.</p>
+        <h2 className="font-bold">Brand & tax</h2>
+        <p className="text-xs text-mute">Shared by every outlet. Each outlet&apos;s own name, address, UPI and FSSAI are on the Outlets page.</p>
         <CanteenForm value={canteen} />
       </section>
       <section className="card p-5">
-        <h2 className="font-bold">Staff PINs</h2>
-        <p className="text-xs text-mute">Changing a PIN signs everyone out. Ten wrong PINs lock sign-in for 15 minutes.</p>
+        <h2 className="font-bold">Owner PIN</h2>
+        <p className="text-xs text-mute">Opens every outlet and these manager screens. Counter and kitchen PINs are set per outlet. Changing it signs everyone out.</p>
         <PinForm />
       </section>
       {DEMO_MODE && (

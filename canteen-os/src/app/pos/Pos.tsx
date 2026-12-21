@@ -14,11 +14,11 @@ import { CustomerPicker, type PickedCustomer } from './CustomerPicker'
 import { PAY_OPTIONS, PayModal, type PayMode } from './PayModal'
 import { RecentOrders } from './RecentOrders'
 
-type Props = { canteen: { name: string; upi: string; gst: number }; role: string }
+type Props = { canteen: { name: string; upi: string; gst: number }; role: string; outletId: number }
 
-export function Pos({ canteen, role }: Props) {
+export function Pos({ canteen, role, outletId }: Props) {
   const { t } = useT()
-  const { data: menu, refresh } = usePoll<Menu>('/api/menu', 8000)
+  const { data: menu, refresh } = usePoll<Menu>(`/api/menu?outlet=${outletId}`, 8000)
   const shift = useShift()
   const [cat, setCat] = useState<number | 'now' | 'all'>('now')
   const [term, setTerm] = useState('')
@@ -112,7 +112,7 @@ export function Pos({ canteen, role }: Props) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex items-center gap-4 border-b border-line bg-card px-4 py-2.5">
-        <Logo sub={t('Billing counter')} />
+        <Logo sub={`${t('Billing counter')} · ${canteen.name}`} />
         <div className="ml-4 hidden md:block">
           <ShiftClock />
         </div>

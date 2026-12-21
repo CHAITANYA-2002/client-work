@@ -14,10 +14,10 @@ export const GET = handle(async () => {
       [id],
     ),
     q(
-      `SELECT o.id, o.token, o.status, o.day, o.created_at, o.ready_at, o.total - o.discount AS total, o.payment_mode, o.rating,
+      `SELECT o.id, o.token, o.status, o.day, o.created_at, o.ready_at, o.total - o.discount AS total, o.payment_mode, o.rating, ot.name AS outlet,
               (o.status IN ('new', 'preparing', 'ready') AND o.created_at > now() - interval '18 hours') AS live,
               (SELECT json_agg(json_build_object('dish_id', i.dish_id, 'name', i.name, 'qty', i.qty) ORDER BY i.id) FROM order_items i WHERE i.order_id = o.id) AS items
-       FROM orders o WHERE o.customer_id = $1 ORDER BY o.created_at DESC LIMIT 15`,
+       FROM orders o JOIN outlets ot ON ot.id = o.outlet_id WHERE o.customer_id = $1 ORDER BY o.created_at DESC LIMIT 15`,
       [id],
     ),
     q<{ dish_id: number }>(

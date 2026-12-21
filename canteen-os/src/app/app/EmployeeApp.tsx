@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronRight, LogOut, ReceiptText, RotateCcw, Search, UtensilsCrossed, Wallet, X } from 'lucide-react'
+import { BookOpen, ChevronDown, ChevronRight, LogOut, ReceiptText, RotateCcw, Search, UtensilsCrossed, Wallet, X } from 'lucide-react'
 import { ComboStrip } from '@/components/ComboStrip'
 import { LangToggle, useT } from '@/components/Lang'
 import { LogoMark } from '@/components/Logo'
@@ -27,9 +27,20 @@ function greeting(minutes: number | undefined) {
   return 'Working late'
 }
 
-export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site: string; pushKey: string | null }) {
+type OutletChoice = { id: number; name: string; site: string }
+
+/** Remembers which outlet this phone orders from (a plain cookie, so the server page can read it too). */
+function saveOutletChoice(id: number) {
+  document.cookie = `co_app_outlet=${id}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`
+}
+
+export function EmployeeApp({ outlets, initialOutlet, pushKey }: { outlets: OutletChoice[]; initialOutlet: number; pushKey: string | null }) {
   const { t } = useT()
-  const { data: menu, refresh: refreshMenu } = usePoll<Menu>('/api/menu', 10_000)
+  const [outletId, setOutletId] = useState(initialOutlet)
+  const outlet = outlets.find((o) => o.id === outletId) ?? outlets[0]
+  const canteen = outlet?.name ?? ''
+  const site = outlet?.site ?? ''
+  const { data: menu, refresh: refreshMenu } = usePoll<Menu>(`/api/menu?outlet=${outletId}`, 10_000)
   const { data: me, refresh: refreshMe, error } = usePoll<Me>('/api/app/me', 4000)
   const shift = useShift()
   const now = shift?.key ?? null
@@ -114,7 +125,8 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
   function reorder(o: MyOrder) {
     let skipped = false
     for (const i of o.items) {
-      const dish = menu?.dishes.find((d) => d.id === i.dish_id)
+      // An order from another outlet is matched by dish name: every outlet has its own menu.
+      const dish = menu?.dishes.find((d) => d.id === i.dish_id) ?? menu?.dishes.find((d) => d.name === i.name)
       if (dish && servable(dish)) addToCart(dish.id, dish.stock === null ? i.qty : Math.min(i.qty, dish.stock))
       else skipped = true
     }
@@ -140,7 +152,7 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
     setBusy(true)
     setMessage(null)
     try {
-      const res = await postJson<{ token: number }>('/api/app/orders', { lines: lines.map((l) => ({ dishId: l.dish.id, qty: l.qty })), payment: payNow, note })
+      const res = await postJson<{ token: number }>('/api/app/orders', { lines: lines.map((l) => ({ dishId: l.dish.id, qty: l.qty })), payment: payNow, note, outletId })
       setPlaced({ token: res.token, minutes: Math.max(...lines.map((l) => l.dish.prep_min), 1) + 2, counter: payNow === 'counter', total })
       clear()
       setNote('')
@@ -190,9 +202,37 @@ export function EmployeeApp({ canteen, site, pushKey }: { canteen: string; site:
           <LogoMark size={34} />
           <div className="min-w-0 flex-1">
             <div className="eyebrow text-brass-ink">{t('Pickup from')}</div>
-            <div className="truncate text-sm font-semibold">
-              {canteen} <span className="font-normal text-mute">· {site}</span>
-            </div>
+            {outlets.length > 1 ? (
+              <label className="relative flex items-center gap-1 text-sm font-semibold">
+                <span className="truncate">
+                  {canteen} {site && <span className="font-normal text-mute">· {site}</span>}
+                </span>
+                <ChevronDown size={14} className="shrink-0 text-mute" />
+                <select
+                  aria-label={t('Choose outlet')}
+                  value={outletId}
+                  onChange={(e) => {
+                    const id = Number(e.target.value)
+                    saveOutletChoice(id)
+                    // Each outlet has its own menu, so a cart from one cannot be ordered at another.
+                    clear()
+                    setOutletId(id)
+                  }}
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                >
+                  {outlets.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                      {o.site ? ` · ${o.site}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <div className="truncate text-sm font-semibold">
+                {canteen} <span className="font-normal text-mute">· {site}</span>
+              </div>
+            )}
           </div>
           <div className="relative">
             <button onClick={() => setWalletTip((v) => !v)} className="flex items-center gap-1.5 rounded-full bg-night px-3 py-1.5 text-xs font-semibold text-saffron" aria-label={t('Wallet balance')}>

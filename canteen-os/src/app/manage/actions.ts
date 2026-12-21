@@ -3,12 +3,13 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { requireStaff, setStaffPin } from '@/lib/auth'
+import { chooseScope, requireStaff, setOwnerPin } from '@/lib/auth'
 import { rechargeWallet, saveCustomer, setCustomerActive } from '@/lib/customers'
 import { raw } from '@/lib/db'
 import { cancelOrder } from '@/lib/orders'
 import { resetDemo } from '@/lib/seed'
 import { addCategory, archiveDish, getCanteen, saveCanteen, saveDish, setAvailability } from '@/lib/store'
+import { oneOutlet } from './scope'
 
 type Result = { error?: string; ok?: string }
 
@@ -51,20 +52,22 @@ export async function saveDishAction(_: Result, form: FormData): Promise<Result>
   })
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the details.' }
   const { price, ...rest } = parsed.data
-  await saveDish({ ...rest, price: Math.round(price * 100) })
+  const outlet = await managerOutlet()
+  if (!outlet) return { error: 'Pick an outlet at the top left first.' }
+  await saveDish({ ...rest, price: Math.round(price * 100) }, outlet)
   revalidatePath('/manage/menu')
   return { ok: 'Saved. It is live on the counter and the app.' }
 }
 
 export async function toggleDishAction(id: number, available: boolean) {
   await requireStaff('manager')
-  await setAvailability(id, available)
+  await setAvailability(id, available, await oneOutlet())
   revalidatePath('/manage/menu')
 }
 
 export async function archiveDishAction(id: number) {
   await requireStaff('manager')
-  await archiveDish(id)
+  await archiveDish(id, await oneOutlet())
   revalidatePath('/manage/menu')
 }
 
@@ -72,7 +75,7 @@ export async function addCategoryAction(form: FormData) {
   await requireStaff('manager')
   const name = String(form.get('name') ?? '').trim().slice(0, 30)
   const icon = String(form.get('icon') ?? '🍽️').trim().slice(0, 8) || '🍽️'
-  if (name.length >= 2) await addCategory(name, icon)
+  if (name.length >= 2) await addCategory(name, icon, await oneOutlet())
   revalidatePath('/manage/menu')
 }
 
@@ -120,7 +123,7 @@ export async function setCustomerActiveAction(id: number, active: boolean) {
 
 export async function cancelOrderAction(id: number) {
   await requireStaff('manager')
-  await cancelOrder(id, 'Cancelled by manager')
+  await cancelOrder(id, 'Cancelled by manager', null)
   revalidatePath('/manage/orders')
 }
 
@@ -143,18 +146,31 @@ export async function saveSettingsAction(_: Result, form: FormData): Promise<Res
   return { ok: 'Settings saved.' }
 }
 
+/** Owner PIN only: counter and kitchen PINs are set per outlet on the Outlets page. */
 export async function changePinAction(_: Result, form: FormData): Promise<Result> {
   await requireStaff('manager')
-  const role = z.enum(['manager', 'cashier', 'kitchen']).safeParse(form.get('role'))
   const pin = String(form.get('pin') ?? '')
-  if (!role.success || !/^\d{4,6}$/.test(pin)) return { error: 'PIN must be 4–6 digits.' }
+  if (!/^\d{4,6}$/.test(pin)) return { error: 'PIN must be 4–6 digits.' }
   try {
-    await setStaffPin(role.data, pin)
+    await setOwnerPin(pin)
   } catch {
-    return { error: 'Another screen already uses this PIN. Pick a different one.' }
+    return { error: 'An outlet counter or kitchen already uses this PIN. Pick a different one.' }
   }
-  if (role.data === 'manager') redirect('/login')
-  return { ok: `${role.data} PIN changed. Everyone signed in must sign in again.` }
+  redirect('/login')
+}
+
+/** Owner switches the outlet the manager screens show. */
+export async function chooseScopeAction(value: number | 'all') {
+  await chooseScope(value === 'all' ? 'all' : Number(value))
+  revalidatePath('/manage', 'layout')
+}
+
+async function managerOutlet() {
+  try {
+    return await oneOutlet()
+  } catch {
+    return null
+  }
 }
 
 export async function resetDemoAction() {

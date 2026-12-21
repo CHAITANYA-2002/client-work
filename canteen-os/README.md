@@ -6,17 +6,19 @@ Ek system poore canteen ke liye: ordering, billing, KOT, payments, employees/wal
 
 ## Screens aur demo logins
 
+Demo me **do outlets** hain: Tower B Canteen (bada) aur Tower D Café (chhota, apna menu).
+
 | Screen | Link | Login |
 |---|---|---|
 | Launcher (sab screens + app QR) | `/` | — |
-| Manager console | `/manage` | Manager PIN **1234** |
-| Billing counter (POS) | `/pos` | Counter PIN **1111** |
-| Kitchen display (KOT) | `/kitchen` | Kitchen PIN **2222** |
-| Token screen (TV) | `/tv` | koi login nahi |
+| Owner / manager console | `/manage` | Owner PIN **1234** (har outlet pe chalta hai) |
+| Billing counter (POS) | `/pos` | Tower B **1111** · Tower D **3333** |
+| Kitchen display (KOT) | `/kitchen` | Tower B **2222** · Tower D **4444** |
+| Token screen (TV) | `/tv?outlet=1` | koi login nahi (outlet chuno) |
 | Employee app (phone) | `/app` | **E10001** / PIN **1234** |
 
-Manager har screen khol sakta hai. Login page pe "tap to fill" se demo PIN bhar jaata hai.
-**PIN hi screen decide karta hai:** galat role select ho tab bhi 1111 daalo to POS, 2222 to kitchen khulega. Teeno staff PIN alag hone chahiye (Settings same PIN reject karta hai). Galat PIN ke baad field khaali ho jaata hai. POS phone pe bhi chalta hai (cart neeche pinned).
+Login page pe pehle **outlet** chuno, phir PIN. Device yaad rakhta hai kaunse outlet pe hai. "Tap to fill" se demo PIN bhar jaata hai.
+**PIN hi screen decide karta hai:** counter PIN se POS, kitchen PIN se kitchen, owner PIN se sab. Ek outlet ka PIN doosre outlet pe nahi chalta. Galat PIN: ek outlet pe 10 baar ya saare outlets milaake 30 baar galat hone pe 15 min lock.
 
 ## Self-order kiosk (`/kiosk`)
 
@@ -67,13 +69,32 @@ npm run typecheck
 
 Deploy: `npx vercel@latest deploy --prod --yes --scope chaitanya2002s-projects` (project `canteen-os-demo`). Env: `DATABASE_URL` (Neon integration), `SESSION_SECRET` (sensitive), `DEMO_MODE=1`.
 
+## Multiple outlets (`/manage/outlets`)
+
+- **Kya outlet ka apna hai:** menu aur daam, tokens (har outlet ka #1 se shuru), kitchen screen, kiosk, TV, grocery stock, supplier bills, counter/kitchen PIN, UPI aur FSSAI.
+- **Kya sab ka ek hai:** employees aur unka **wallet** (Tower D pe recharge, Tower B pe kha lo), owner PIN, brand/GST settings.
+- **Owner:** left me outlet switcher. "All outlets" pe dashboard, orders, reports sab outlets ka total (orders table me outlet column). Menu aur grocery edit ke liye ek outlet chunna padta hai.
+- **Outlets page:** har outlet ki sales, avg bill, app %, rating, aaj ki sale, kitchen me kitne order, food cost %, waste, low stock, supplier udhaar. Ek table me.
+- **Naya outlet:** naam, jagah, counter + kitchen PIN. Kisi purane outlet ka menu copy kar sakte ho, aur grocery list bhi (khaali shelves ke saath). 10–20 outlets bhi isi tarah.
+- Employee app me upar outlet chuno ("Pickup from ▾"). Cart outlet badalne pe khaali hota hai (har outlet ka menu alag).
+
+## Grocery stock (`/manage/inventory`)
+
+- Har outlet ka raw material: atta, chawal, dal, tel, sabzi, doodh, chicken, boxes, gas cylinder.
+- **Purchase bill:** supplier, date, bill no, paid ya udhaar. Har line me quantity aur rate ya amount (doosra apne aap bharta hai). Stock badhta hai, item last rate aur supplier yaad rakhta hai.
+- **Update:** kitchen me kitna use hua, kitna waste hua, ya shelf gin ke stock sahi karo (count). Stock se zyada use mana hai.
+- **Low stock:** minimum se neeche aate hi alert (dashboard pe bhi). Shopping list supplier ke hisaab se, WhatsApp pe bhejo ya "Bought these" se seedha bill.
+- **Bills & suppliers:** month/supplier filter, "mark paid", galat bill delete (jo stock use ho chuka ho uska nahi). Purchase register CSV accountant ke liye.
+- **Numbers:** stock value, mahine ki kharidari, kitchen me use (cost pe), **food cost %** (use ÷ sale), waste, supplier dues. Har item ka "kitne din chalega".
+
 ## Go-live checklist (real canteen)
 
 - `DEMO_MODE` hatao (demo PINs, sample traffic aur Reset button band ho jaate hain), naya Neon DB, `SESSION_SECRET` naya
-- Settings mein canteen name, location, real UPI ID, GST %, **GSTIN aur FSSAI licence no.** (dono bill pe print hote hain, tax invoice ke liye zaroori); teeno staff PIN badlo
+- Settings mein brand name, GST %, **GSTIN**; owner PIN badlo. Outlets page pe har outlet ka naam, jagah, UPI, **FSSAI**, counter aur kitchen PIN
 - Employees import (HRMS CSV / SSO se login — next phase), sample data hatana
 - Thermal printer (80 mm) pe bill print test; TV ke liye `/tv` full-screen
-- Optional next: Razorpay se app mein wallet recharge, inventory (raw material), multiple counters / outlets
+- Har outlet ka opening grocery stock (Count) aur minimums daalo
+- Optional next: payment gateway se app me wallet recharge, recipe se automatic stock kam hona
 
 ## Dish photos
 

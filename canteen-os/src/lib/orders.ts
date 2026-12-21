@@ -14,6 +14,7 @@ export const orderInput = z.object({
   channel: z.enum(['counter', 'app', 'kiosk']),
   note: z.string().max(140).default(''),
   discount: z.number().int().min(0).default(0),
+  outletId: z.number().int().positive(),
 })
 export type OrderInput = z.infer<typeof orderInput>
 
@@ -31,7 +32,8 @@ export async function createOrder(input: OrderInput) {
   const lines = new Map<number, number>()
   for (const l of input.lines) lines.set(l.dishId, (lines.get(l.dishId) ?? 0) + l.qty)
   const ids = [...lines.keys()]
-  const dishes = await q<DishRow>(`SELECT id, name, price, station, available, stock, active FROM dishes WHERE id = ANY($1::int[])`, [ids])
+  // Only this outlet's menu can be ordered at this outlet.
+  const dishes = await q<DishRow>(`SELECT id, name, price, station, available, stock, active FROM dishes WHERE id = ANY($1::int[]) AND outlet_id = $2`, [ids, input.outletId])
   if (dishes.length !== ids.length) throw new OrderError('Some items are no longer on the menu.')
   for (const d of dishes) {
     if (!d.active || !d.available) throw new OrderError(`${d.name} is sold out.`)
@@ -84,12 +86,12 @@ async function saveOrder(input: OrderInput, dishes: DishRow[], lines: Map<number
   for (let attempt = 0; attempt < 5 && !order; attempt++) {
     try {
       order = await one<{ id: number; token: number }>(
-        `INSERT INTO orders (token, day, customer_id, channel, status, total, discount, payment_mode, paid, note)
-         VALUES ((SELECT COALESCE(MAX(token),0)+1 FROM orders WHERE day = $1), $1, $2, $3, 'new', $4, $5, $6, $7, $8) RETURNING id, token`,
-        [day, customer?.id ?? null, input.channel, gross, discount, input.payment, paid, input.note],
+        `INSERT INTO orders (token, day, customer_id, channel, status, total, discount, payment_mode, paid, note, outlet_id)
+         VALUES ((SELECT COALESCE(MAX(token),0)+1 FROM orders WHERE day = $1 AND outlet_id = $9), $1, $2, $3, 'new', $4, $5, $6, $7, $8, $9) RETURNING id, token`,
+        [day, customer?.id ?? null, input.channel, gross, discount, input.payment, paid, input.note, input.outletId],
       )
     } catch (error) {
-      if (!String(error).includes('orders_day_token_idx')) throw error
+      if (!String(error).includes('orders_outlet_token_idx')) throw error
     }
   }
   if (!order) throw new OrderError('Could not place the order, please try again.')
@@ -130,15 +132,16 @@ export type Ticket = {
   items: { id: number; name: string; qty: number; station: string; done: boolean }[]
 }
 
-export async function activeTickets(): Promise<Ticket[]> {
+export async function activeTickets(outletId: number): Promise<Ticket[]> {
   return q<Ticket>(
     `SELECT o.id, o.token, o.status, o.channel, o.created_at, o.started_at, o.ready_at, o.note, o.payment_mode, o.paid, o.total - o.discount AS total,
             c.name AS customer,
             (SELECT json_agg(json_build_object('id', i.id, 'name', i.name, 'qty', i.qty, 'station', i.station, 'done', i.done) ORDER BY i.id)
              FROM order_items i WHERE i.order_id = o.id) AS items
      FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
-     WHERE o.status IN ('new', 'preparing', 'ready') AND o.created_at > now() - interval '18 hours'
+     WHERE o.outlet_id = $1 AND o.status IN ('new', 'preparing', 'ready') AND o.created_at > now() - interval '18 hours'
      ORDER BY o.created_at`,
+    [outletId],
   )
 }
 
@@ -149,10 +152,15 @@ const NEXT: Record<string, { from: string[]; set: string }> = {
   recall: { from: ['ready'], set: `status = 'preparing', ready_at = NULL` },
 }
 
-export async function moveTicket(id: number, action: keyof typeof NEXT) {
+/** outletId limits the change to that outlet's orders (null: the owner, who may act on any outlet). */
+export async function moveTicket(id: number, action: keyof typeof NEXT, outletId: number | null) {
   const step = NEXT[action]
   if (!step) throw new OrderError('Unknown action.')
-  const row = await one(`UPDATE orders SET ${step.set}, simulated = FALSE WHERE id = $1 AND status = ANY($2::text[]) RETURNING id`, [id, step.from])
+  const row = await one(`UPDATE orders SET ${step.set}, simulated = FALSE WHERE id = $1 AND status = ANY($2::text[]) AND ($3::int IS NULL OR outlet_id = $3) RETURNING id`, [
+    id,
+    step.from,
+    outletId,
+  ])
   if (!row) throw new OrderError('This order has already moved on.')
   if (action === 'ready' || action === 'collect') await q(`UPDATE order_items SET done = TRUE WHERE order_id = $1`, [id])
   if (action === 'ready') {
@@ -161,8 +169,12 @@ export async function moveTicket(id: number, action: keyof typeof NEXT) {
   }
 }
 
-export async function toggleItem(itemId: number) {
-  const row = await one<{ order_id: number }>(`UPDATE order_items SET done = NOT done WHERE id = $1 RETURNING order_id`, [itemId])
+export async function toggleItem(itemId: number, outletId: number | null) {
+  const row = await one<{ order_id: number }>(
+    `UPDATE order_items i SET done = NOT i.done FROM orders o
+     WHERE i.id = $1 AND o.id = i.order_id AND ($2::int IS NULL OR o.outlet_id = $2) RETURNING i.order_id`,
+    [itemId, outletId],
+  )
   if (!row) return
   await q(`UPDATE orders SET simulated = FALSE, status = CASE WHEN status = 'new' THEN 'preparing' ELSE status END, started_at = COALESCE(started_at, now()) WHERE id = $1`, [row.order_id])
 }
@@ -189,10 +201,11 @@ export async function cancelOwnOrder(id: number, customerId: number) {
 }
 
 /** Cancel: stock goes back on the shelf and wallet money goes back to the employee. */
-export async function cancelOrder(id: number, reason: string) {
+export async function cancelOrder(id: number, reason: string, outletId: number | null) {
   const order = await one<Cancelled>(
-    `UPDATE orders SET status = 'cancelled', simulated = FALSE, note = CASE WHEN $2 = '' THEN note ELSE $2 END WHERE id = $1 AND status <> 'cancelled' RETURNING id, customer_id, payment_mode, total, discount`,
-    [id, reason],
+    `UPDATE orders SET status = 'cancelled', simulated = FALSE, note = CASE WHEN $2 = '' THEN note ELSE $2 END
+     WHERE id = $1 AND status <> 'cancelled' AND ($3::int IS NULL OR outlet_id = $3) RETURNING id, customer_id, payment_mode, total, discount`,
+    [id, reason, outletId],
   )
   if (!order) throw new OrderError('Order already cancelled.')
   await undoOrder(order)
@@ -212,11 +225,12 @@ export async function rateOrder(id: number, customerId: number, stars: number) {
   await q(`UPDATE orders SET rating = $3 WHERE id = $1 AND customer_id = $2 AND status = 'collected'`, [id, customerId, stars])
 }
 
-export async function tokenBoard() {
-  const canteen = await getCanteen()
+export async function tokenBoard(outletId: number) {
+  const canteen = await getCanteen(outletId)
   const rows = await q<{ token: number; status: string; channel: string; ready_at: string | null }>(
     `SELECT token, status, channel, ready_at FROM orders
-     WHERE status IN ('new', 'preparing', 'ready') AND created_at > now() - interval '18 hours' ORDER BY created_at`,
+     WHERE outlet_id = $1 AND status IN ('new', 'preparing', 'ready') AND created_at > now() - interval '18 hours' ORDER BY created_at`,
+    [outletId],
   )
   return {
     canteen: canteen.name,
@@ -245,8 +259,9 @@ export async function getBill(id: number) {
     customer: string | null
     emp_code: string | null
     dept: string | null
+    outlet_id: number
   }>(
-    `SELECT o.id, o.token, o.day, o.created_at, o.status, o.channel, o.total, o.discount, o.payment_mode, o.paid, o.note, o.rating, o.customer_id,
+    `SELECT o.id, o.token, o.day, o.created_at, o.status, o.channel, o.total, o.discount, o.payment_mode, o.paid, o.note, o.rating, o.customer_id, o.outlet_id,
             c.name AS customer, c.emp_code, c.dept
      FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.id = $1`,
     [id],

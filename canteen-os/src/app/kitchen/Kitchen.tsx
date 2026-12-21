@@ -29,7 +29,7 @@ type Data = { tickets: Ticket[]; dishes: MenuDish[]; served: { dish_id: number; 
 /** A ticket older than this blinks red so it is not forgotten. */
 const LATE_MIN = 8
 
-export function Kitchen({ role }: { role: string }) {
+export function Kitchen({ role, outletName }: { role: string; outletName: string }) {
   const { t } = useT()
   // Cooks hear orders in Hindi whatever language the screen is in.
   const voiceLang = 'hi' as const
@@ -95,7 +95,7 @@ export function Kitchen({ role }: { role: string }) {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-night text-white">
       <header className="flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-2.5">
-        <Logo dark sub={t('Kitchen display')} />
+        <Logo dark sub={`${t('Kitchen display')} · ${outletName}`} />
         <div className="ml-2 hidden md:block">
           <ShiftClock dark />
         </div>

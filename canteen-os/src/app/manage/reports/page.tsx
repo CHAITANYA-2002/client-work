@@ -3,6 +3,7 @@ import { dailySummary, walletStatement } from '@/lib/analytics'
 import { gstSplit, rupees } from '@/lib/money'
 import { getCanteen } from '@/lib/store'
 import { addDays, istNow, monthLabel, prettyDate } from '@/lib/time'
+import { managerScope } from '@/lib/auth'
 
 export const metadata = { title: 'Reports' }
 
@@ -21,8 +22,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams
   const month = months.includes(sp.month ?? '') ? sp.month! : months[0]
   const today = istNow().day
-  const [days, wallet, canteen] = await Promise.all([dailySummary(addDays(today, -13), today), walletStatement(month), getCanteen()])
-  const monthDays = await dailySummary(`${month}-01`, `${month}-31`)
+  const outlet = await managerScope()
+  const [days, wallet, canteen] = await Promise.all([dailySummary(addDays(today, -13), today, outlet), walletStatement(month, outlet), getCanteen(outlet ?? undefined)])
+  const monthDays = await dailySummary(`${month}-01`, `${month}-31`, outlet)
   const monthNet = monthDays.reduce((s, d) => s + d.net, 0)
   const gst = gstSplit(monthNet, canteen.gst)
   const walletTotal = wallet.reduce((s, p) => s + p.amount, 0)
@@ -33,7 +35,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-7xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Reports</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Reports{outlet ? ` · ${canteen.name}` : ' · all outlets'}</h1>
           <p className="mt-1 text-sm text-mute">Day close for the cash counter, GST for accounts, wallet spend per employee. Everything downloads as CSV for Excel.</p>
         </div>
         <form className="flex items-center gap-2">

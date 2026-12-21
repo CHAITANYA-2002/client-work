@@ -269,6 +269,7 @@ const HI: Record<string, string> = {
   Counter: 'काउंटर',
   Preparing: 'बन रहा है',
   'Start cooking': 'बनाना शुरू करें',
+  'Choose outlet': 'आउटलेट चुनें',
   'Tap here to turn on sound': 'आवाज़ चालू करने के लिए यहाँ दबाएँ',
   'Ready · call token': 'तैयार · टोकन बुलाएँ',
   'Ready for pickup': 'लेने के लिए तैयार',

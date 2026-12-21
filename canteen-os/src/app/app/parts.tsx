@@ -16,6 +16,7 @@ export type MyOrder = {
   payment_mode: string
   rating: number | null
   live: boolean
+  outlet?: string
   items: { dish_id: number; name: string; qty: number }[]
 }
 
@@ -61,6 +62,7 @@ export function LiveOrder({ order, onChanged }: { order: MyOrder; onChanged: () 
       <div className="flex items-start justify-between">
         <div>
           <div className="eyebrow text-saffron">{ready ? t('Ready · please collect') : t('Your token')}</div>
+          {order.outlet && <div className="mt-0.5 text-xs text-white/60">{order.outlet}</div>}
           <div className="font-display mt-1 text-[56px] font-semibold leading-none text-saffron">#{order.token}</div>
         </div>
         <span className={`grid h-14 w-14 place-items-center rounded-full ${ready ? 'pulse-ring bg-saffron text-night' : 'border border-saffron/40 text-saffron'}`}>

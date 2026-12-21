@@ -16,8 +16,8 @@ export type KLine = { dish: MenuDish; qty: number }
 
 const IDLE_MS = 90_000
 
-export function Kiosk({ canteen, site, upi }: { canteen: string; site: string; upi: string }) {
-  const { data: menu, refresh } = usePoll<Menu>('/api/menu', 15_000)
+export function Kiosk({ canteen, site, upi, outletId }: { canteen: string; site: string; upi: string; outletId: number }) {
+  const { data: menu, refresh } = usePoll<Menu>(`/api/menu?outlet=${outletId}`, 15_000)
   const shift = useShift()
   const [stage, setStage] = useState<Stage>('welcome')
   const [cart, setCart] = useState<Map<number, number>>(new Map())

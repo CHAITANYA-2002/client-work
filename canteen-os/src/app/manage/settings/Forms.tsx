@@ -16,15 +16,15 @@ export function CanteenForm({ value }: { value: Canteen }) {
   return (
     <form action={action} className="mt-4 grid gap-3 sm:grid-cols-2">
       <label>
-        <span className="text-xs font-semibold text-mute">Canteen name</span>
+        <span className="text-xs font-semibold text-mute">Brand name (all outlets)</span>
         <input name="name" defaultValue={value.name} className="field mt-1" required />
       </label>
       <label>
-        <span className="text-xs font-semibold text-mute">Location</span>
+        <span className="text-xs font-semibold text-mute">Company / campus</span>
         <input name="site" defaultValue={value.site} className="field mt-1" />
       </label>
       <label>
-        <span className="text-xs font-semibold text-mute">UPI ID for counter QR</span>
+        <span className="text-xs font-semibold text-mute">Default UPI ID (an outlet can set its own)</span>
         <input name="upi" defaultValue={value.upi} className="field mt-1 font-mono" required />
       </label>
       <label>
@@ -56,15 +56,7 @@ export function PinForm() {
   return (
     <form action={action} className="mt-4 flex flex-wrap items-end gap-2">
       <label>
-        <span className="text-xs font-semibold text-mute">Screen</span>
-        <select name="role" className="field mt-1">
-          <option value="cashier">Billing counter</option>
-          <option value="kitchen">Kitchen</option>
-          <option value="manager">Manager</option>
-        </select>
-      </label>
-      <label>
-        <span className="text-xs font-semibold text-mute">New PIN</span>
+        <span className="text-xs font-semibold text-mute">New owner PIN</span>
         <input name="pin" inputMode="numeric" pattern="\d{4,6}" className="field mt-1 w-32 font-mono" required />
       </label>
       <button className="btn btn-dark" disabled={pending}>

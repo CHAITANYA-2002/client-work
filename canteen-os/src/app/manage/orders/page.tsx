@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Smartphone, Store, TabletSmartphone } from 'lucide-react'
+import { managerScope } from '@/lib/auth'
 import { q } from '@/lib/db'
 import { rupees } from '@/lib/money'
 import { PAYMENT_MODES } from '@/lib/shifts'
@@ -16,7 +17,7 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: 'bg-chili-soft text-chili',
 }
 
-type Row = { id: number; token: number; created_at: string; status: string; channel: string; total: number; payment_mode: string; customer: string | null; emp_code: string | null; items: string; rating: number | null }
+type Row = { id: number; outlet: string; token: number; created_at: string; status: string; channel: string; total: number; payment_mode: string; customer: string | null; emp_code: string | null; items: string; rating: number | null }
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ day?: string; status?: string; pay?: string; q?: string }> }) {
   const sp = await searchParams
@@ -24,14 +25,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const status = sp.status ?? ''
   const pay = sp.pay ?? ''
   const term = (sp.q ?? '').slice(0, 40)
+  const outlet = await managerScope()
   const rows = await q<Row>(
-    `SELECT o.id, o.token, o.created_at, o.status, o.channel, o.total - o.discount AS total, o.payment_mode, o.rating, c.name AS customer, c.emp_code,
+    `SELECT o.id, ot.name AS outlet, o.token, o.created_at, o.status, o.channel, o.total - o.discount AS total, o.payment_mode, o.rating, c.name AS customer, c.emp_code,
             (SELECT string_agg(i.qty || '× ' || i.name, ', ' ORDER BY i.id) FROM order_items i WHERE i.order_id = o.id) AS items
-     FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
-     WHERE o.day = $1 AND ($2 = '' OR o.status = $2) AND ($3 = '' OR o.payment_mode = $3)
+     FROM orders o LEFT JOIN customers c ON c.id = o.customer_id JOIN outlets ot ON ot.id = o.outlet_id
+     WHERE o.day = $1 AND ($2 = '' OR o.status = $2) AND ($3 = '' OR o.payment_mode = $3) AND ($5::int IS NULL OR o.outlet_id = $5)
        AND ($4 = '' OR o.token::text = $4 OR c.name ILIKE '%' || $4 || '%' OR c.emp_code ILIKE '%' || $4 || '%')
      ORDER BY o.created_at DESC LIMIT 300`,
-    [day, status, pay, term],
+    [day, status, pay, term, outlet],
   )
   const live = rows.filter((r) => r.status !== 'cancelled')
   const total = live.reduce((s, r) => s + r.total, 0)
@@ -85,6 +87,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <thead>
             <tr className="border-b border-line text-left text-xs text-mute">
               <th className="px-4 py-3 font-semibold">Token</th>
+              {!outlet && <th className="px-3 py-3 font-semibold">Outlet</th>}
               <th className="px-3 py-3 font-semibold">Time</th>
               <th className="px-3 py-3 font-semibold">Customer</th>
               <th className="px-3 py-3 font-semibold">Items</th>
@@ -103,6 +106,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     {r.channel === 'app' ? <Smartphone size={13} className="text-sky" /> : r.channel === 'kiosk' ? <TabletSmartphone size={13} className="text-brass-ink" /> : <Store size={13} className="text-mute" />}
                   </span>
                 </td>
+                {!outlet && <td className="px-3 py-2.5 text-ink-2">{r.outlet}</td>}
                 <td className="px-3 py-2.5 text-ink-2">{istClock(r.created_at)}</td>
                 <td className="px-3 py-2.5">{r.customer ? <span title={r.emp_code ?? ''}>{r.customer}</span> : <span className="text-mute">Walk-in</span>}</td>
                 <td className="max-w-[280px] truncate px-3 py-2.5 text-ink-2" title={r.items}>
@@ -124,7 +128,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-10 text-center text-mute">
+                <td colSpan={outlet ? 8 : 9} className="px-4 py-10 text-center text-mute">
                   No orders match.
                 </td>
               </tr>

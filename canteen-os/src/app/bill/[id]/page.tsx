@@ -15,8 +15,10 @@ export default async function BillPage({ params, searchParams }: { params: Promi
   const id = Number((await params).id)
   const { print } = await searchParams
   if (!Number.isInteger(id) || id <= 0) notFound()
-  const [bill, role, emp, canteen] = await Promise.all([getBill(id), staffRole(), employeeId(), getCanteen()])
+  const [bill, role, emp] = await Promise.all([getBill(id), staffRole(), employeeId()])
   if (!bill) notFound()
+  // The bill carries the outlet's own name, address and FSSAI number.
+  const canteen = await getCanteen(bill.outlet_id)
   if (!role && !(emp && emp === bill.customer_id)) redirect(`/login?next=/bill/${id}`)
 
   const net = bill.total - bill.discount

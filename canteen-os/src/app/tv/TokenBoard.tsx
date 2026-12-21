@@ -8,8 +8,8 @@ import { chime, usePoll } from '@/lib/client'
 
 type Board = { canteen: string; preparing: number[]; ready: number[] }
 
-export function TokenBoard({ qr }: { qr: string }) {
-  const { data } = usePoll<Board>('/api/tv', 3000)
+export function TokenBoard({ qr, outletId }: { qr: string; outletId: number }) {
+  const { data } = usePoll<Board>(`/api/tv?outlet=${outletId}`, 3000)
   const seen = useRef<Set<number> | null>(null)
   const [fresh, setFresh] = useState<Set<number>>(new Set())
 

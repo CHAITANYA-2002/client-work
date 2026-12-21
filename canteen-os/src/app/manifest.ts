@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { getCanteen } from '@/lib/store'
 
+// Read at request time: the build must never touch the database.
+export const dynamic = 'force-dynamic'
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const canteen = await getCanteen()
   return {

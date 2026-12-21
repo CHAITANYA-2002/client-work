@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { handle, ok } from '@/lib/api'
-import { kioskActive, verifyEmployee } from '@/lib/auth'
+import { kioskOutlet, verifyEmployee } from '@/lib/auth'
 import { one } from '@/lib/db'
 import { assertInShift, createOrder, OrderError, orderInput } from '@/lib/orders'
 
@@ -12,7 +12,8 @@ const body = z.object({
 })
 
 export const POST = handle(async (req: Request) => {
-  if (!(await kioskActive())) return NextResponse.json({ error: 'This kiosk is locked. Please order at the counter.' }, { status: 401 })
+  const outletId = await kioskOutlet()
+  if (!outletId) return NextResponse.json({ error: 'This kiosk is locked. Please order at the counter.' }, { status: 401 })
   const input = body.parse(await req.json())
   await assertInShift(input.lines.map((l) => l.dishId))
 
@@ -25,7 +26,7 @@ export const POST = handle(async (req: Request) => {
     customerId = who.id
   }
 
-  const order = await createOrder({ lines: input.lines, payment: input.payment, customerId, channel: 'kiosk', note: '', discount: 0 })
+  const order = await createOrder({ lines: input.lines, payment: input.payment, customerId, channel: 'kiosk', note: '', discount: 0, outletId })
   const wallet = customerId ? await one<{ wallet: number; name: string }>(`SELECT wallet, name FROM customers WHERE id = $1`, [customerId]) : null
   return ok({ ...order, wallet: wallet?.wallet ?? null, name: wallet?.name.split(' ')[0] ?? null })
 })

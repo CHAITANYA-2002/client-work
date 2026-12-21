@@ -3,6 +3,9 @@ import { AlertTriangle, Lightbulb, TrendingUp } from 'lucide-react'
 import { PeakHeatmap, RankBars, RevenueBars } from '@/components/charts'
 import { RANGES, dashboard, type RangeKey } from '@/lib/analytics'
 import { buildInsights } from '@/lib/insights'
+import { managerScope } from '@/lib/auth'
+import { lowStockCount } from '@/lib/inventory'
+import { listOutlets } from '@/lib/outlets'
 import { rupees, rupeesShort } from '@/lib/money'
 import { PAYMENT_MODES, SHIFTS, shiftAt } from '@/lib/shifts'
 import { dayName, prettyDate, shortDate } from '@/lib/time'
@@ -28,7 +31,9 @@ function Delta({ now, prev, invert = false, unit = '%' }: { now: number; prev: n
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const { range = 'today' } = await searchParams
   const key = (range in RANGES ? range : 'today') as RangeKey
-  const d = await dashboard(key)
+  const outlet = await managerScope()
+  const [d, lowStock, outlets] = await Promise.all([dashboard(key, outlet), lowStockCount(outlet), listOutlets()])
+  const outletName = outlet ? outlets.find((o) => o.id === outlet)?.name : null
   const insights = buildInsights(d)
   const compare = key === 'today' ? `vs last ${dayName(d.range.to)} till now` : 'vs previous period'
 
@@ -53,7 +58,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <LiveRefresh seconds={30} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Sales dashboard</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Sales dashboard{outletName ? ` · ${outletName}` : ' · all outlets'}</h1>
           <p className="mt-1 text-sm text-mute">
             {key === 'today' ? prettyDate(d.range.to) : `${shortDate(d.range.from)} – ${shortDate(d.range.to)}`} · {compare}
           </p>
@@ -63,6 +68,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <span className="chip bg-sky/10 py-1 text-sky">{d.live.active} in kitchen</span>
             <span className="chip bg-leaf-soft py-1 text-leaf">{d.live.ready} ready</span>
             {d.live.soldout > 0 && <span className="chip bg-chili-soft py-1 text-chili">{d.live.soldout} sold out</span>}
+            {lowStock > 0 && (
+              <Link href="/manage/inventory?low=1" className="chip bg-saffron-soft py-1 text-brass-ink hover:underline">
+                {lowStock} groceries low
+              </Link>
+            )}
           </div>
           <nav className="flex rounded-xl border border-line bg-card p-1 text-sm font-semibold">
             {(Object.keys(RANGES) as RangeKey[]).map((k) => (
