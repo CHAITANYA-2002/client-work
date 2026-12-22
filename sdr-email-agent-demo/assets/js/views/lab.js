@@ -16,14 +16,14 @@ const EU = new Set(["Europe/London", "Europe/Berlin"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const FLAGS = [["unsubscribed", "Unsubscribed"], ["complained", "Spam complaint"], ["customer", "Existing customer"], ["openDeal", "Open deal"], ["competitor", "Competitor"]];
 
-const BASE = { name: "Riya Kapoor", title: "VP Revenue Operations", company: "Northwind", email: "riya@northwind.io", estatus: "verified", vertical: "SaaS", size: 240, tz: "America/New_York", ttype: "funding", tdetail: "closed a $25M Series B last month", when: "business", step: "1" };
+const BASE = { name: "Riya Kapoor", title: "VP Revenue Operations", company: "Northwind", email: "riya@northwind.example", estatus: "verified", vertical: "SaaS", size: 240, tz: "America/New_York", ttype: "funding", tdetail: "closed a $25M Series B last month", when: "business", step: "1" };
 const PRESETS = {
   "Perfect fit": {},
   "No hook, low fit": { title: "Analyst", size: 40, ttype: "", tdetail: "" },
-  "Catch-all email": { email: "info@northwind.io", estatus: "risky" },
+  "Catch-all email": { email: "info@northwind.example", estatus: "risky" },
   "Existing customer": { flags: ["customer"] },
   "3am in Tokyo": { tz: "Asia/Tokyo", when: "night" },
-  "Competitor": { email: "dana@flowrival.com", name: "Dana Fox", company: "FlowRival" },
+  "Competitor": { email: "dana@flowrival.example", name: "Dana Fox", company: "FlowRival" },
   "Spam complaint": { flags: ["complained"] },
 };
 
@@ -94,7 +94,7 @@ function resultHTML({ prospect, errors, when, step }) {
   const maxStep = cadenceFor(prospect).days.length;
   const draft = composeTouch(prospect, Math.min(step, maxStep));
   const now = sendTime(when, prospect.tz);
-  const domain = { id: "mail.flowops.io", cap: 40, sentToday: 3, sentTotal: 120, bounces: 1, complaints: 0, paused: false };
+  const domain = { id: "mail.chaitanyakhurana.com", cap: 40, sentToday: 3, sentTotal: 120, bounces: 1, complaints: 0, paused: false };
   const gate = runGate({ prospect, enrollment: { step, status: "active", maxStep }, draft, domain, now });
   const ring = icp.score >= 85 ? "var(--good)" : icp.score >= 65 ? "var(--warn)" : "var(--muted)";
   return `${errors.length ? `<div class="verdict block" style="margin:0 0 12px"><span class="vi">⚠️</span><div>${errors.map(esc).join(" · ")}</div></div>` : ""}

@@ -3,7 +3,7 @@
 import { createState, advance, isSettled } from "./engine/sim.js";
 import { SIM_START, DAY } from "./engine/clock.js";
 
-const KEY = "flowops-sim-v2";
+const KEY = "flowops-sim-v3";
 const TICK_MS = 600;
 export const SPEEDS = { "1×": 1, "4×": 4, "12×": 12 };
 export const HORIZON_DAYS = 16;

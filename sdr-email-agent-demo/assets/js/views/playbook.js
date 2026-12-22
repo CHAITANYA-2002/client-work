@@ -57,7 +57,7 @@ function mainColumn(s, c) {
   return `<div class="email ${isInt ? "internal" : ""}"><div class="ehead">
       <div class="efrom"><div class="eav ${isInt ? "int" : ""}">${isInt ? "⚙" : "M"}</div><div>
         <div class="nm">${isInt ? "FlowOps SDR Agent" : "Maya · FlowOps"}</div>
-        <div class="ad">${isInt ? "FlowOps SDR Agent → Jordan (AE) · internal" : `maya@flowops.io → ${c.email}`}</div></div></div>
+        <div class="ad">${isInt ? "FlowOps SDR Agent → Jordan (AE) · internal" : `maya@chaitanyakhurana.com → ${c.email}`}</div></div></div>
       <div class="esub">${esc(e.subject)}</div><div class="eprev">${esc(e.preview)}</div></div>
     <div class="ebody">${isInt ? '<div class="intnote">🔒 Internal note, never sent to the prospect</div>' : ""}${e.body}
       ${e.cta ? `<p><span class="cta">${esc(e.cta)} →</span> <span class="ctaurl">${esc(e.url)}</span></p>` : ""}

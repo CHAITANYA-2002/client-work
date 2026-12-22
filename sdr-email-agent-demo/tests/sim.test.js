@@ -49,7 +49,7 @@ test("every send lands inside the prospect's business hours", async () => {
 
 test("warm-up domain cap is respected each day", () => {
   const s = runDays(autopilot(), 1);
-  const d = s.domains["go.flowops.io"];
+  const d = s.domains["go.chaitanyakhurana.com"];
   assert.ok(d.sentToday <= d.cap);
 });
 
@@ -102,12 +102,12 @@ test("a suppressed or escalated contact never triggers automation again", () => 
 });
 
 test("bounce spike pauses the domain, resume restores it", () => {
-  let s = bounceSpike(createState(), "mail.flowops.io");
-  assert.ok(s.domains["mail.flowops.io"].paused);
+  let s = bounceSpike(createState(), "mail.chaitanyakhurana.com");
+  assert.ok(s.domains["mail.chaitanyakhurana.com"].paused);
   s = runDays(setApprovalMode(s, false), 1);
-  assert.ok(s.sent.every((m) => m.domain !== "mail.flowops.io"));
-  s = resumeDomain(s, "mail.flowops.io");
-  assert.equal(s.domains["mail.flowops.io"].paused, false);
+  assert.ok(s.sent.every((m) => m.domain !== "mail.chaitanyakhurana.com"));
+  s = resumeDomain(s, "mail.chaitanyakhurana.com");
+  assert.equal(s.domains["mail.chaitanyakhurana.com"].paused, false);
 });
 
 test("lab prospects can be added mid-run", () => {

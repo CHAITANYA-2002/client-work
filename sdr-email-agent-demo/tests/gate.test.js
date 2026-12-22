@@ -6,7 +6,7 @@ import { SIM_START, HOUR } from "../assets/js/engine/clock.js";
 
 const base = {
   id: "x", name: "Test Person", title: "VP RevOps", company: "Acme", vertical: "SaaS", size: 200,
-  tz: "America/Los_Angeles", region: "US", email: "t@acme.io", estatus: "verified", fit: 90,
+  tz: "America/Los_Angeles", region: "US", email: "t@acme.example", estatus: "verified", fit: 90,
   trigger: { type: "funding", detail: "raised a Series B" }, flags: {},
 };
 const domain = { id: "mail.test", cap: 40, sentToday: 0, sentTotal: 0, bounces: 0, complaints: 0, paused: false };
@@ -28,7 +28,7 @@ test("evaluates all 11 checks and sends a clean prospect", () => {
 test("unsubscribed and DNC prospects are blocked", () => {
   assert.equal(run({ flags: { unsubscribed: true } }).verdict.check, "suppression");
   assert.equal(run({ flags: { customer: true } }).verdict.check, "dnc");
-  assert.equal(run({ email: "x@flowrival.com" }).verdict.type, "block");
+  assert.equal(run({ email: "x@flowrival.example" }).verdict.type, "block");
 });
 
 test("spam complaint escalates instead of blocking", () => {

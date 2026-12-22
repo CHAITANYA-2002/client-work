@@ -5,10 +5,10 @@
 const ADDRESS = "535 Mission St, San Francisco, CA 94105";
 
 export const SENDERS = {
-  SaaS: { name: "Maya", org: "FlowOps", email: "maya@flowops.io" },
-  PE: { name: "Maya", org: "Northgate Capital", email: "maya@northgate.vc" },
-  Recruiting: { name: "Maya", org: "Brightpath Talent", email: "maya@brightpath.co" },
-  CRE: { name: "Maya", org: "Keystone CRE Advisors", email: "maya@keystonecre.com" },
+  SaaS: { name: "Maya", org: "FlowOps", email: "maya@chaitanyakhurana.com" },
+  PE: { name: "Maya", org: "Northgate Capital", email: "maya@northgate.example" },
+  Recruiting: { name: "Maya", org: "Brightpath Talent", email: "maya@brightpath.example" },
+  CRE: { name: "Maya", org: "Keystone CRE Advisors", email: "maya@keystonecre.example" },
 };
 
 export const CADENCE = {
