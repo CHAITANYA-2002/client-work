@@ -16,6 +16,9 @@ test suite. No backend, no API key, no email is ever really sent.
 
 **Live:** https://chaitanya-2002.github.io/client-work/sdr-email-agent-demo/sdr-client-demo.html
 
+> This is the original simulation. FlowOps is now a working product with real sending, replies,
+> accounts and a database. Its public sample is at https://flowops-sample.vercel.app
+
 ## What you can do in it
 
 | View | What it shows |
