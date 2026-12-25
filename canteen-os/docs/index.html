@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rasoi canteen docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--ok:#17703a;--warn:#8f5200;--bad:#b3261e;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;--head:"Playfair Display",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif;--h1-w:700;--h2-w:700;--h1-ls:-.02em;--bg:#fdfefe;--ink:#182a25;--muted:#526b63;--line:#d6e5e1;--soft:#eff8f5;--accent:#0f5a43;--on-accent:#ffffff;--link:#0f5a43;--band:#0d3f31;--band-ink:#fbf8ee;--pre:#172c25;--pre-ink:#e6efec;}
+@media (prefers-color-scheme:dark){:root{--ok:#6fd195;--warn:#f0b45b;--bad:#ff958c;--bg:#121917;--ink:#e8edec;--muted:#a8b8b3;--line:#344741;--soft:#1d2a26;--accent:#7ce9c8;--on-accent:#111111;--link:#7ce9c8;--band:#08261d;--band-ink:#fbf8ee;--pre:#0a0f0e;--pre-ink:#dbe6e3;}}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.62 var(--body);font-variant-numeric:lining-nums}
+h1,h2,h3{font-variant-numeric:lining-nums!important;overflow-wrap:break-word}
+td.n{font-variant-numeric:lining-nums tabular-nums}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:3px}
+.top{background:var(--band);color:var(--band-ink)}
+.top a{color:inherit}
+.top-in{max-width:1160px;margin:0 auto;padding:56px 32px 48px}
+h1{font:var(--h1-w) clamp(34px,5vw,54px)/1.08 var(--head);letter-spacing:var(--h1-ls,-.02em);margin:0;max-width:18ch;text-wrap:balance}
+.sum{font-size:20px;line-height:1.5;max-width:62ch;margin:18px 0 0;opacity:.92}
+.shell{max-width:1160px;margin:0 auto;padding:44px 32px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:28px;align-self:start;font-size:15px;line-height:1.4}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc a{display:block;padding:6px 0 6px 14px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+.toc a:hover{color:var(--ink)}
+.toc a.on{border-color:var(--accent);color:var(--ink);font-weight:600}
+main{min-width:0}
+main>section+section{margin-top:60px}
+h2{font:var(--h2-w) 29px/1.2 var(--head);letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h3{font:var(--h2-w) 20px/1.3 var(--head);margin:32px 0 8px}
+p,ul,ol,dl{max-width:70ch;margin:0 0 16px}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:0 0 20px;max-width:820px}
+pre{margin:0;padding:16px 18px;background:var(--pre);color:var(--pre-ink);border-radius:8px;overflow-x:auto;font:14px/1.6 var(--mono)}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.copy{position:absolute;top:8px;right:8px;font:600 13px/1 var(--body);color:var(--pre-ink);background:var(--pre);border:1px solid currentColor;border-radius:6px;padding:7px 10px;cursor:pointer}
+.copy:hover{background:var(--pre-ink);color:var(--pre)}
+.scroll{overflow-x:auto;margin:0 0 22px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:10px 18px 10px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:14.5px;border-bottom-width:2px;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+td:last-child,th:last-child{padding-right:0}
+.first td:first-child{font-weight:600}
+.note{border-left:4px solid var(--accent);background:var(--soft);padding:14px 18px;margin:0 0 22px;max-width:74ch;border-radius:0 6px 6px 0}
+.note.bad{border-color:var(--bad)}
+.note>:last-child{margin-bottom:0}
+.st{font-weight:600;white-space:nowrap}
+.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.no{color:var(--bad)}
+.steps{list-style:none;counter-reset:s;padding:0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 18px 44px;margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15px;display:grid;place-items:center}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:13px;top:33px;bottom:4px;width:1px;background:var(--line)}
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:0 0 22px}
+figure{margin:0}
+figure img,figure video{display:block;width:100%;height:auto;border-radius:6px;background:var(--soft)}
+figcaption{font-size:15px;color:var(--muted);margin-top:8px}
+.tree{white-space:pre;line-height:1.7}
+.foot{max-width:1160px;margin:0 auto;padding:0 32px 48px;color:var(--muted);font-size:15px}
+@media (max-width:860px){
+  .top-in{padding:36px 20px 32px}
+  .shell{grid-template-columns:minmax(0,1fr);gap:28px;padding:24px 20px 64px}
+  .toc{position:static}
+  .toc ul{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .toc a,.toc a.on{border:0;padding:4px 0}
+  .foot{padding:0 20px 40px}
+  .sum{font-size:18px}
+  pre{padding-top:50px}
+  .scroll table{min-width:540px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toc,.copy{display:none}.shell{display:block;padding:24px 0}.top{background:none;color:#000}body{font-size:11pt}section{break-inside:auto}pre{white-space:pre-wrap}}
+
+.top-in:has(>.side){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:52px;grid-template-rows:auto 1fr;align-items:start}
+.top-in>.side{grid-column:2;grid-row:1/span 2;align-self:center}
+.side img{display:block;width:100%;height:auto;border-radius:6px}
+.side figcaption{color:inherit;opacity:.85}
+@media (max-width:860px){.top-in:has(>.side){display:block}.side{margin-top:28px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><h1>Rasoi, the office canteen system</h1><p class="sum">Ordering, billing, kitchen tickets, employee wallets, grocery stock and sales reports for canteens that run day and night. One owner can run many outlets.</p><figure class="side"><img src="assets/launcher.jpg" width="1280" height="800" alt="Rasoi launcher with manager, billing, kiosk, kitchen and token screens"></figure></div></header>
+<div class="shell">
+<nav class="toc" aria-label="On this page"><ul><li><a href="#screens">One canteen, six screens</a></li><li><a href="#demo">Five-minute demo</a></li><li><a href="#outlets">Outlets, wallets and stock</a></li><li><a href="#golive">Going live</a></li><li><a href="#dev">Run and change it</a></li></ul></nav>
+<main><section aria-labelledby="screens"><h2 id="screens">One canteen, six screens</h2><div class="scroll"><table class="first"><thead><tr><th scope="col">Screen</th><th scope="col">Address</th><th scope="col">Who</th></tr></thead><tbody><tr><td>Manager</td><td><code>/manage</code></td><td>Owner: sales, menu, stock, reports and outlets</td></tr><tr><td>Billing counter</td><td><code>/pos</code></td><td>Cashier: bill, take payment, top up wallets</td></tr><tr><td>Kitchen</td><td><code>/kitchen</code></td><td>Cooks: tickets by station, mark ready, sold out</td></tr><tr><td>Kiosk</td><td><code>/kiosk</code></td><td>Customers ordering on a tablet</td></tr><tr><td>Token TV</td><td><code>/tv</code></td><td>Everyone waiting</td></tr><tr><td>Employee app</td><td><code>/app</code></td><td>Staff ordering from their phone</td></tr></tbody></table></div><p>The PIN decides which screen opens, and a PIN works only at its own outlet. Demo PINs are shown on the login page.</p></section><section aria-labelledby="demo"><h2 id="demo">Five-minute demo</h2><p>Open <a href="https://canteen-os-demo.vercel.app">canteen-os-demo.vercel.app</a>.</p><ol class="steps"><li>Put <code>/tv</code> in one window and <code>/kitchen</code> in another.</li><li>Scan the QR on the home page with a phone and place an order.</li><li>The ticket reaches the kitchen with a sound. Press <strong>Start cooking</strong>, then <strong>Ready</strong>.</li><li>The TV turns green and the phone buzzes.</li><li>Make a counter bill on <code>/pos</code> with a UPI QR.</li><li>Mark a dish sold out in the kitchen. It disappears from the app and counter.</li><li>Finish on <code>/manage</code>: today against last week, rush hours, and how much to cook tomorrow.</li></ol><div class="media"><figure><img src="assets/token-screen.jpg" alt="Token screen with preparing and ready numbers" loading="lazy"><figcaption>The token screen for the canteen TV</figcaption></figure></div><p>Sample orders arrive every minute. Reset in Settings after the meeting.</p></section><section aria-labelledby="outlets"><h2 id="outlets">Outlets, wallets and stock</h2><ul><li>Each outlet has its own menu, prices, tokens, stock, suppliers, PINs, UPI ID and FSSAI number.</li><li>Employees and wallets are shared. Money added at one outlet can be spent at another.</li><li>A new outlet can copy an existing menu and grocery list.</li><li>Stock covers purchase bills, use, waste, low-stock alerts and food cost as a share of sales.</li><li>Menus change with the shift, from breakfast to night.</li></ul></section><section aria-labelledby="golive"><h2 id="golive">Going live</h2><ol class="steps"><li>Create a new Neon database and a new <code>SESSION_SECRET</code>. Remove <code>DEMO_MODE</code>, which also turns off the demo PINs.</li><li>Set the brand name, GST rate and GSTIN. Change the owner PIN.</li><li>For each outlet set the name, UPI ID, FSSAI number and PINs.</li><li>Remove sample data and add the real employees.</li><li>Count the opening stock and set minimum levels.</li><li>Print a test bill on the 80 mm printer.</li></ol><p>Not built yet: wallet top-up by payment gateway, employee import from HR software, and stock that falls automatically by recipe.</p></section><section aria-labelledby="dev"><h2 id="dev">Run and change it</h2><div class="code"><pre><code>npm install
+npm run dev</code></pre></div><p>Open <code>http://localhost:5440</code>. The first start takes about 15 seconds to create sample data. Check with <code>npm test</code> and <code>npm run typecheck</code>.</p><div class="code"><pre><code>npx vercel@latest deploy --prod --yes --scope chaitanya2002s-projects</code></pre></div><div class="scroll"><table class="first"><thead><tr><th scope="col">To change</th><th scope="col">Look in</th></tr></thead><tbody><tr><td>Brand colours</td><td><code>src/app/globals.css</code>, the <code>@theme</code> block</td></tr><tr><td>Hindi text</td><td><code>src/lib/i18n.ts</code></td></tr><tr><td>Dish photos and credits</td><td><code>src/lib/dish-photos.ts</code></td></tr><tr><td>Quick combos</td><td><code>src/lib/combos.ts</code></td></tr></tbody></table></div><p>Phone notifications need the two <code>VAPID</code> keys. On an iPhone the app must be added to the home screen first.</p></section></main>
+</div>
+<footer class="foot">Written 23 December 2026 from the project's code and notes. The live demo opened normally that day.</footer>
+<script>
+document.querySelectorAll('.code').forEach(function(box){
+  var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';
+  b.addEventListener('click',function(){
+    var t=box.querySelector('pre').innerText;
+    var done=function(ok){b.textContent=ok?'Copied':'Press Ctrl+C';setTimeout(function(){b.textContent='Copy'},1600)};
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){done(true)},function(){pick();done(false)})}else{pick();done(false)}
+    function pick(){var r=document.createRange();r.selectNodeContents(box.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r)}
+  });box.appendChild(b)});
+var links=[].slice.call(document.querySelectorAll('.toc a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+function mark(){var i=0;heads.forEach(function(h,k){if(h.getBoundingClientRect().top<140)i=k});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)i=heads.length-1;
+  links.forEach(function(a,k){a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+addEventListener('scroll',mark,{passive:true});mark();
+</script>
+</body>
+</html>

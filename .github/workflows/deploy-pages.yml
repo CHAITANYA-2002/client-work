@@ -29,7 +29,7 @@ jobs:
         run: npm ci && npm test && npm run build
 
       - name: Build Medtrova Enterprise
-        working-directory: healthcare-bi/web
+        working-directory: medtrova/web
         env:
           # Falls back to the saved snapshots when this API cannot be reached.
           VITE_API_URL: https://medtrova-demo.vercel.app
@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir -p _site/healthcare _site/accrova _site/helix _site/revantis _site/mahina _site/aria _site/finance-email-agent-demo _site/sdr-email-agent-demo
           cp index.html _site/index.html
-          cp -r healthcare-bi/web/dist/* _site/healthcare/
+          cp -r medtrova/web/dist/* _site/healthcare/
           cp -r accrova/dist/* _site/accrova/
           cp accrova/pages-stub/index.html _site/helix/index.html
           cp accrova/pages-stub/index.html _site/revantis/index.html

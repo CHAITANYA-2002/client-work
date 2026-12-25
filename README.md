@@ -11,12 +11,12 @@ Aria runs on Vercel with its own database. Open the link above and launch any of
 
 ## Projects
 
-### 🩺 [`healthcare-bi/`](healthcare-bi/) · [live ↗](https://chaitanya-2002.github.io/client-work/healthcare/)
+### 🩺 [`medtrova/`](medtrova/) · [live ↗](https://chaitanya-2002.github.io/client-work/healthcare/)
 **Medtrova Enterprise** — a full-stack healthcare equipment operations and BI
 platform spanning sales, installation, service, inventory, finance, analytics,
 and four permission-scoped portals. Built with FastAPI, React, SQLite/PostgreSQL
 data models, deterministic ETL, and synthetic data. The hosted demo uses static
-snapshots and safe demo logins. See [its README](healthcare-bi/README.md).
+snapshots and safe demo logins. See [its README](medtrova/README.md).
 
 ### 📊 [`accrova/`](accrova/) · [live ↗](https://chaitanya-2002.github.io/client-work/accrova/)
 **Accrova** — revenue and customers on one desk, for businesses that are paid every month. Key
@@ -56,7 +56,7 @@ sending, replies, accounts and a database: [open its public sample](https://flow
 
 | Project | Run |
 | --- | --- |
-| Medtrova Enterprise | `cd healthcare-bi && .\scripts\bootstrap.ps1` → API on http://localhost:8000 and web app on http://localhost:5173 |
+| Medtrova Enterprise | `cd medtrova && .\scripts\bootstrap.ps1` → API on http://localhost:8000 and web app on http://localhost:5173 |
 | Accrova | `cd accrova && npm install && npm run dev` → http://localhost:5173 |
 | Rasoi | `cd canteen-os && npm install && npm run dev` (no database setup needed) |
 | Aria Front Desk | `cd aria-frontdesk && npm install && npm run dev` → http://localhost:5440/studio (no database setup needed) |
@@ -78,5 +78,5 @@ Vercel (project `aria-frontdesk`, Neon Postgres); `/aria/` on Pages redirects th
 
 Copyright © 2026 Chaitanya Khurana. All rights reserved: see [LICENSE](LICENSE). You may read the
 code and use the live demos, but not copy, sell or reuse the code without written permission.
-`healthcare-bi/` keeps its own [MIT licence](healthcare-bi/LICENSE). Open-source packages and the
+`medtrova/` keeps its own [MIT licence](medtrova/LICENSE). Open-source packages and the
 canteen dish photos stay under their own licences. All data shown in these demos is made up.

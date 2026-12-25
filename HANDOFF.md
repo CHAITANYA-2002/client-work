@@ -5,7 +5,7 @@ Last updated 25 December 2026.
 | Folder | Product | Where it runs | Deploy |
 | --- | --- | --- | --- |
 | `accrova/` | Accrova, revenue and customer desk | GitHub Pages `/accrova/` | push to `main` |
-| `healthcare-bi/` | Medtrova, equipment operations | GitHub Pages `/healthcare/` | push to `main` |
+| `medtrova/` | Medtrova, equipment operations | GitHub Pages `/healthcare/` | push to `main` |
 | `finance-email-agent-demo/` | Northwind Finance, lender email agent | GitHub Pages | push to `main` |
 | `sdr-email-agent-demo/` | FlowOps, the original simulation | GitHub Pages | push to `main` |
 | `aria-frontdesk/` | Aria, clinic front desk | Vercel `aria-frontdesk` | `npx vercel deploy --prod` in the folder |

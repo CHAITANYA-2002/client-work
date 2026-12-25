@@ -138,7 +138,7 @@ docs/             BRD, SRS, architecture, ERD, sequences, workflows, API,
 
 ```bash
 git clone https://github.com/CHAITANYA-2002/client-work.git
-cd client-work/healthcare-bi
+cd client-work/medtrova
 
 # one-command bootstrap (deps + deterministic database + both servers)
 ./scripts/bootstrap.sh          # Windows: .\scripts\bootstrap.ps1
