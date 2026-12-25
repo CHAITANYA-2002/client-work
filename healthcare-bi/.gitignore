@@ -5,3 +5,6 @@ web/dist/
 data/*.db
 data/raw/
 .env
+.env.*
+!.env.example
+.vercel

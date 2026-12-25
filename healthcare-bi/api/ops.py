@@ -8,19 +8,21 @@ workflows (assign/resolve tickets, record payments, adjust stock...).
 """
 
 import os
-import sqlite3
 import time
 from datetime import date
-from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from .auth import current_user, login, require, require_permissions
-from .clinical_ai import AiNotConfiguredError, AiProviderError, generate_prescription_draft
+from .auth import current_user, login, require_permissions
+from .clinical_ai import AiNotConfiguredError, AiProviderError, generate_prescription_draft, is_configured
+from .database import connect as db
+from .public_demo import (
+    block_in_public, check_ai_quota, check_prescription_quota, client_address, is_public, safe_issue, visitor,
+    visitor_scope,
+)
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "medtrova.db"
 router = APIRouter(prefix="/api/ops")
 
 # ------------------------------------------------------------------
@@ -108,6 +110,7 @@ ORDER_TRANSITIONS = {
 SLA_HOURS = {"critical": 24, "high": 48, "medium": 72, "low": 120}
 AI_DRAFT_MAX_PER_MINUTE = int(os.getenv("MEDTROVA_AI_DRAFTS_PER_MINUTE", "5"))
 _ai_draft_attempts: dict[int, list[float]] = {}
+AI_NOT_CONFIGURED = "AI drafting is not configured. Add GEMINI_API_KEY to enable it."
 
 
 def paginate(request_limit: int | None, offset: int) -> tuple[str, tuple]:
@@ -115,13 +118,6 @@ def paginate(request_limit: int | None, offset: int) -> tuple[str, tuple]:
     if request_limit is None:
         return "", ()
     return " LIMIT ? OFFSET ?", (request_limit, offset)
-
-
-def db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
 
 
 def rows(conn, sql, args=()):
@@ -171,11 +167,12 @@ def check_ai_draft_rate_limit(user_id: int) -> None:
     _ai_draft_attempts[user_id] = [*recent, now]
 
 
-def prescription_document(conn: sqlite3.Connection, prescription_id: int) -> dict:
+def prescription_document(conn, prescription_id: int, visitor_id: str | None = None) -> dict:
+    scope, scope_args = visitor_scope(visitor_id)
     prescription = conn.execute(
         """SELECT p.*, u.full_name AS doctor_name, u.designation AS doctor_designation
            FROM prescriptions p JOIN users u ON u.user_id=p.doctor_id
-           WHERE p.prescription_id=?""", (prescription_id,)
+           WHERE p.prescription_id=?""" + scope, (prescription_id, *scope_args)
     ).fetchone()
     if not prescription:
         raise HTTPException(404, "prescription not found")
@@ -206,8 +203,9 @@ def prescription_document(conn: sqlite3.Connection, prescription_id: int) -> dic
 # ---------------------------------------------------------------- auth
 
 @router.post("/auth/login")
-def auth_login(body: LoginRequest):
-    return login(body.username.strip().lower(), body.password)
+def auth_login(body: LoginRequest, request: Request):
+    client = client_address(request) if is_public() else ""
+    return login(body.username.strip().lower(), body.password, client)
 
 
 @router.get("/auth/me")
@@ -218,15 +216,15 @@ def auth_me(user: dict = Depends(current_user)):
 # -------------------------------------------------------- prescriptions
 
 @router.get("/prescriptions")
-def prescriptions(user: dict = Depends(require_clinical_viewer)):
+def prescriptions(user: dict = Depends(require_clinical_viewer), visitor_id: str | None = Depends(visitor)):
     conn = db()
-    where = ""
-    args: tuple = ()
+    scope, args = visitor_scope(visitor_id)
+    where = " WHERE 1=1" + scope
     # Doctors only see prescriptions they issued; reception sees the hospital
     # print queue. This keeps patient data scoped even between clinical roles.
     if user["role"] == "doctor":
-        where = " WHERE p.doctor_id=?"
-        args = (user["id"],)
+        where += " AND p.doctor_id=?"
+        args = (*args, user["id"])
     data = rows(conn, f"""SELECT p.prescription_id, p.prescription_no, p.patient_name,
                                  p.patient_age, p.patient_sex, p.diagnosis, p.status, p.issued_on,
                                  u.full_name AS doctor_name, COUNT(m.prescription_medicine_id) AS medicine_count
@@ -234,21 +232,23 @@ def prescriptions(user: dict = Depends(require_clinical_viewer)):
                           JOIN users u ON u.user_id=p.doctor_id
                           LEFT JOIN prescription_medicines m ON m.prescription_id=p.prescription_id
                           {where}
-                          GROUP BY p.prescription_id
+                          GROUP BY p.prescription_id, u.full_name
                           ORDER BY p.prescription_id DESC""", args)
     conn.close()
     return {"prescriptions": data}
 
 
 @router.post("/prescriptions")
-def create_prescription(body: PrescriptionCreateRequest, user: dict = Depends(require_doctor)):
+def create_prescription(body: PrescriptionCreateRequest, user: dict = Depends(require_doctor),
+                        visitor_id: str | None = Depends(visitor)):
     conn = db()
+    check_prescription_quota(conn, visitor_id)
     cur = conn.execute(
         """INSERT INTO prescriptions
-           (patient_name,patient_age,patient_sex,patient_phone,symptoms,diagnosis,advice,doctor_id,issued_on)
-           VALUES (?,?,?,?,?,?,?,?,datetime('now'))""",
+           (patient_name,patient_age,patient_sex,patient_phone,symptoms,diagnosis,advice,doctor_id,visitor_id,issued_on)
+           VALUES (?,?,?,?,?,?,?,?,?,datetime('now'))""",
         (body.patient_name.strip(), body.patient_age, body.patient_sex, body.patient_phone.strip(),
-         body.symptoms.strip(), body.diagnosis.strip(), body.advice.strip(), user["id"]),
+         body.symptoms.strip(), body.diagnosis.strip(), body.advice.strip(), user["id"], visitor_id),
     )
     prescription_id = cur.lastrowid
     prescription_no = f"RX-{date.today():%Y%m%d}-{prescription_id:05d}"
@@ -264,25 +264,31 @@ def create_prescription(body: PrescriptionCreateRequest, user: dict = Depends(re
     )
     audit(conn, user, "issue", "prescription", prescription_id,
           f"prescription_no={prescription_no}; medicines={len(body.medicines)}")
-    document = prescription_document(conn, prescription_id)
+    document = prescription_document(conn, prescription_id, visitor_id)
     conn.commit()
     conn.close()
     return document
 
 
 @router.post("/prescriptions/ai-draft")
-def ai_prescription_draft(body: AiPrescriptionDraftRequest, user: dict = Depends(require_doctor)):
+def ai_prescription_draft(body: AiPrescriptionDraftRequest, request: Request,
+                          user: dict = Depends(require_doctor)):
     """Draft only: no patient identifiers are sent and no prescription is issued."""
-    if not os.getenv("OPENAI_API_KEY"):
-        raise HTTPException(503, "AI drafting is not configured. Add OPENAI_API_KEY to enable it.")
-    check_ai_draft_rate_limit(user["id"])
+    if not is_configured():
+        raise HTTPException(503, AI_NOT_CONFIGURED)
+    if is_public():
+        conn = db()
+        check_ai_quota(conn, request)
+        conn.close()
+    else:
+        check_ai_draft_rate_limit(user["id"])
     clinical_context = body.model_dump()
     try:
         draft = AiPrescriptionDraftResponse.model_validate(
-            generate_prescription_draft(clinical_context, user["username"])
+            generate_prescription_draft(clinical_context)
         )
     except AiNotConfiguredError:
-        raise HTTPException(503, "AI drafting is not configured. Add OPENAI_API_KEY to enable it.")
+        raise HTTPException(503, AI_NOT_CONFIGURED)
     except (AiProviderError, ValueError):
         raise HTTPException(502, "AI drafting is temporarily unavailable. Review the prescription manually.")
     conn = db()
@@ -293,9 +299,10 @@ def ai_prescription_draft(body: AiPrescriptionDraftRequest, user: dict = Depends
 
 
 @router.get("/prescriptions/{prescription_id}")
-def prescription(prescription_id: int, user: dict = Depends(require_clinical_viewer)):
+def prescription(prescription_id: int, user: dict = Depends(require_clinical_viewer),
+                 visitor_id: str | None = Depends(visitor)):
     conn = db()
-    document = prescription_document(conn, prescription_id)
+    document = prescription_document(conn, prescription_id, visitor_id)
     if user["role"] == "doctor" and document["doctor_id"] != user["id"]:
         conn.close()
         raise HTTPException(403, "doctors can only open prescriptions they issued")
@@ -304,9 +311,10 @@ def prescription(prescription_id: int, user: dict = Depends(require_clinical_vie
 
 
 @router.post("/prescriptions/{prescription_id}/print")
-def print_prescription(prescription_id: int, user: dict = Depends(require_receptionist)):
+def print_prescription(prescription_id: int, user: dict = Depends(require_receptionist),
+                       visitor_id: str | None = Depends(visitor)):
     conn = db()
-    prescription_document(conn, prescription_id)  # validates that the document exists
+    prescription_document(conn, prescription_id, visitor_id)  # validates that the document exists
     audit(conn, user, "print", "prescription", prescription_id, "hospital letterhead")
     conn.commit()
     conn.close()
@@ -411,7 +419,7 @@ def platform(portal: str | None = None, user: dict = Depends(current_user)):
                                  FROM assets a JOIN equipment_models m USING(model_id)
                                  JOIN hospitals h USING(hospital_id) WHERE a.status!='decommissioned'"""
                        + (" AND a.hospital_id=?" if hospital_id else " AND m.vendor_id=?" if vendor_id else "")
-                       + " ORDER BY a.failure_risk DESC LIMIT 6",
+                       + " ORDER BY a.failure_risk DESC,a.asset_id LIMIT 6",
                        (hospital_id,) if hospital_id else (vendor_id,) if vendor_id else ())
 
     uptime = round(100 * (fleet["operational"] or 0) / fleet["total"], 1) if fleet["total"] else 0
@@ -608,7 +616,7 @@ def hospitals(user: dict = Depends(require_permissions("clients.view"))):
         FROM hospitals h
         LEFT JOIN assets a ON a.hospital_id = h.hospital_id AND a.status != 'decommissioned'
         WHERE 1=1""" + scope + """
-        GROUP BY h.hospital_id ORDER BY lifetime_billed DESC""", scope_args)
+        GROUP BY h.hospital_id ORDER BY lifetime_billed DESC NULLS LAST""", scope_args)
     conn.close()
     return {"hospitals": data}
 
@@ -728,7 +736,7 @@ def create_ticket(body: TicketCreateRequest,
         "INSERT INTO service_tickets (asset_id, type, priority, issue, opened_on, sla_hours)"
         " VALUES (?,?,?,?,?,?)",
         (body.asset_id, body.type, body.priority,
-         body.issue.strip() or "No description", date.today().isoformat(),
+         safe_issue(conn, body.issue.strip() or "No description"), date.today().isoformat(),
          SLA_HOURS[body.priority]))
     conn.execute("UPDATE assets SET status='under_maintenance' WHERE asset_id=? AND status='operational'",
                  (body.asset_id,))
@@ -958,6 +966,7 @@ def users(user: dict = Depends(require_permissions("users.view"))):
 @router.patch("/users/{user_id}/active")
 def toggle_user(user_id: int, body: UserActiveRequest,
                 user: dict = Depends(require_permissions("users.manage"))):
+    block_in_public("changing user access")
     conn = db()
     target = conn.execute("SELECT username, role FROM users WHERE user_id=?", (user_id,)).fetchone()
     if not target:

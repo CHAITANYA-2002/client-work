@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { apiGet, apiPost, isDemo } from '../api.js'
+import { apiGet, apiPost, isDemo, PUBLIC_DEMO } from '../api.js'
 import Icon from '../components/Icons.jsx'
 
 const emptyMedicine = () => ({ name: '', strength: '', dosage: '', duration: '', instructions: '' })
@@ -58,6 +58,11 @@ function PrescriptionList({ prescriptions, selectedId, onSelect, loading }) {
   </button>)}</div>
 }
 
+function PublicDemoNote() {
+  if (!PUBLIC_DEMO) return null
+  return <p className="clinical-safety"><Icon name="audit" size={15} /> Public demo: enter made-up patients only. Your prescriptions show only in this browser and are cleared every night. AI drafts are written by Google Gemini, which may use what you type.</p>
+}
+
 function DoctorWorkspace({ user, prescriptions, selected, setSelected, refresh }) {
   const [form, setForm] = useState(initialForm)
   const [busy, setBusy] = useState(false)
@@ -104,6 +109,7 @@ function DoctorWorkspace({ user, prescriptions, selected, setSelected, refresh }
   return <div className="clinical-page">
     <div className="clinical-heading"><div><span className="eyebrow">Doctor portal</span><h1>Consultation & prescription</h1><p>Record the patient’s visit and issue a clear medication plan.</p></div><div className="clinical-doctor"><span>{user.name.split(' ').map((word) => word[0]).slice(0, 2).join('')}</span><div><b>{user.name}</b><small>{user.designation}</small></div></div></div>
     <p className="clinical-safety"><Icon name="audit" size={15} /> AI can draft medicines, dosage and duration from the doctor’s clinical inputs. It never issues a prescription—review and edit every field before issuing.</p>
+    <PublicDemoNote />
     {message && <p className={`clinical-message ${message.includes('successfully') ? 'success' : 'error'}`}>{message}</p>}
     <div className="doctor-layout">
       <form className="clinical-card prescription-form" onSubmit={submit}>
@@ -152,6 +158,7 @@ function ReceptionWorkspace({ prescriptions, selected, setSelected, loading, ref
   }
   return <div className="clinical-page">
     <div className="clinical-heading"><div><span className="eyebrow">Reception portal</span><h1>Prescription print desk</h1><p>Open the doctor-issued prescription and print it on the hospital letterhead.</p></div><span className="print-queue-count">{prescriptions.length}<small>available to print</small></span></div>
+    <PublicDemoNote />
     {message && <p className="clinical-message error">{message}</p>}
     <div className="reception-layout"><section className="clinical-card print-queue"><div className="clinical-card-head"><div><span className="eyebrow">Issued prescriptions</span><h2>Print queue</h2></div><button className="text-button" onClick={refresh}>Refresh</button></div><PrescriptionList prescriptions={prescriptions} selectedId={selected?.prescription_id} onSelect={selectPrescription} loading={loading} /></section>
       <section className="prescription-preview"><div className="preview-actions"><div><span className="eyebrow">Letterhead preview</span><h2>{selected ? selected.prescription_no : 'Select a prescription'}</h2></div><button className="btn" disabled={!selected || printing} onClick={print}><Icon name="reports" size={16} /> {printing ? 'Preparing…' : 'Print prescription'}</button></div>{selected ? <PrescriptionLetter prescription={selected} /> : <div className="clinical-empty preview-empty">Choose a prescription from the print queue to preview the letterhead.</div>}</section>

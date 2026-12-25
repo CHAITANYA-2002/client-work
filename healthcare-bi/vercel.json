@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "regions": ["sin1"],
+  "builds": [
+    { "src": "server/index.py", "use": "@vercel/python", "config": { "includeFiles": "{api,db,data}/**" } },
+    { "src": "web/package.json", "use": "@vercel/static-build", "config": { "distDir": "dist" } }
+  ],
+  "routes": [
+    { "src": "/(api/.*|healthz)", "dest": "/server/index.py" },
+    { "src": "/", "dest": "/web/index.html" },
+    { "src": "/(.*)", "dest": "/web/$1" }
+  ],
+  "crons": [{ "path": "/api/cron/reset-demo", "schedule": "30 20 * * *" }]
+}
