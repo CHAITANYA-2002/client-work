@@ -314,6 +314,36 @@ CREATE TABLE IF NOT EXISTS audit_events (
     occurred_on TEXT NOT NULL
 );
 
+-- Clinical workflow. These records intentionally live outside the BI facts:
+-- patient-identifiable prescription data must only be exposed to clinical
+-- roles, never through the analytics endpoints.
+CREATE TABLE IF NOT EXISTS prescriptions (
+    prescription_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prescription_no TEXT UNIQUE,
+    patient_name TEXT NOT NULL,
+    patient_age INTEGER NOT NULL CHECK (patient_age BETWEEN 0 AND 120),
+    patient_sex TEXT NOT NULL CHECK (patient_sex IN ('Male','Female','Other')),
+    patient_phone TEXT,
+    symptoms TEXT NOT NULL,
+    diagnosis TEXT NOT NULL,
+    advice TEXT,
+    doctor_id INTEGER NOT NULL REFERENCES users(user_id),
+    status TEXT NOT NULL DEFAULT 'issued' CHECK (status IN ('issued')),
+    issued_on TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS prescription_medicines (
+    prescription_medicine_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prescription_id INTEGER NOT NULL REFERENCES prescriptions(prescription_id) ON DELETE CASCADE,
+    line_no INTEGER NOT NULL CHECK (line_no > 0),
+    medicine_name TEXT NOT NULL,
+    strength TEXT NOT NULL,
+    dosage TEXT NOT NULL,
+    duration TEXT NOT NULL,
+    instructions TEXT,
+    UNIQUE (prescription_id, line_no)
+);
+
 CREATE INDEX IF NOT EXISTS ix_assets_hospital ON assets(hospital_id);
 CREATE INDEX IF NOT EXISTS ix_tickets_asset ON service_tickets(asset_id);
 CREATE INDEX IF NOT EXISTS ix_tickets_status ON service_tickets(status, priority);
@@ -322,6 +352,8 @@ CREATE INDEX IF NOT EXISTS ix_invoices_order ON invoices(order_id);
 CREATE INDEX IF NOT EXISTS ix_contract_renewal ON amc_contracts(status, ends_on);
 CREATE INDEX IF NOT EXISTS ix_pm_due ON pm_schedules(status, due_on);
 CREATE INDEX IF NOT EXISTS ix_activity_entity ON activity_timeline(entity_type, entity_id, occurred_on);
+CREATE INDEX IF NOT EXISTS ix_prescriptions_doctor ON prescriptions(doctor_id, issued_on DESC);
+CREATE INDEX IF NOT EXISTS ix_prescription_medicines_prescription ON prescription_medicines(prescription_id, line_no);
 
 CREATE VIEW IF NOT EXISTS v_ops_revenue_monthly AS
 SELECT substr(issued_on, 1, 7) AS ym,

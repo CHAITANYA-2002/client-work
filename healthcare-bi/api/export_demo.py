@@ -84,6 +84,23 @@ def main() -> None:
             out.write_text(json.dumps(r.json()), encoding="utf-8")
             print(f"baked {out.relative_to(OUT.parent.parent)}")
 
+    clinical_token = client.post(
+        "/api/ops/auth/login",
+        json={"username": "reception.riya", "password": "demo123"},
+    ).json()["token"]
+    clinical_headers = {"Authorization": f"Bearer {clinical_token}"}
+    listing = client.get("/api/ops/prescriptions", headers=clinical_headers)
+    listing.raise_for_status()
+    clinical = {"ops_prescriptions": listing.json()}
+    for item in listing.json()["prescriptions"]:
+        document = client.get(f"/api/ops/prescriptions/{item['prescription_id']}", headers=clinical_headers)
+        document.raise_for_status()
+        clinical[f"ops_prescriptions_{item['prescription_id']}"] = document.json()
+    for slug, payload in clinical.items():
+        out = OUT / f"{slug}.json"
+        out.write_text(json.dumps(payload), encoding="utf-8")
+        print(f"baked {out.relative_to(OUT.parent.parent)}")
+
 
 if __name__ == "__main__":
     main()

@@ -5,6 +5,8 @@ import Icon, { ProductMark } from '../components/Icons.jsx'
 const PERSONAS = [
   { portal: 'employee', username: 'arjun.mehta', label: 'Employee', detail: 'Full business operations' },
   { portal: 'client', username: 'hospital.portal', label: 'Hospital', detail: 'Installed base & service' },
+  { portal: 'doctor', username: 'dr.ananya.sharma', label: 'Doctor', detail: 'Consultation & prescriptions' },
+  { portal: 'reception', username: 'reception.riya', label: 'Reception', detail: 'Letterhead print desk' },
   { portal: 'vendor', username: 'reliable.partner', label: 'OEM partner', detail: 'Orders & field quality' },
   { portal: 'super_admin', username: 'platform.owner', label: 'Super admin', detail: 'SaaS control plane' },
 ]

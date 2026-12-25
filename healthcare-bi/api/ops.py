@@ -7,15 +7,18 @@ Reads return joined, display-ready rows; writes implement the actual
 workflows (assign/resolve tickets, record payments, adjust stock...).
 """
 
+import os
 import sqlite3
+import time
 from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import current_user, login, require, require_permissions
+from .clinical_ai import AiNotConfiguredError, AiProviderError, generate_prescription_draft
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "medtrova.db"
 router = APIRouter(prefix="/api/ops")
@@ -55,6 +58,42 @@ class UserActiveRequest(BaseModel):
     active: bool
 
 
+class PrescriptionMedicineRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+    strength: str = Field(min_length=1, max_length=80)
+    dosage: str = Field(min_length=1, max_length=160)
+    duration: str = Field(min_length=1, max_length=80)
+    instructions: str = Field(default="", max_length=300)
+
+
+class PrescriptionCreateRequest(BaseModel):
+    patient_name: str = Field(min_length=2, max_length=160)
+    patient_age: int = Field(ge=0, le=120)
+    patient_sex: Literal["Male", "Female", "Other"]
+    patient_phone: str = Field(default="", max_length=30)
+    symptoms: str = Field(min_length=3, max_length=2000)
+    diagnosis: str = Field(min_length=2, max_length=1000)
+    advice: str = Field(default="", max_length=2000)
+    medicines: list[PrescriptionMedicineRequest] = Field(min_length=1, max_length=20)
+
+
+class AiPrescriptionDraftRequest(BaseModel):
+    """Minimal clinical context only; direct patient identifiers are excluded."""
+    model_config = ConfigDict(extra="forbid")
+    patient_age: int = Field(ge=0, le=120)
+    patient_sex: Literal["Male", "Female", "Other"]
+    symptoms: str = Field(min_length=3, max_length=2000)
+    diagnosis: str = Field(min_length=2, max_length=1000)
+    allergies: str = Field(default="", max_length=1000)
+
+
+class AiPrescriptionDraftResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    medicines: list[PrescriptionMedicineRequest] = Field(max_length=12)
+    advice: str = Field(max_length=2000)
+    review_notes: list[str] = Field(max_length=12)
+
+
 # Order lifecycle is a state machine, not a free-text field: skipping
 # stages (quote -> closed) or resurrecting terminal orders is rejected.
 ORDER_TRANSITIONS = {
@@ -67,6 +106,8 @@ ORDER_TRANSITIONS = {
 }
 
 SLA_HOURS = {"critical": 24, "high": 48, "medium": 72, "low": 120}
+AI_DRAFT_MAX_PER_MINUTE = int(os.getenv("MEDTROVA_AI_DRAFTS_PER_MINUTE", "5"))
+_ai_draft_attempts: dict[int, list[float]] = {}
 
 
 def paginate(request_limit: int | None, offset: int) -> tuple[str, tuple]:
@@ -102,6 +143,66 @@ def portal_scope(user: dict, alias: str = "h") -> tuple[str, tuple]:
     return "", ()
 
 
+def require_clinical_viewer(user: dict = Depends(require_permissions("prescriptions.view"))) -> dict:
+    """Keep patient-identifiable prescriptions out of general admin views."""
+    if user["role"] not in {"doctor", "receptionist"}:
+        raise HTTPException(403, "prescriptions are restricted to doctor and reception portals")
+    return user
+
+
+def require_doctor(user: dict = Depends(require_permissions("prescriptions.create"))) -> dict:
+    if user["role"] != "doctor":
+        raise HTTPException(403, "only a doctor can issue a prescription")
+    return user
+
+
+def require_receptionist(user: dict = Depends(require_permissions("prescriptions.print"))) -> dict:
+    if user["role"] != "receptionist":
+        raise HTTPException(403, "only reception can print hospital-letterhead prescriptions")
+    return user
+
+
+def check_ai_draft_rate_limit(user_id: int) -> None:
+    """Bound expensive AI calls per doctor without retaining clinical content."""
+    now = time.monotonic()
+    recent = [at for at in _ai_draft_attempts.get(user_id, []) if now - at < 60]
+    if len(recent) >= AI_DRAFT_MAX_PER_MINUTE:
+        raise HTTPException(429, "AI draft limit reached; try again in a minute")
+    _ai_draft_attempts[user_id] = [*recent, now]
+
+
+def prescription_document(conn: sqlite3.Connection, prescription_id: int) -> dict:
+    prescription = conn.execute(
+        """SELECT p.*, u.full_name AS doctor_name, u.designation AS doctor_designation
+           FROM prescriptions p JOIN users u ON u.user_id=p.doctor_id
+           WHERE p.prescription_id=?""", (prescription_id,)
+    ).fetchone()
+    if not prescription:
+        raise HTTPException(404, "prescription not found")
+    medicines = rows(conn, """SELECT line_no, medicine_name AS name, strength, dosage, duration, instructions
+                              FROM prescription_medicines WHERE prescription_id=? ORDER BY line_no""",
+                     (prescription_id,))
+    return {
+        "prescription_id": prescription["prescription_id"],
+        "prescription_no": prescription["prescription_no"],
+        "status": prescription["status"],
+        "issued_on": prescription["issued_on"],
+        "doctor_id": prescription["doctor_id"],
+        "doctor_name": prescription["doctor_name"],
+        "doctor_designation": prescription["doctor_designation"],
+        "patient": {
+            "name": prescription["patient_name"], "age": prescription["patient_age"],
+            "sex": prescription["patient_sex"], "phone": prescription["patient_phone"],
+        },
+        "symptoms": prescription["symptoms"], "diagnosis": prescription["diagnosis"],
+        "advice": prescription["advice"], "medicines": medicines,
+        "hospital": {
+            "name": "Medtrova Care Hospital", "address": "24 Health Avenue, Jaipur, Rajasthan 302001",
+            "phone": "+91 141 400 2020", "email": "care@medtrova.example",
+        },
+    }
+
+
 # ---------------------------------------------------------------- auth
 
 @router.post("/auth/login")
@@ -112,6 +213,104 @@ def auth_login(body: LoginRequest):
 @router.get("/auth/me")
 def auth_me(user: dict = Depends(current_user)):
     return user
+
+
+# -------------------------------------------------------- prescriptions
+
+@router.get("/prescriptions")
+def prescriptions(user: dict = Depends(require_clinical_viewer)):
+    conn = db()
+    where = ""
+    args: tuple = ()
+    # Doctors only see prescriptions they issued; reception sees the hospital
+    # print queue. This keeps patient data scoped even between clinical roles.
+    if user["role"] == "doctor":
+        where = " WHERE p.doctor_id=?"
+        args = (user["id"],)
+    data = rows(conn, f"""SELECT p.prescription_id, p.prescription_no, p.patient_name,
+                                 p.patient_age, p.patient_sex, p.diagnosis, p.status, p.issued_on,
+                                 u.full_name AS doctor_name, COUNT(m.prescription_medicine_id) AS medicine_count
+                          FROM prescriptions p
+                          JOIN users u ON u.user_id=p.doctor_id
+                          LEFT JOIN prescription_medicines m ON m.prescription_id=p.prescription_id
+                          {where}
+                          GROUP BY p.prescription_id
+                          ORDER BY p.prescription_id DESC""", args)
+    conn.close()
+    return {"prescriptions": data}
+
+
+@router.post("/prescriptions")
+def create_prescription(body: PrescriptionCreateRequest, user: dict = Depends(require_doctor)):
+    conn = db()
+    cur = conn.execute(
+        """INSERT INTO prescriptions
+           (patient_name,patient_age,patient_sex,patient_phone,symptoms,diagnosis,advice,doctor_id,issued_on)
+           VALUES (?,?,?,?,?,?,?,?,datetime('now'))""",
+        (body.patient_name.strip(), body.patient_age, body.patient_sex, body.patient_phone.strip(),
+         body.symptoms.strip(), body.diagnosis.strip(), body.advice.strip(), user["id"]),
+    )
+    prescription_id = cur.lastrowid
+    prescription_no = f"RX-{date.today():%Y%m%d}-{prescription_id:05d}"
+    conn.execute("UPDATE prescriptions SET prescription_no=? WHERE prescription_id=?",
+                 (prescription_no, prescription_id))
+    conn.executemany(
+        """INSERT INTO prescription_medicines
+           (prescription_id,line_no,medicine_name,strength,dosage,duration,instructions)
+           VALUES (?,?,?,?,?,?,?)""",
+        [(prescription_id, index, medicine.name.strip(), medicine.strength.strip(),
+          medicine.dosage.strip(), medicine.duration.strip(), medicine.instructions.strip())
+         for index, medicine in enumerate(body.medicines, start=1)],
+    )
+    audit(conn, user, "issue", "prescription", prescription_id,
+          f"prescription_no={prescription_no}; medicines={len(body.medicines)}")
+    document = prescription_document(conn, prescription_id)
+    conn.commit()
+    conn.close()
+    return document
+
+
+@router.post("/prescriptions/ai-draft")
+def ai_prescription_draft(body: AiPrescriptionDraftRequest, user: dict = Depends(require_doctor)):
+    """Draft only: no patient identifiers are sent and no prescription is issued."""
+    if not os.getenv("OPENAI_API_KEY"):
+        raise HTTPException(503, "AI drafting is not configured. Add OPENAI_API_KEY to enable it.")
+    check_ai_draft_rate_limit(user["id"])
+    clinical_context = body.model_dump()
+    try:
+        draft = AiPrescriptionDraftResponse.model_validate(
+            generate_prescription_draft(clinical_context, user["username"])
+        )
+    except AiNotConfiguredError:
+        raise HTTPException(503, "AI drafting is not configured. Add OPENAI_API_KEY to enable it.")
+    except (AiProviderError, ValueError):
+        raise HTTPException(502, "AI drafting is temporarily unavailable. Review the prescription manually.")
+    conn = db()
+    audit(conn, user, "draft", "ai_prescription", None, "doctor review required; no prescription issued")
+    conn.commit()
+    conn.close()
+    return draft.model_dump()
+
+
+@router.get("/prescriptions/{prescription_id}")
+def prescription(prescription_id: int, user: dict = Depends(require_clinical_viewer)):
+    conn = db()
+    document = prescription_document(conn, prescription_id)
+    if user["role"] == "doctor" and document["doctor_id"] != user["id"]:
+        conn.close()
+        raise HTTPException(403, "doctors can only open prescriptions they issued")
+    conn.close()
+    return document
+
+
+@router.post("/prescriptions/{prescription_id}/print")
+def print_prescription(prescription_id: int, user: dict = Depends(require_receptionist)):
+    conn = db()
+    prescription_document(conn, prescription_id)  # validates that the document exists
+    audit(conn, user, "print", "prescription", prescription_id, "hospital letterhead")
+    conn.commit()
+    conn.close()
+    return {"ok": True}
 
 
 # ------------------------------------------------ enterprise command center

@@ -13,7 +13,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-blue)
-![Tests](https://img.shields.io/badge/tests-19%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen)
 ![Version](https://img.shields.io/badge/release-v1.0.0-orange)
 
 **All data is synthetic.** Every name, phone number, financial record and
@@ -45,6 +45,10 @@ permission-scoped portals over one warehouse**:
 | **Hospital client** | Lab directors at client sites | *Only their* machines, tickets, contracts and invoices (row-level scope) |
 | **OEM vendor** | Manufacturing partners | *Only their branded* fleet and order flow |
 | **Super admin** | Platform operator | SaaS tenant control plane |
+
+It also has a small **clinical workspace**: a doctor issues prescriptions, and
+reception prints them on hospital letterhead. Only those two roles can open
+patient prescriptions; admins and leadership cannot.
 
 ## Key features
 
@@ -123,7 +127,7 @@ db/schema.sql     Clinical BI star schema + KPI views
 db/postgresql/    Production OLTP + analytics warehouse DDL (CI-validated)
 etl/              Synthetic raw extracts, ETL pipeline, enterprise seed
 web/              React portals: shell, 7 management modules, BI, workspaces
-tests/            19 API / authorization / workflow regression tests
+tests/            30 API / authorization / workflow regression tests
 docs/             BRD, SRS, architecture, ERD, sequences, workflows, API,
                   database dictionary, deployment, demo guide
 ```
@@ -161,6 +165,11 @@ container initializes the production DDL).
 **Configuration:** copy [`.env.example`](.env.example) — token secret, TTL,
 lockout policy, CORS origins, log level. Sensible defaults for local dev.
 
+**Optional AI drafts:** set `OPENAI_API_KEY` to let a doctor ask for a draft
+prescription. Only age, sex, symptoms, diagnosis and allergies are sent, never the
+patient's name or phone. A draft is never issued by itself: the doctor reviews and
+edits every field. Without a key, everything else still works.
+
 ## Demo credentials
 
 Password for every identity: **`demo123`**
@@ -172,6 +181,8 @@ Password for every identity: **`demo123`**
 | Employee (operations) | `rahul.khanna` | Dispatch, inventory, orders |
 | Employee (finance) | `sneha.rao` | Invoices, AR, payment posting |
 | Employee (engineer) | `vikram.das` | Ticket ownership rules in action |
+| Doctor | `dr.ananya.sharma` | Issues prescriptions, sees only their own |
+| Reception | `reception.riya` | Print queue on hospital letterhead |
 | Hospital client | `hospital.portal` | One hospital's row-scoped world |
 | OEM partner | `reliable.partner` | Brand-scoped fleet and orders |
 | Super admin | `platform.owner` | SaaS control plane |
@@ -199,7 +210,7 @@ the API is running.
 ## Testing & CI
 
 ```bash
-python -m pytest -q        # 19 tests
+python -m pytest -q        # 30 tests
 ```
 
 Coverage focuses on what breaks businesses: authentication and lockout,
