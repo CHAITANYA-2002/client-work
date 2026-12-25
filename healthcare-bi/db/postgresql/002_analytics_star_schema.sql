@@ -1,4 +1,4 @@
--- VitalView Enterprise analytics warehouse.
+-- Yantrabook analytics warehouse.
 -- Separate schema and load cadence from OLTP; facts keep immutable event grain.
 
 CREATE SCHEMA IF NOT EXISTS analytics;

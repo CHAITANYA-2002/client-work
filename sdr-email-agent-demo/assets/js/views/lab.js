@@ -16,11 +16,11 @@ const EU = new Set(["Europe/London", "Europe/Berlin"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const FLAGS = [["unsubscribed", "Unsubscribed"], ["complained", "Spam complaint"], ["customer", "Existing customer"], ["openDeal", "Open deal"], ["competitor", "Competitor"]];
 
-const BASE = { name: "Riya Kapoor", title: "VP Revenue Operations", company: "Northwind", email: "riya@northwind.example", estatus: "verified", vertical: "SaaS", size: 240, tz: "America/New_York", ttype: "funding", tdetail: "closed a $25M Series B last month", when: "business", step: "1" };
+const BASE = { name: "Riya Kapoor", title: "VP Revenue Operations", company: "Tin Harbour", email: "riya@tinharbour.example", estatus: "verified", vertical: "SaaS", size: 240, tz: "America/New_York", ttype: "funding", tdetail: "closed a $25M Series B last month", when: "business", step: "1" };
 const PRESETS = {
   "Perfect fit": {},
   "No hook, low fit": { title: "Analyst", size: 40, ttype: "", tdetail: "" },
-  "Catch-all email": { email: "info@northwind.example", estatus: "risky" },
+  "Catch-all email": { email: "info@tinharbour.example", estatus: "risky" },
   "Existing customer": { flags: ["customer"] },
   "3am in Tokyo": { tz: "Asia/Tokyo", when: "night" },
   "Competitor": { email: "dana@flowrival.example", name: "Dana Fox", company: "FlowRival" },

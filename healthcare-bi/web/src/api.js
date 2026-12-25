@@ -36,14 +36,14 @@ export const DEMO_USERS = [
   { username: 'vikram.das', name: 'Vikram Das', role: 'technician', portal: 'employee',
     designation: 'Senior Service Engineer', tenant_name: 'Reliable Diagnostics India',
     permissions: ['dashboard.view','assets.view','maintenance.view','maintenance.manage','service.view','service.manage','inventory.view','notifications.view'] },
-  { username: 'apollo.portal', name: 'Dr. Neha Kapoor', role: 'client_admin', portal: 'client',
-    designation: 'Lab Director', tenant_name: 'Fortis Diagnostics',
+  { username: 'hospital.portal', name: 'Dr. Neha Kapoor', role: 'client_admin', portal: 'client',
+    designation: 'Lab Director', tenant_name: 'Pinkstone Diagnostics',
     permissions: ['dashboard.view','sales.view','finance.view','assets.view','installations.view','contracts.view','maintenance.view','service.view','service.manage','feedback.submit','notifications.view','insights.view','reports.view'] },
   { username: 'reliable.partner', name: 'Sameer Bhat', role: 'vendor_admin', portal: 'vendor',
     designation: 'OEM Partner Manager', tenant_name: 'Reliable MedTech',
     permissions: ['dashboard.view','vendors.view','sales.view','assets.view','procurement.view','notifications.view','reports.view','insights.view'] },
   { username: 'platform.owner', name: 'Ishita Rao', role: 'super_admin', portal: 'super_admin',
-    designation: 'Platform Owner', tenant_name: 'VitalView Cloud', permissions: ['*'] },
+    designation: 'Platform Owner', tenant_name: 'Yantrabook Cloud', permissions: ['*'] },
 ]
 
 export async function loginRequest(username, password) {

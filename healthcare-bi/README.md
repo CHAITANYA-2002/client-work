@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🩺 VitalView Enterprise
+# 🩺 Yantrabook
 
 **The operating system for companies that sell, install and service laboratory
 & diagnostic equipment for hospitals.**
@@ -36,7 +36,7 @@ critical repair, and leadership decisions made on reconciled-last-month data.
 
 ## The solution
 
-VitalView connects the complete equipment lifecycle in **four
+Yantrabook connects the complete equipment lifecycle in **four
 permission-scoped portals over one warehouse**:
 
 | Portal | Who | What they see |
@@ -146,7 +146,7 @@ cd client-work/healthcare-bi
 ```bash
 pip install -r requirements.txt
 python etl/generate_raw.py      # synthetic raw hospital extracts
-python etl/run_etl.py           # ETL -> data/vitalview.db
+python etl/run_etl.py           # ETL -> data/yantrabook.db
 python etl/seed_ops.py          # business layer: 60 hospitals, 1,453 machines…
 python -m uvicorn api.main:app --port 8000
 
@@ -172,7 +172,7 @@ Password for every identity: **`demo123`**
 | Employee (operations) | `rahul.khanna` | Dispatch, inventory, orders |
 | Employee (finance) | `sneha.rao` | Invoices, AR, payment posting |
 | Employee (engineer) | `vikram.das` | Ticket ownership rules in action |
-| Hospital client | `apollo.portal` | One hospital's row-scoped world |
+| Hospital client | `hospital.portal` | One hospital's row-scoped world |
 | OEM partner | `reliable.partner` | Brand-scoped fleet and orders |
 | Super admin | `platform.owner` | SaaS control plane |
 

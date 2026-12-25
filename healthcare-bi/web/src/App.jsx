@@ -164,7 +164,7 @@ export default function App() {
   return (
     <div className={`erp-shell ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'mobile-nav-open' : ''}`}>
       <aside className="sidebar">
-        <div className="sidebar-brand"><ProductMark size={32} /><span><b>VitalView</b><small>Enterprise</small></span>
+        <div className="sidebar-brand"><ProductMark size={32} /><span><b>Yantrabook</b><small>Equipment care</small></span>
           <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar"><Icon name="chevron" /></button></div>
         <div className="workspace-card">
           <span className="workspace-logo">{user.portal === 'client' ? 'HC' : user.portal === 'vendor' ? 'RM' : user.portal === 'super_admin' ? 'VV' : 'RD'}</span>
@@ -191,7 +191,7 @@ export default function App() {
       <section className="shell-main">
         <header className="command-bar">
           <button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Icon name="menu" /></button>
-          <div className="breadcrumb"><span>VitalView</span><Icon name="chevron" size={13} /><b>{active?.label || 'Overview'}</b></div>
+          <div className="breadcrumb"><span>Yantrabook</span><Icon name="chevron" size={13} /><b>{active?.label || 'Overview'}</b></div>
           <button className="global-search" onClick={() => setPalette(true)}><Icon name="search" /><span>Search anything…</span><kbd>Ctrl K</kbd></button>
           <div className="command-actions">
             <select className="scope-select" value={workspace} aria-label="Workspace scope"

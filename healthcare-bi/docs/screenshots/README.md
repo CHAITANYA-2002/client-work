@@ -15,7 +15,7 @@ then the README image links light up. Suggested filenames:
 | `finance.png` | `/finance` invoices tab as `sneha.rao` | AR aging buckets |
 | `insights.png` | `/insights` | AI insight cards with confidence + action |
 | `audit.png` | `/audit` as `arjun.mehta` | Immutable write log |
-| `client-portal.png` | `/overview` as `apollo.portal` | Row-scoped hospital view |
+| `client-portal.png` | `/overview` as `hospital.portal` | Row-scoped hospital view |
 | `vendor-portal.png` | `/overview` as `reliable.partner` | Brand-scoped OEM view |
 
 Windows capture: `Win+Shift+S` → save here. Keep files under ~400 KB each

@@ -18,16 +18,16 @@ from pathlib import Path
 
 from fastapi import Depends, Header, HTTPException
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "vitalview.db"
-SECRET = os.getenv("VITALVIEW_TOKEN_SECRET", "vitalview-local-demo-key-change-in-production").encode()
-TOKEN_TTL = int(os.getenv("VITALVIEW_TOKEN_TTL_SECONDS", "43200"))
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "yantrabook.db"
+SECRET = os.getenv("YANTRABOOK_TOKEN_SECRET", "yantrabook-local-demo-key-change-in-production").encode()
+TOKEN_TTL = int(os.getenv("YANTRABOOK_TOKEN_TTL_SECONDS", "43200"))
 
 # Login throttling: after MAX_FAILURES consecutive failures for a username,
 # reject attempts for LOCKOUT_SECONDS. In-process state is intentional here —
 # a single API process serves the demo; production would back this with
 # Redis or the identity provider's own lockout policy.
-MAX_LOGIN_FAILURES = int(os.getenv("VITALVIEW_MAX_LOGIN_FAILURES", "5"))
-LOCKOUT_SECONDS = int(os.getenv("VITALVIEW_LOCKOUT_SECONDS", "300"))
+MAX_LOGIN_FAILURES = int(os.getenv("YANTRABOOK_MAX_LOGIN_FAILURES", "5"))
+LOCKOUT_SECONDS = int(os.getenv("YANTRABOOK_LOCKOUT_SECONDS", "300"))
 _login_failures: dict[str, tuple[int, float]] = {}  # username -> (count, locked_until)
 
 

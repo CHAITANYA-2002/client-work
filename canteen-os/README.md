@@ -32,7 +32,7 @@ Counter pe ek tablet: log khud order karte hain, cashier ki line nahi.
 ## Client ko dikhane ka flow (5 min)
 
 1. `/tv` ko ek alag window / TV pe kholo, `/kitchen` doosri window mein.
-2. Phone pe `/` ka QR scan karo → employee app → Swiggy jaisa menu (search, veg/bestseller filters, categories, ratings) → kuch add karo → wallet ya "pay at pickup" → token mil jaata hai → ready hone pe phone buzz → counter se pickup.
+2. Phone pe `/` ka QR scan karo → employee app → aasaan menu (search, veg/bestseller filters, categories, ratings) → kuch add karo → wallet ya "pay at pickup" → token mil jaata hai → ready hone pe phone buzz → counter se pickup.
 3. Kitchen pe ticket turant aata hai (chime ke saath) → *Start cooking* → *Ready*. TV pe token green, phone pe "Ready · walk in now" + vibrate.
 4. `/pos` pe counter bill: dish tap → employee search (E10001) → UPI QR / cash change / card / wallet → token + print bill (GST split ke saath).
 5. Kitchen → **Availability**: koi dish sold out karo → counter aur app pe turant "Sold out". Batch count (e.g. biryani 14 left) khatam hote hi auto sold-out.
@@ -43,7 +43,7 @@ Demo mode mein har minute naye sample orders aate rehte hain (dashboard, kitchen
 
 ## Kya-kya hai
 
-- **Ordering:** counter POS + employee mobile app (desk se order, Swiggy-style pickup app: search, filters, "Order again", category jump menu, live token tracking, ratings). Cart refresh ke baad bhi bacha rehta hai; order confirm screen pe bada token; kitchen start karne se pehle employee khud cancel kar sakta hai (wallet refund auto); shift badalne pe cart me galat item ho toh warning; phone pe "Add to Home screen" se app jaisa icon (PWA))
+- **Ordering:** counter POS + employee mobile app (desk se order, pickup app: search, filters, "Order again", category jump menu, live token tracking, ratings). Cart refresh ke baad bhi bacha rehta hai; order confirm screen pe bada token; kitchen start karne se pehle employee khud cancel kar sakta hai (wallet refund auto); shift badalne pe cart me galat item ho toh warning; phone pe "Add to Home screen" se app jaisa icon (PWA))
 - **Billing:** GST-inclusive prices, CGST/SGST split, thermal-size printable bill, cancel = stock wapas + wallet refund
 - **Payments:** UPI QR (amount ke saath), cash (change calculator), card, prepaid wallet, app pe "pay at pickup" (salary deduction nahi hai)
 - **KOT / kitchen:** station-wise tickets (hot, tandoor, south, chinese, snacks, beverages), age timer (green/amber/red), item tick, recall

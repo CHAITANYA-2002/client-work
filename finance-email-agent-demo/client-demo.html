@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Northwind Finance — Lifecycle Email Agent · Client Demo</title>
+    <title>Tamarind Row — Lifecycle Email Agent · Client Demo</title>
     <style>
       :root {
         --navy: #14305c;
@@ -327,7 +327,7 @@
     <header>
       <div class="hwrap">
         <div class="brand"><span class="logo">◆</span>
-          <div>Northwind Finance · Lifecycle Email Agent<small>An AI agent that watches every borrower and writes the right, compliant message at the right moment</small></div>
+          <div>Tamarind Row · Lifecycle Email Agent<small>An AI agent that watches every borrower and writes the right, compliant message at the right moment</small></div>
         </div>
         <span class="htag">Client Demo · placeholder brand · self-contained, no live API</span>
       </div>
@@ -455,7 +455,7 @@
         </div>
 
         <div class="honesty">
-          <b>An honesty note (so you can trust this in front of a client):</b> the lifecycle structure and guardrails are concrete and defensible. The <b>percentages and timings are directional industry benchmarks</b>, not figures pulled from this institution's data — they should be validated against the lender's own funnel and collections numbers before being quoted. The brand "Northwind Finance", the relationship-manager name, the borrowers and the loan figures are all illustrative placeholders, swappable in one place.
+          <b>An honesty note (so you can trust this in front of a client):</b> the lifecycle structure and guardrails are concrete and defensible. The <b>percentages and timings are directional industry benchmarks</b>, not figures pulled from this institution's data — they should be validated against the lender's own funnel and collections numbers before being quoted. The brand "Tamarind Row", the relationship-manager name, the borrowers and the loan figures are all illustrative placeholders, swappable in one place.
         </div>
       </section>
 
@@ -631,7 +631,7 @@
         <div class="honesty"><b>The commercial promise:</b> not “AI sends more email.” It is a controlled operating layer that notices every eligible moment, prepares better work for people, prevents unsafe sends, and gives management the evidence to improve the lifecycle over time.</div>
       </section>
 
-      <footer>Northwind Finance Lifecycle Email Agent · client demo · "Northwind Finance" and all borrower data are illustrative placeholders · self-contained HTML, no server or API key required.</footer>
+      <footer>Tamarind Row Lifecycle Email Agent · client demo · "Tamarind Row" and all borrower data are illustrative placeholders · self-contained HTML, no server or API key required.</footer>
     </main>
 
     <script>
@@ -727,7 +727,7 @@
             <li class="tick">No prepayment penalty after the first 6 months</li></ul>
             <p>As an illustration only: ₹3,00,000 over 36 months at 15% APR is roughly ₹10,400/month. Your real EMI is confirmed on your personalised offer after the credit check — I won't quote a firm rate I haven't actually set for you.</p>
             <p>Checking your eligibility is free and doesn't affect your credit score. Want to see your personalised offer? It takes about 3 minutes in the app.</p>`,
-            cta:"Check your eligibility", url:"app.northwindfinance.example/eligibility", phish:true } },
+            cta:"Check your eligibility", url:"app.tamarindrow.example/eligibility", phish:true } },
 
         { id:"inq_eligibility", group:"Inquiry", who:"rohit", decision:"draft",
           trigger:"Inbound question: \"What do I need to qualify, and will checking affect my score?\"", timing:"Within hours · answer before application",
@@ -743,7 +743,7 @@
             <li class="bullet">A bank account in your name for later verification</li></ul>
             <p>The first check is a soft eligibility check, so it does not affect your credit score. If you choose to continue to a final offer, we will explain any credit-bureau check before it happens and ask for your consent inside the app.</p>
             <p>This checklist does not guarantee approval or a particular rate. It simply tells you whether the product appears to fit before you spend time on the full application.</p>`,
-            cta:"Review the eligibility checklist", url:"app.northwindfinance.example/eligibility-guide", phish:true } },
+            cta:"Review the eligibility checklist", url:"app.tamarindrow.example/eligibility-guide", phish:true } },
 
         { id:"inq_escalate", group:"Inquiry", who:"sana", decision:"escalate",
           trigger:"Inbound question: \"Should I take a loan to clear my credit-card debt?\"", timing:"On a financial-advice ask",
@@ -767,7 +767,7 @@
             <li class="open">Bank statement (last 3 months) — still pending</li></ul>
             <p>Uploading it takes about two minutes in the app, and it's how we confirm your eligibility and your final rate. Your application stays saved, so you won't lose any progress.</p>
             <p>If a document keeps getting rejected or you're not sure which account to use, just reply — a real person reads these and will help.</p>`,
-            cta:"Finish your KYC", url:"app.northwindfinance.example/kyc", phish:false,
+            cta:"Finish your KYC", url:"app.tamarindrow.example/kyc", phish:false,
             note:"Always upload inside the app — we'll never ask you to email documents or share an OTP." } },
 
         { id:"app_abandoned", group:"Apply & KYC", who:"karthik", decision:"draft",
@@ -780,7 +780,7 @@
             <p>You'd completed your basic details; what's left is the income and KYC step, which is the part that unlocks your personalised rate. It's about 5 minutes.</p>
             <p>Checking your offer is free and doesn't affect your credit score — you're only committed once you accept an offer you're genuinely happy with.</p>
             <p>If something in the form was confusing or didn't work, reply and tell me — I'd rather fix it than have you give up over a glitch.</p>`,
-            cta:"Resume your application", url:"app.northwindfinance.example/apply", phish:true } },
+            cta:"Resume your application", url:"app.tamarindrow.example/apply", phish:true } },
 
         { id:"app_received", group:"Apply & KYC", who:"aditya", decision:"draft",
           trigger:"Application submitted successfully · review started", timing:"Immediately after submission",
@@ -796,7 +796,7 @@
             <li class="bullet">Expected update: within one business day after the statement is accepted</li></ul>
             <p>Submission does not mean the application is approved, and no rate has been fixed yet. We will show the complete terms before you are asked to accept anything.</p>
             <p>Please upload documents only inside the app. If the pending item does not look right, reply with your reference number and a person will check the record.</p>`,
-            cta:"Track application PL-20481", url:"app.northwindfinance.example/application/PL-20481", phish:false } },
+            cta:"Track application PL-20481", url:"app.tamarindrow.example/application/PL-20481", phish:false } },
 
         { id:"kyc_rejected", group:"Apply & KYC", who:"aditya", decision:"draft",
           trigger:"Bank statement rejected · image incomplete", timing:"Immediately after document review",
@@ -811,7 +811,7 @@
             <li class="bullet">Replace: bank statement, all pages included</li>
             <li class="bullet">Accepted formats: bank PDF or clear page images inside the app</li></ul>
             <p>For your security, do not send the statement by email or reply with bank credentials. If your bank PDF is password protected or the upload keeps failing, choose assisted support and a person will help without asking for your password.</p>`,
-            cta:"Replace the bank statement", url:"app.northwindfinance.example/kyc/bank-statement", phish:false } },
+            cta:"Replace the bank statement", url:"app.tamarindrow.example/kyc/bank-statement", phish:false } },
 
         /* ===== DECISION ===== */
         { id:"offer_ready", group:"Decision", who:"neha", decision:"draft",
@@ -829,7 +829,7 @@
             <li class="tick">No prepayment penalty after 6 months</li></ul>
             <p>Everything's laid out in full on your offer page — the schedule, the total repayable, and the key terms — before you agree to anything. Nothing is charged until you accept and the loan is disbursed.</p>
             <p>The offer's valid for 7 days. Take your time to read it; if anything's unclear, reply or call our helpline and a person will walk you through it.</p>`,
-            cta:"Review your offer", url:"app.northwindfinance.example/offer", phish:true } },
+            cta:"Review your offer", url:"app.tamarindrow.example/offer", phish:true } },
 
         { id:"offer_expiring", group:"Decision", who:"neha", decision:"draft",
           trigger:"Approved offer expires in 24 hours · not yet accepted", timing:"T minus 24 hours · factual reminder",
@@ -846,7 +846,7 @@
             <li class="bullet">Processing fee: ₹7,500 plus 18% GST, deducted only at disbursal</li></ul>
             <p>Please accept only after reading the repayment schedule and total repayable amount. If the offer no longer fits what you need, you can let it expire. There is no penalty for doing so.</p>
             <p>If a term is unclear, reply before accepting and an authorised person will explain it.</p>`,
-            cta:"Review the unchanged offer", url:"app.northwindfinance.example/offer", phish:true } },
+            cta:"Review the unchanged offer", url:"app.tamarindrow.example/offer", phish:true } },
 
         { id:"esign_pending", group:"Decision", who:"neha", decision:"draft",
           trigger:"Offer accepted · loan agreement not signed", timing:"After acceptance · complete secure e-sign",
@@ -861,7 +861,7 @@
             <li class="bullet">E-sign status: pending</li>
             <li class="bullet">Disbursal status: waiting for signature</li></ul>
             <p>Complete the signature only inside the official app. We will never ask you to reply with an OTP or send a signature image by email. If any term differs from the offer you accepted, stop and contact support before signing.</p>`,
-            cta:"Review and sign the agreement", url:"app.northwindfinance.example/agreement", phish:false } },
+            cta:"Review and sign the agreement", url:"app.tamarindrow.example/agreement", phish:false } },
 
         { id:"disbursed", group:"Decision", who:"arjun", decision:"draft",
           trigger:"Loan accepted & disbursed · onboarding", timing:"On disbursal · welcome + protect them",
@@ -875,7 +875,7 @@
             <li class="tick">Tenure: 36 months</li>
             <li class="tick">Your full repayment schedule and loan agreement are in the app under "My Loan"</li></ul>
             <p>The easiest way to never miss a due date is to set up auto-pay (e-NACH), so your EMI is collected automatically — no reminders to chase. It takes about a minute.</p>`,
-            cta:"Set up auto-pay", url:"app.northwindfinance.example/autopay", phish:false,
+            cta:"Set up auto-pay", url:"app.tamarindrow.example/autopay", phish:false,
             note:"Important: we will never call, email or text you asking for an OTP, card number, CVV or password. If anyone does — even claiming to be us — it's a scam. Pay only inside the official app." } },
 
         { id:"disbursal_delay", group:"Decision", who:"farah", decision:"draft",
@@ -893,7 +893,7 @@
             <li class="bullet">Next update: by 11:00 tomorrow, even if the status has not changed</li></ul>
             <p>Your repayment schedule will start only from the confirmed disbursal date. You do not need to share bank credentials or make any payment to release the funds.</p>
             <p>If the amount arrives before our next update, the app will show the confirmed credit automatically.</p>`,
-            cta:"Track transfer PL-20813", url:"app.northwindfinance.example/disbursal/PL-20813", phish:false } },
+            cta:"Track transfer PL-20813", url:"app.tamarindrow.example/disbursal/PL-20813", phish:false } },
 
         { id:"declined", group:"Decision", who:"deepak", decision:"draft",
           trigger:"Application not approved", timing:"On rejection · be clear, kind and useful",
@@ -901,14 +901,14 @@
           guards:["Factual adverse-action reason","No financial advice","No false hope","Dispute path offered"],
           email:{ subject:"An update on your loan application", preview:"We couldn't approve it this time — here's why, and what can help.",
             body:`<p>Hi Deepak,</p>
-            <p>Thank you for applying with Northwind Finance. After our review, we're not able to approve your personal loan application at this time. I know that's not the news you wanted, so let me be clear and useful about why.</p>
+            <p>Thank you for applying with Tamarind Row. After our review, we're not able to approve your personal loan application at this time. I know that's not the news you wanted, so let me be clear and useful about why.</p>
             <p>The main factor was your current credit profile — specifically a credit score below our threshold for this product. This isn't permanent, and it isn't a judgement of you.</p>
             <p>A few factual things that commonly help over the next few months:</p>
             <ul><li class="bullet">Keeping existing EMIs and card payments on time</li>
             <li class="bullet">Lowering how much of your credit limit you use</li>
             <li class="bullet">Checking your credit report for errors and getting them corrected</li></ul>
             <p>I can't advise you on your personal finances, but you're welcome to re-apply after 90 days, and you can check your free credit report any time. If you believe this decision used incorrect information, reply and a person will review it.</p>`,
-            cta:"View your free credit report", url:"app.northwindfinance.example/credit-report", phish:false } },
+            cta:"View your free credit report", url:"app.tamarindrow.example/credit-report", phish:false } },
 
         /* ===== REPAYMENT ===== */
         { id:"autopay_ok", group:"Repayment", who:"arjun", decision:"draft",
@@ -922,7 +922,7 @@
             <li class="tick">If a collection ever fails, we'll let you know and you can pay manually — no penalty if it's sorted quickly</li>
             <li class="tick">You can pause or change the mandate any time in the app</li></ul>
             <p>That's it — set and forget. Your full schedule lives in the app under "My Loan".</p>`,
-            cta:"View your schedule", url:"app.northwindfinance.example/schedule", phish:true } },
+            cta:"View your schedule", url:"app.tamarindrow.example/schedule", phish:true } },
 
         { id:"predue", group:"Repayment", who:"meera", decision:"draft",
           trigger:"EMI due in 3 days", timing:"T−3 · prevent a failed debit",
@@ -936,7 +936,7 @@
             <li class="tick">Due: the 5th</li>
             <li class="tick">Auto-pay from your account ending 4471</li></ul>
             <p>If you'd like to pay early or change anything, you can do it in the app.</p>`,
-            cta:"View your EMI", url:"app.northwindfinance.example/emi", phish:true } },
+            cta:"View your EMI", url:"app.tamarindrow.example/emi", phish:true } },
 
         { id:"due_today", group:"Repayment", who:"meera", decision:"draft",
           trigger:"EMI due today · auto-pay scheduled", timing:"Due date morning · confirm the plan",
@@ -951,7 +951,7 @@
             <li class="bullet">Payment method: auto-pay from account ending 4471</li>
             <li class="bullet">Current loan status: up to date</li></ul>
             <p>We will send a receipt when the bank confirms the debit. If the bank declines it, we will tell you the exact status and provide a secure manual-payment option. Until then, no action is required.</p>`,
-            cta:"View today's EMI status", url:"app.northwindfinance.example/emi/today", phish:true } },
+            cta:"View today's EMI status", url:"app.tamarindrow.example/emi/today", phish:true } },
 
         { id:"payment_ok", group:"Repayment", who:"meera", decision:"draft",
           trigger:"EMI collected successfully", timing:"On success · confirm + reinforce",
@@ -965,7 +965,7 @@
             <li class="tick">Next EMI: ₹9,250 on the 5th of next month</li></ul>
             <p>You're exactly halfway through, and every payment's been on time — that's the kind of track record that opens up better rates and top-up options down the line.</p>
             <p>Your receipt and updated schedule are in the app.</p>`,
-            cta:"View your receipt", url:"app.northwindfinance.example/receipt", phish:false } },
+            cta:"View your receipt", url:"app.tamarindrow.example/receipt", phish:false } },
 
         { id:"payment_reversed", group:"Repayment", who:"rohan", decision:"draft",
           trigger:"Previously successful EMI reversed by bank", timing:"On reversal · correct the record quickly",
@@ -981,7 +981,7 @@
             <li class="bullet">Current amount due: ₹11,300</li>
             <li class="bullet">Late charge today: ₹0</li></ul>
             <p>You can repay securely inside the app or contact your bank if you believe the return is incorrect. If your bank statement shows that the money was not returned to you, do not pay again. Reply with the transaction date and a payments specialist will reconcile it first.</p>`,
-            cta:"Review the corrected payment status", url:"app.northwindfinance.example/payments/reversal", phish:false } },
+            cta:"Review the corrected payment status", url:"app.tamarindrow.example/payments/reversal", phish:false } },
 
         { id:"mandate_fail", group:"Repayment", who:"priya", decision:"draft",
           trigger:"Auto-pay mandate failed to register with the bank", timing:"On registration fail · fix it",
@@ -998,7 +998,7 @@
             <ul class="steps"><li class="num">Re-try the mandate setup in the app (takes a minute), or</li>
             <li class="num">Pay each EMI manually in the app until it's sorted</li></ul>
             <p>Either way you're covered. If it keeps failing, reply and I'll get someone to help you set it up over a call.</p>`,
-            cta:"Retry auto-pay", url:"app.northwindfinance.example/autopay", phish:false,
+            cta:"Retry auto-pay", url:"app.tamarindrow.example/autopay", phish:false,
             note:"We'll never ask for your bank login or OTP by email — set up the mandate only inside the app." } },
 
         /* ===== COLLECTIONS ===== */
@@ -1014,7 +1014,7 @@
             <li class="tick">Late fee so far: none</li></ul>
             <p>There's no late fee yet — clearing it in the next couple of days keeps everything clean. You can pay the EMI in a few taps in the app.</p>
             <p>If money's tight this month, you're not stuck — reply and we can talk through options. We'd always rather help you find a way than have it pile up.</p>`,
-            cta:"Pay your EMI", url:"app.northwindfinance.example/pay", phish:true } },
+            cta:"Pay your EMI", url:"app.tamarindrow.example/pay", phish:true } },
 
         { id:"coll_d7", group:"Collections", who:"suresh", decision:"draft",
           trigger:"EMI ~7 days overdue · penal charge now applies", timing:"DPD ~7 · factual + hardship",
@@ -1028,7 +1028,7 @@
             <li class="bullet">Total to clear: ₹12,900</li></ul>
             <p>Paying this now stops anything further from building up. If you're able to, the quickest path is to clear it in the app today.</p>
             <p>If you're going through a genuinely tight month, please don't ignore this — we have hardship options like a short extension or a revised plan, and we'd rather set one up than see you fall further behind. Just reply and a person will work it out with you.</p>`,
-            cta:"Clear your EMI", url:"app.northwindfinance.example/pay", phish:true } },
+            cta:"Clear your EMI", url:"app.tamarindrow.example/pay", phish:true } },
 
         { id:"promise_to_pay", group:"Collections", who:"suresh", decision:"draft",
           trigger:"Borrower promised payment for tomorrow · amount agreed", timing:"One day before promised date",
@@ -1044,7 +1044,7 @@
             <li class="bullet">Other reminder sequence: paused</li></ul>
             <p>This email does not change the arrangement or add a new charge. If the amount or date is not what you agreed, reply before paying and a person will correct the record.</p>
             <p>If circumstances have changed and you cannot keep the promise, tell us. A human specialist can review the available options rather than letting the system continue with the wrong assumption.</p>`,
-            cta:"Review the agreed payment", url:"app.northwindfinance.example/payment-plan", phish:false } },
+            cta:"Review the agreed payment", url:"app.tamarindrow.example/payment-plan", phish:false } },
 
         { id:"coll_prebureau", group:"Collections", who:"suresh", decision:"draft",
           trigger:"EMI ~25 days overdue · approaching bureau-reporting threshold", timing:"DPD ~25 · a real cure window",
@@ -1059,7 +1059,7 @@
             <li class="bullet">A reported miss can affect your credit score and future borrowing</li></ul>
             <p>You still have a few days to clear it before that happens — that's why I'm writing now rather than after. Clearing the overdue amount keeps your record clean.</p>
             <p>If paying the full amount isn't possible right now, we have options — a part-payment, a short extension, or a revised plan. Reply or call our helpline and a person will set one up with you today. No judgement, just a way forward.</p>`,
-            cta:"Clear your overdue amount", url:"app.northwindfinance.example/pay", phish:false,
+            cta:"Clear your overdue amount", url:"app.tamarindrow.example/pay", phish:false,
             note:"This is a factual reminder about your account — not a threat. We follow RBI's fair-practice rules, and we'll never ask for an OTP or card details by email." } },
 
         { id:"bureau_reported", group:"Collections", who:"kavya", decision:"draft",
@@ -1075,7 +1075,7 @@
             <li class="bullet">Loan status: still open</li></ul>
             <p>Paying now will not erase the historical late payment, but it will stop the account from ageing into a later delinquency bucket. After the overdue amount is cleared, we will report the account as current in the next scheduled update.</p>
             <p>If the amount is wrong or a payment is missing, do not pay a disputed figure just to stop the reminders. Reply and a grievance specialist will review the schedule and payment history. If you cannot pay the full amount, a hardship specialist can review a structured option.</p>`,
-            cta:"Review the reported account status", url:"app.northwindfinance.example/collections/status", phish:false } },
+            cta:"Review the reported account status", url:"app.tamarindrow.example/collections/status", phish:false } },
 
         { id:"hardship_plan", group:"Collections", who:"lakshmi", decision:"draft",
           trigger:"Human-approved hardship plan created · automation may resume on new terms", timing:"Immediately after specialist approval",
@@ -1092,7 +1092,7 @@
             <li class="bullet">Case owner: Hardship Desk, HD-7712</li></ul>
             <p>The previous collections reminder sequence has been cancelled. You will receive reminders only for the dates and amounts in this approved plan.</p>
             <p>The specialist's written plan in the app explains how interest, bureau reporting and the schedule after month three are handled. If anything in that document differs from what you agreed, reply to case HD-7712 before making the first payment.</p>`,
-            cta:"View hardship plan HD-7712", url:"app.northwindfinance.example/hardship/HD-7712", phish:false } },
+            cta:"View hardship plan HD-7712", url:"app.tamarindrow.example/hardship/HD-7712", phish:false } },
 
         { id:"coll_recovered", group:"Collections", who:"suresh", decision:"draft",
           trigger:"Overdue amount cleared · loan back to current", timing:"On payment · confirm + reassure",
@@ -1106,7 +1106,7 @@
             <li class="tick">Reported to credit bureaus: no — you cleared it within the window</li>
             <li class="tick">Your next EMI: ₹12,400 on the 5th, as normal</li></ul>
             <p>If this month was a stretch, it might help to set the auto-pay balance aside a few days early — and if a tight month looks likely again, tell me ahead of time and we'll plan around it.</p>`,
-            cta:"View your statement", url:"app.northwindfinance.example/statement", phish:false } },
+            cta:"View your statement", url:"app.tamarindrow.example/statement", phish:false } },
 
         /* ===== ENGAGEMENT ===== */
         { id:"topup", group:"Engagement", who:"ramesh", decision:"draft",
@@ -1121,7 +1121,7 @@
             <li class="tick">Tenure: up to 36 months</li>
             <li class="tick">Minimal paperwork — your KYC's already done</li></ul>
             <p>This is an offer, not a recommendation — only take it if you actually need the funds. There's no obligation, and checking the details won't affect your credit score. The offer's valid for 14 days.</p>`,
-            cta:"See your top-up offer", url:"app.northwindfinance.example/top-up", phish:true } },
+            cta:"See your top-up offer", url:"app.tamarindrow.example/top-up", phish:true } },
 
         { id:"util", group:"Engagement", who:"anjali", decision:"draft",
           trigger:"Credit line drawn to 85% of limit", timing:"On utilisation signal · no-alarm heads-up",
@@ -1134,7 +1134,7 @@
             <li class="tick">Interest applies only to what you've drawn, not your full limit</li>
             <li class="tick">Paying down the balance frees the limit back up immediately</li></ul>
             <p>If your needs have grown, you may be eligible for a limit increase based on your usage and repayment — but there's no need to decide anything now, and high usage on its own isn't a problem.</p>`,
-            cta:"View your credit line", url:"app.northwindfinance.example/credit-line", phish:true } },
+            cta:"View your credit line", url:"app.tamarindrow.example/credit-line", phish:true } },
 
         { id:"limit_reached", group:"Engagement", who:"varun", decision:"draft",
           trigger:"Credit line reached 100% · new draw declined", timing:"On limit event · explain without alarm",
@@ -1149,7 +1149,7 @@
             <li class="bullet">Attempted draw: ₹18,000, not completed</li></ul>
             <p>Interest continues to apply only to the amount already drawn under your existing terms. Paying down part of the balance will make that amount available again after the payment clears.</p>
             <p>We are not increasing the limit automatically and this email is not asking you to borrow more. If you think a recent repayment has not been reflected, review the transaction list before making another payment and contact support if the balance is wrong.</p>`,
-            cta:"Review balance and transactions", url:"app.northwindfinance.example/credit-line/transactions", phish:true } },
+            cta:"Review balance and transactions", url:"app.tamarindrow.example/credit-line/transactions", phish:true } },
 
         { id:"closure", group:"Engagement", who:"vikas", decision:"draft",
           trigger:"35 of 36 EMIs paid · loan nears closure", timing:"On near-closure · explain + no-cost option",
@@ -1164,7 +1164,7 @@
             <li class="tick">We'll send your loan-closure certificate and a No-Dues confirmation within a few days</li>
             <li class="tick">We'll update the credit bureaus to show the loan as "closed" — which is good for your score</li></ul>
             <p>If you'd prefer to foreclose now and finish a month early, you can — there's no prepayment charge at this stage, and the exact foreclosure amount is shown in the app.</p>`,
-            cta:"View closure details", url:"app.northwindfinance.example/closure", phish:true } },
+            cta:"View closure details", url:"app.tamarindrow.example/closure", phish:true } },
 
         { id:"closure_complete", group:"Engagement", who:"pooja", decision:"draft",
           trigger:"Final payment settled · loan closed · no-dues certificate ready", timing:"On verified closure",
@@ -1180,7 +1180,7 @@
             <li class="bullet">Final statement: available with all 24 payments</li></ul>
             <p>We will include the closed status in the next scheduled credit-bureau update. Bureau files do not update instantly, so the change may take time to appear on your report. If it is still missing after the stated update window, reply with PL-17302 and we will investigate.</p>
             <p>There is nothing else you need to pay or sign. Please keep the no-dues certificate with your records.</p>`,
-            cta:"Download no-dues certificate", url:"app.northwindfinance.example/closure/NOC-17302", phish:false } },
+            cta:"Download no-dues certificate", url:"app.tamarindrow.example/closure/NOC-17302", phish:false } },
 
         { id:"checkin", group:"Engagement", who:"meera", decision:"draft",
           trigger:"Periodic relationship check-in", timing:"~Periodic · stay human, surface confusion early",
@@ -1194,7 +1194,7 @@
             <li class="tick">Download EMI receipts and interest certificates (handy at tax time)</li>
             <li class="tick">Check if you're eligible for a better rate or a top-up</li></ul>
             <p>Mostly, I want to make sure nothing's unclear. If a charge, a date or a term ever doesn't make sense, reply and a real person will explain it — no question is too small.</p>`,
-            cta:"Open your loan dashboard", url:"app.northwindfinance.example/dashboard", phish:false } },
+            cta:"Open your loan dashboard", url:"app.tamarindrow.example/dashboard", phish:false } },
 
         /* ===== WIN-BACK ===== */
         { id:"wb_reborrow", group:"Win-back", who:"pooja", decision:"draft",
@@ -1208,7 +1208,7 @@
             <li class="tick">Interest: from 12.5% APR — your repayment history earns you our better rates</li>
             <li class="tick">Minimal paperwork — your KYC's already on file</li></ul>
             <p>This is just here if and when it's useful — there's absolutely no need to borrow if you don't have a reason to. Checking it won't affect your credit score, and the offer refreshes periodically.</p>`,
-            cta:"View your pre-approved offer", url:"app.northwindfinance.example/pre-approved", phish:true } },
+            cta:"View your pre-approved offer", url:"app.tamarindrow.example/pre-approved", phish:true } },
 
         { id:"wb_rate", group:"Win-back", who:"imran", decision:"draft",
           trigger:"Churned · reason: rate too high", timing:"Reason-segmented · honest re-quote",
@@ -1221,7 +1221,7 @@
             <li class="tick">The exact rate is confirmed after a soft check that doesn't affect your score</li>
             <li class="tick">If we can't actually beat your current deal, I'll tell you straight — no point switching for nothing</li></ul>
             <p>I'm not going to pretend a lower rate is guaranteed before the check. But if price was the only thing, it's worth two minutes to see the real number.</p>`,
-            cta:"See your new rate", url:"app.northwindfinance.example/re-quote", phish:true } },
+            cta:"See your new rate", url:"app.tamarindrow.example/re-quote", phish:true } },
 
         { id:"wb_service", group:"Win-back", who:"rahul", decision:"draft",
           trigger:"Churned · reason: poor service experience", timing:"Reason-segmented · own it, senior owner",
@@ -1235,7 +1235,7 @@
             <li class="tick">A genuine review of whatever went wrong, with a straight answer</li>
             <li class="tick">A fresh, competitive offer if and when you want one — no pressure attached</li></ul>
             <p>I'm not going to win you back with a discount and a script; I'd rather earn it by actually fixing what broke. If you'll tell me what happened, I'll personally make sure it's sorted.</p>`,
-            cta:"Reply or talk to me directly", url:"support.northwindfinance.example", phish:false } },
+            cta:"Reply or talk to me directly", url:"support.tamarindrow.example", phish:false } },
 
         { id:"wb_unused", group:"Win-back", who:"nisha", decision:"draft",
           trigger:"Previous credit line closed · reason: never used", timing:"Reason-segmented · show a simpler fit",
@@ -1250,7 +1250,7 @@
             <li class="bullet">Eligibility check available: no fee and no score impact</li>
             <li class="bullet">No application has been started for you</li></ul>
             <p>You do not need to take any action. This note exists only to show the alternative that better matches the reason you left. If borrowing is not useful now, ignore it and we will not keep repeating the same offer.</p>`,
-            cta:"Compare the one-time loan option", url:"app.northwindfinance.example/compare", phish:true } },
+            cta:"Compare the one-time loan option", url:"app.tamarindrow.example/compare", phish:true } },
 
         /* ===== CROSS-CUTTING / GATE ===== */
         { id:"x_dispute", group:"Replies & gate", who:"manoj", decision:"escalate",
@@ -1498,14 +1498,14 @@
           const e = s.email;
           mainCol = `<div class="email">
             <div class="ehead">
-              <div class="efrom"><div class="eav">A</div><div><div class="nm">Aanya · Northwind Finance</div><div class="ad">aanya@northwindfinance.example → ${c.email}</div></div></div>
+              <div class="efrom"><div class="eav">A</div><div><div class="nm">Aanya · Tamarind Row</div><div class="ad">aanya@tamarindrow.example → ${c.email}</div></div></div>
               <div class="esub">${esc(e.subject)}</div>
               <div class="eprev">${esc(e.preview)}</div>
             </div>
             <div class="ebody">${cleanBody(e.body)}
               <p><a class="cta" href="#" onclick="return false">${esc(e.cta)} →</a><br><span class="ctaurl">${esc(e.url)}</span></p>
               ${e.note?`<div class="phish">${cleanBody(e.note)}</div>`:(e.phish?`<div class="phish">${cleanBody(PHISH)}</div>`:"")}
-              <div class="esign"><b>Aanya</b><br><span class="sub">Northwind Finance</span></div>
+              <div class="esign"><b>Aanya</b><br><span class="sub">Tamarind Row</span></div>
             </div>
           </div>`;
         } else {

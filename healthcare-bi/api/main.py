@@ -1,5 +1,5 @@
 """
-VitalView REST API (FastAPI + SQLite star schema).
+Yantrabook REST API (FastAPI + SQLite star schema).
 
 Role-based data scoping happens HERE, not in the UI: every request
 carries a role (operations / finance / leadership) and each role is
@@ -20,18 +20,18 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "vitalview.db"
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "yantrabook.db"
 API_VERSION = "1.0.0"
 
-logging.basicConfig(level=os.getenv("VITALVIEW_LOG_LEVEL", "INFO"),
+logging.basicConfig(level=os.getenv("YANTRABOOK_LOG_LEVEL", "INFO"),
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")
-log = logging.getLogger("vitalview.api")
+log = logging.getLogger("yantrabook.api")
 
-app = FastAPI(title="VitalView API", version=API_VERSION)
+app = FastAPI(title="Yantrabook API", version=API_VERSION)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv(
-        "VITALVIEW_CORS_ORIGINS",
+        "YANTRABOOK_CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173").split(","),
     allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["*"],

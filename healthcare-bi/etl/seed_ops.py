@@ -18,7 +18,7 @@ from pathlib import Path
 random.seed(28)
 
 ROOT = Path(__file__).resolve().parent.parent
-DB = ROOT / "data" / "vitalview.db"
+DB = ROOT / "data" / "yantrabook.db"
 SCHEMA = ROOT / "db" / "schema_ops.sql"
 TODAY = date(2026, 7, 2)
 PASSWORD_ITERATIONS = 210_000
@@ -41,7 +41,7 @@ DEMO_USERS = [
     ("rahul.khanna", "Rahul Khanna", "operations", "employee", "Operations", "Regional Operations Manager"),
     ("sneha.rao", "Sneha Rao", "finance", "employee", "Finance", "Finance Controller"),
     ("vikram.das", "Vikram Das", "technician", "employee", "Field Service", "Senior Service Engineer"),
-    ("apollo.portal", "Dr. Neha Kapoor", "client_admin", "client", "Laboratory", "Lab Director"),
+    ("hospital.portal", "Dr. Neha Kapoor", "client_admin", "client", "Laboratory", "Lab Director"),
     ("reliable.partner", "Sameer Bhat", "vendor_admin", "vendor", "Channel Operations", "OEM Partner Manager"),
 ]
 
@@ -124,7 +124,7 @@ ROLE_GRANTS = {
 }
 
 HOSPITAL_BASE = [
-    ("Fortis Diagnostics", "Jaipur", "Rajasthan", "A"),
+    ("Pinkstone Diagnostics", "Jaipur", "Rajasthan", "A"),
     ("CityCare Hospital", "Jaipur", "Rajasthan", "A"),
     ("Apex Medical Centre", "Delhi", "Delhi", "A"),
     ("Sunrise Multispecialty", "Delhi", "Delhi", "B"),
@@ -247,7 +247,7 @@ def main() -> None:
     conn.executemany("INSERT INTO tenants(code,name,plan,status,created_on) VALUES (?,?,?,?,?)", [
         ("RELIABLE-IN", "Reliable Diagnostics India", "enterprise", "active", "2020-01-15"),
         ("NORTHLAB", "NorthLab Equipment Services", "growth", "active", "2024-04-01"),
-        ("DEMO-SBX", "VitalView Demonstration Sandbox", "sandbox", "active", "2026-01-01"),
+        ("DEMO-SBX", "Yantrabook Demonstration Sandbox", "sandbox", "active", "2026-01-01"),
     ])
     branches = [
         (1, "HQ-JAI", "Jaipur Headquarters", "Jaipur", "Rajasthan", 1),
@@ -307,7 +307,7 @@ def main() -> None:
           (hid, 1, f"CLI-{hid:04d}", name, city, state, tier, f"Dr. {random.choice(last)}",
            f"+91 9{random.randrange(10**8, 10**9)}", rdate(date(2018, 1, 1), date(2025, 6, 1)).isoformat(),
            random.randrange(5, 11), random.randrange(8, 78)))
-    conn.execute("UPDATE users SET hospital_id=1 WHERE username='apollo.portal'")
+    conn.execute("UPDATE users SET hospital_id=1 WHERE username='hospital.portal'")
     conn.execute("UPDATE users SET vendor_id=1 WHERE username='reliable.partner'")
 
     for mid, row in enumerate(MODELS, start=1):
@@ -540,7 +540,7 @@ def main() -> None:
     }
     counts = {table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for table in checks}
     conn.close()
-    print("VitalView Enterprise demo seeded")
+    print("Yantrabook demo seeded")
     for table, expected in checks.items():
         actual = counts[table]
         print(f"  {table:<20} {actual:>7,}  {'OK' if actual >= expected else 'LOW'}")

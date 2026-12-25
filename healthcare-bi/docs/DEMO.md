@@ -1,6 +1,6 @@
 # Demo Guide
 
-Everything needed to present VitalView Enterprise in an interview or
+Everything needed to present Yantrabook in an interview or
 portfolio review. All data is synthetic; all passwords are `demo123`.
 
 ## Demo identities
@@ -12,13 +12,13 @@ portfolio review. All data is synthetic; all passwords are `demo123`.
 | Rahul Khanna (Ops manager) | `rahul.khanna` | Employee | Day-to-day dispatch, inventory, orders |
 | Sneha Rao (Finance) | `sneha.rao` | Employee | Invoices, AR aging, payment posting |
 | Vikram Das (Engineer) | `vikram.das` | Employee | Ticket ownership rules ("take ticket") |
-| Dr. Neha Kapoor | `apollo.portal` | Hospital client | Row-scoped to one hospital's machines |
+| Dr. Neha Kapoor | `hospital.portal` | Hospital client | Row-scoped to one hospital's machines |
 | Sameer Bhat | `reliable.partner` | OEM vendor | Brand-scoped fleet & orders |
 | Ishita Rao | `platform.owner` | Super admin | SaaS control plane |
 
 ## 60–90 second demo script
 
-> "This is VitalView — an operating platform for a company that sells and
+> "This is Yantrabook — an operating platform for a company that sells and
 > services lab equipment to hospitals."
 
 1. **Login (10s)** — point at the four portal quick-logins. "Same codebase,

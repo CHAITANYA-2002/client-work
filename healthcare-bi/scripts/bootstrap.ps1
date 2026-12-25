@@ -1,4 +1,4 @@
-# VitalView one-command bootstrap: deps -> deterministic database -> both servers.
+# Yantrabook one-command bootstrap: deps -> deterministic database -> both servers.
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 

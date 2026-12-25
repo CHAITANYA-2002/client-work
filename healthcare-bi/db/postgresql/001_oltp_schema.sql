@@ -1,4 +1,4 @@
--- VitalView Enterprise OLTP schema (PostgreSQL 16+)
+-- Yantrabook OLTP schema (PostgreSQL 16+)
 -- 80 normalized tables, tenant isolation, UUID keys and an auditable outbox.
 -- The SQLite database remains the zero-infrastructure portfolio demo only.
 

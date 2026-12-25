@@ -26,7 +26,7 @@ def test_invalid_password_is_rejected():
 
 
 def test_client_portal_is_asset_scoped():
-    user, headers = login("apollo.portal")
+    user, headers = login("hospital.portal")
     response = client.get("/api/ops/assets", headers=headers)
     assert response.status_code == 200
     assets = response.json()["assets"]
@@ -156,10 +156,10 @@ def test_ticket_lifecycle_guards():
 
 
 def test_client_cannot_open_ticket_on_foreign_asset():
-    user, headers = login("apollo.portal")
+    user, headers = login("hospital.portal")
     admin_headers = login("arjun.mehta")[1]
     foreign = next(a for a in client.get("/api/ops/assets", headers=admin_headers).json()["assets"]
-                   if a["hospital"] != "Fortis Diagnostics" and a["status"] == "operational")
+                   if a["hospital"] != "Pinkstone Diagnostics" and a["status"] == "operational")
     response = client.post("/api/ops/tickets", headers=headers, json={
         "asset_id": foreign["asset_id"], "type": "breakdown", "priority": "high", "issue": "x"})
     assert response.status_code == 403
@@ -218,7 +218,7 @@ def test_engineer_ownership_rules():
 
 
 def test_client_portal_raises_but_never_actions_tickets():
-    _user, headers = login("apollo.portal")
+    _user, headers = login("hospital.portal")
     own_assets = client.get("/api/ops/assets", headers=headers).json()["assets"]
     asset_id = next(a["asset_id"] for a in own_assets
                     if a["status"] == "operational")

@@ -44,7 +44,7 @@ PORTAL_CALLS = {
     "super_admin": ["ops/platform"],
 }
 PORTAL_USERS = {
-    "employee": "arjun.mehta", "client": "apollo.portal",
+    "employee": "arjun.mehta", "client": "hospital.portal",
     "vendor": "reliable.partner", "super_admin": "platform.owner",
 }
 
