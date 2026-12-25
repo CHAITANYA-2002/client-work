@@ -1,5 +1,5 @@
 -- ============================================================
--- VitalView — Healthcare Admin & BI Dashboard
+-- Medtrova — Healthcare Admin & BI Dashboard
 -- Star-schema warehouse (SQLite)
 --
 -- Design notes

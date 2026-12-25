@@ -2,8 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: vitalview
-      POSTGRES_USER: vitalview
+      POSTGRES_DB: medtrova
+      POSTGRES_USER: medtrova
       POSTGRES_PASSWORD: local-development-only
     ports: ["5432:5432"]
     volumes:
@@ -11,7 +11,7 @@ services:
       - ./db/postgresql/001_oltp_schema.sql:/docker-entrypoint-initdb.d/01-oltp.sql:ro
       - ./db/postgresql/002_analytics_star_schema.sql:/docker-entrypoint-initdb.d/02-analytics.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vitalview"]
+      test: ["CMD-SHELL", "pg_isready -U medtrova"]
       interval: 5s
       timeout: 3s
       retries: 15
@@ -21,7 +21,7 @@ services:
       context: .
       dockerfile: Dockerfile.api
     environment:
-      VITALVIEW_TOKEN_SECRET: local-compose-secret-replace-in-production
+      MEDTROVA_TOKEN_SECRET: local-compose-secret-replace-in-production
     ports: ["8000:8000"]
     volumes:
       - demo-data:/app/data

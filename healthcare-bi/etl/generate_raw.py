@@ -1,5 +1,5 @@
 """
-Generate the raw source extracts for VitalView.
+Generate the raw source extracts for Medtrova.
 
 Simulates what three siloed hospital systems would export:
   data/raw/patient_intake.csv   - admissions system (has PHI: names, MRNs, DOBs)

@@ -41,7 +41,7 @@ export default function Icon({ name, size = 18, strokeWidth = 1.8, className = '
 
 export function ProductMark({ size = 32 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="VitalView">
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Medtrova">
       <defs><linearGradient id="vv" x1="2" y1="2" x2="30" y2="30"><stop stopColor="#23b7a4" /><stop offset="1" stopColor="#2176ff" /></linearGradient></defs>
       <rect width="32" height="32" rx="8" fill="url(#vv)" />
       <path d="M5 17h5l2.4-6.3 3.7 11 3.1-8.1 1.7 3.4H27" stroke="white" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />

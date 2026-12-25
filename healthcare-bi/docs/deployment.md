@@ -45,7 +45,7 @@ Use a migration tool such as Alembic in a production service. DDL must be forwar
 | `DATABASE_URL` | PostgreSQL OLTP connection through a pooler |
 | `WAREHOUSE_URL` | reporting warehouse connection |
 | `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_CLIENT_ID` | enterprise identity federation |
-| `VITALVIEW_TOKEN_SECRET` | local adapter only; secret manager value |
+| `MEDTROVA_TOKEN_SECRET` | local adapter only; secret manager value |
 | `REDIS_URL` | cache, rate limits and background-job coordination |
 | `OBJECT_STORAGE_*` | documents, photos and signed acceptance evidence |
 | `EMAIL_*`, `SMS_*`, `WHATSAPP_*` | notification providers |

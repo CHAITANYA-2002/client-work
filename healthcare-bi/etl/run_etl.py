@@ -1,5 +1,5 @@
 """
-VitalView ETL: raw CSV extracts -> SQLite star schema.
+Medtrova ETL: raw CSV extracts -> SQLite star schema.
 
 Responsibilities (in order):
   1. Parse the four inconsistent date formats the source systems emit.
@@ -27,12 +27,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
-DB_PATH = ROOT / "data" / "vitalview.db"
+DB_PATH = ROOT / "data" / "medtrova.db"
 SCHEMA = ROOT / "db" / "schema.sql"
 
 # Demo salt. In production this would come from a secret store,
 # never from source control.
-HASH_SALT = "vitalview-demo-salt-v1"
+HASH_SALT = "medtrova-demo-salt-v1"
 
 DATE_FORMATS = ["%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M", "%m-%d-%Y %H:%M", "%b %d %Y %H:%M",
                 "%Y-%m-%d", "%d/%m/%Y", "%m-%d-%Y"]

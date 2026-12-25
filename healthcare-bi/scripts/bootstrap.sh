@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VitalView one-command bootstrap: deps -> deterministic database -> both servers.
+# Medtrova one-command bootstrap: deps -> deterministic database -> both servers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

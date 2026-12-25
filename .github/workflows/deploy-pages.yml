@@ -24,11 +24,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Test and build Helix
-        working-directory: helix
+      - name: Test and build Accrova
+        working-directory: accrova
         run: npm ci && npm test && npm run build
 
-      - name: Build VitalView Enterprise
+      - name: Build Medtrova Enterprise
         working-directory: healthcare-bi/web
         env:
           VITE_DEMO: '1'
@@ -40,12 +40,13 @@ jobs:
 
       - name: Assemble Pages site
         run: |
-          mkdir -p _site/healthcare _site/helix _site/revantis _site/mahina _site/aria _site/finance-email-agent-demo _site/sdr-email-agent-demo
+          mkdir -p _site/healthcare _site/accrova _site/helix _site/revantis _site/mahina _site/aria _site/finance-email-agent-demo _site/sdr-email-agent-demo
           cp index.html _site/index.html
           cp -r healthcare-bi/web/dist/* _site/healthcare/
-          cp -r helix/dist/* _site/helix/
-          cp helix/pages-stub/index.html _site/revantis/index.html
-          cp helix/pages-stub/index.html _site/mahina/index.html
+          cp -r accrova/dist/* _site/accrova/
+          cp accrova/pages-stub/index.html _site/helix/index.html
+          cp accrova/pages-stub/index.html _site/revantis/index.html
+          cp accrova/pages-stub/index.html _site/mahina/index.html
           cp aria-frontdesk/pages-stub/index.html _site/aria/index.html
           cp finance-email-agent-demo/client-demo.html _site/finance-email-agent-demo/client-demo.html
           cp sdr-email-agent-demo/sdr-client-demo.html _site/sdr-email-agent-demo/sdr-client-demo.html

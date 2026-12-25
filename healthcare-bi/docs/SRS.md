@@ -2,7 +2,7 @@
 
 ## 1. System boundaries
 
-VitalView owns commercial, installed-base, field-service, stock and service-finance records. It integrates with accounting/ERP, OEM systems, messaging gateways, identity providers and optional machine telemetry. Patient data is prohibited.
+Medtrova owns commercial, installed-base, field-service, stock and service-finance records. It integrates with accounting/ERP, OEM systems, messaging gateways, identity providers and optional machine telemetry. Patient data is prohibited.
 
 ## 2. Functional requirements
 

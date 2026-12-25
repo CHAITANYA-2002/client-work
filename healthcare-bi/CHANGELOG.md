@@ -1,10 +1,12 @@
 # Changelog
 
-All notable changes to VitalView Enterprise. Format follows
+All notable changes to Medtrova Enterprise. Format follows
 [Keep a Changelog](https://keepachangelog.com); versions follow SemVer.
 
 ## [Unreleased]
 
+- The product is now called Medtrova. Another medical product already used the earlier name.
+  The token secret variable is now `MEDTROVA_TOKEN_SECRET`.
 - Replaced real hospital brand names in the sample data with made-up ones. The hospital
   demo login is now `hospital.portal`.
 

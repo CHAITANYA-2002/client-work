@@ -28,7 +28,7 @@ export default function Login({ onLogin }) {
 
   return <div className="login-shell">
     <section className="login-story">
-      <div className="login-brand"><ProductMark size={36} /><span><b>VitalView</b><small>Enterprise</small></span></div>
+      <div className="login-brand"><ProductMark size={36} /><span><b>Medtrova</b><small>Enterprise</small></span></div>
       <div className="story-content"><span className="story-kicker">Equipment lifecycle operating system</span>
         <h1>From first lead to every machine’s last service call.</h1>
         <p>One multi-portal platform for companies that sell, install and maintain laboratory and diagnostic equipment.</p>
@@ -38,7 +38,7 @@ export default function Login({ onLogin }) {
       <div className="login-scale"><div><b>60</b><span>hospital clients</span></div><div><b>1,453</b><span>installed machines</span></div><div><b>3,600</b><span>historical tickets</span></div><div><b>80</b><span>OLTP tables</span></div></div>
     </section>
     <section className="login-panel"><div className="login-card enterprise-login">
-      <div className="mobile-login-brand"><ProductMark size={34} /><b>VitalView Enterprise</b></div>
+      <div className="mobile-login-brand"><ProductMark size={34} /><b>Medtrova Enterprise</b></div>
       <span className="eyebrow">Secure workspace</span><h2>Welcome back</h2><p className="login-sub">Sign in to your organization portal.</p>
       <form onSubmit={(e) => { e.preventDefault(); submit() }}>
         <div className="field"><label>Username</label><input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" /></div>

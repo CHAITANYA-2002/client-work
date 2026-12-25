@@ -6,23 +6,23 @@ live in front of a client, with no production credentials required.
 
 ### ▶︎ Live demos: **https://chaitanya-2002.github.io/client-work/**
 
-VitalView, Helix and the email agents are deployed to GitHub Pages from this repo;
+Medtrova, Accrova and the email agents are deployed to GitHub Pages from this repo;
 Aria runs on Vercel with its own database. Open the link above and launch any of them.
 
 ## Projects
 
 ### 🩺 [`healthcare-bi/`](healthcare-bi/) · [live ↗](https://chaitanya-2002.github.io/client-work/healthcare/)
-**VitalView Enterprise** — a full-stack healthcare equipment operations and BI
+**Medtrova Enterprise** — a full-stack healthcare equipment operations and BI
 platform spanning sales, installation, service, inventory, finance, analytics,
 and four permission-scoped portals. Built with FastAPI, React, SQLite/PostgreSQL
 data models, deterministic ETL, and synthetic data. The hosted demo uses static
 snapshots and safe demo logins. See [its README](healthcare-bi/README.md).
 
-### 📊 [`helix/`](helix/) · [live ↗](https://chaitanya-2002.github.io/client-work/helix/)
-**Helix** — a revenue dashboard for subscription businesses: monthly revenue, what changed and
-why, who to call before a renewal, retention and a 12-month forecast. Ctrl+K search, light and
-dark mode, CSV export. Runs on sample data or your own CSV, inside the browser.
-See [its README](helix/README.md).
+### 📊 [`accrova/`](accrova/) · [live ↗](https://chaitanya-2002.github.io/client-work/accrova/)
+**Accrova** — revenue and customers on one desk, for businesses that are paid every month. Key
+figures and charts, four sales pipelines, subscriptions, invoices, inbox, live chat, cases,
+renewals and a forecast. Ctrl+K search, rupees or dollars, light and dark mode. Runs on made-up
+data or your own CSV, inside the browser. See [its README](accrova/README.md).
 
 ### 💆 [`aria-frontdesk/`](aria-frontdesk/) · [live ↗](https://aria-frontdesk.vercel.app)
 **Aria — AI Front Desk.** A one-stop system for dental, skin, hair and aesthetic clinics:
@@ -56,8 +56,8 @@ sending, replies, accounts and a database: [open its public sample](https://flow
 
 | Project | Run |
 | --- | --- |
-| VitalView Enterprise | `cd healthcare-bi && .\scripts\bootstrap.ps1` → API on http://localhost:8000 and web app on http://localhost:5173 |
-| Helix | `cd helix && npm install && npm run dev` → http://localhost:5173 |
+| Medtrova Enterprise | `cd healthcare-bi && .\scripts\bootstrap.ps1` → API on http://localhost:8000 and web app on http://localhost:5173 |
+| Accrova | `cd accrova && npm install && npm run dev` → http://localhost:5173 |
 | Rasoi | `cd canteen-os && npm install && npm run dev` (no database setup needed) |
 | Aria Front Desk | `cd aria-frontdesk && npm install && npm run dev` → http://localhost:5440/studio (no database setup needed) |
 | Finance email agent | open `finance-email-agent-demo/client-demo.html` in a browser |
@@ -68,8 +68,8 @@ The HTML demos have **no dependencies and no build step** — just open the file
 ## Deployment
 
 A GitHub Actions workflow ([`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml))
-builds VitalView and Helix, then publishes them alongside the HTML demos
-to GitHub Pages on every push to `main`. VitalView also has a dedicated
+builds Medtrova and Accrova, then publishes them alongside the HTML demos
+to GitHub Pages on every push to `main`. Medtrova also has a dedicated
 [CI workflow](.github/workflows/healthcare-ci.yml) for its API tests, schema
 validation, and production web build. Aria needs a server, so it is deployed to
 Vercel (project `aria-frontdesk`, Neon Postgres); `/aria/` on Pages redirects there.

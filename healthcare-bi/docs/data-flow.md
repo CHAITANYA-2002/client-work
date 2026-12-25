@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  EMP[Employees] -->|commercial, service, stock, finance actions| VV((VitalView Enterprise))
+  EMP[Employees] -->|commercial, service, stock, finance actions| VV((Medtrova Enterprise))
   HOS[Hospital clients] -->|requests, acceptance, feedback| VV
   OEM[OEM and vendors] -->|catalogue, order, quality and shipment data| VV
   IDP[Identity provider] <-->|identity and MFA claims| VV
