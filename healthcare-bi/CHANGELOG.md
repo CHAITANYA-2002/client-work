@@ -1,15 +1,15 @@
 # Changelog
 
-All notable changes to Yantrabook. Format follows
+All notable changes to Equipora. Format follows
 [Keep a Changelog](https://keepachangelog.com); versions follow SemVer.
 
 ## [Unreleased]
 
-- Renamed the product to Yantrabook. The earlier name was already used by other
+- Renamed the product to Equipora. The earlier name was already used by other
   medical software.
 - Replaced real hospital brand names in the sample data with made-up ones. The hospital
   demo login is now `hospital.portal`.
-- The token secret variable is now `YANTRABOOK_TOKEN_SECRET`.
+- The token secret variable is now `EQUIPORA_TOKEN_SECRET`.
 
 ## [1.0.0] — 2026-07-02 · First public release
 

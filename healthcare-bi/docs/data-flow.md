@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  EMP[Employees] -->|commercial, service, stock, finance actions| VV((Yantrabook))
+  EMP[Employees] -->|commercial, service, stock, finance actions| VV((Equipora))
   HOS[Hospital clients] -->|requests, acceptance, feedback| VV
   OEM[OEM and vendors] -->|catalogue, order, quality and shipment data| VV
   IDP[Identity provider] <-->|identity and MFA claims| VV

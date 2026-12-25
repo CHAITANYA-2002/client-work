@@ -1,5 +1,5 @@
 -- ============================================================
--- Yantrabook — Healthcare Admin & BI Dashboard
+-- Equipora — Healthcare Admin & BI Dashboard
 -- Star-schema warehouse (SQLite)
 --
 -- Design notes

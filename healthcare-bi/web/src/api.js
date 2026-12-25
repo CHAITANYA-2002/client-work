@@ -43,7 +43,7 @@ export const DEMO_USERS = [
     designation: 'OEM Partner Manager', tenant_name: 'Reliable MedTech',
     permissions: ['dashboard.view','vendors.view','sales.view','assets.view','procurement.view','notifications.view','reports.view','insights.view'] },
   { username: 'platform.owner', name: 'Ishita Rao', role: 'super_admin', portal: 'super_admin',
-    designation: 'Platform Owner', tenant_name: 'Yantrabook Cloud', permissions: ['*'] },
+    designation: 'Platform Owner', tenant_name: 'Equipora Cloud', permissions: ['*'] },
 ]
 
 export async function loginRequest(username, password) {

@@ -1,11 +1,11 @@
-# Mahina
+# Revantis
 
-Recurring revenue, kept like a bank passbook. *Mahina* (महीना) is Hindi for "month".
+Recurring revenue, kept like a bank passbook.
 
 Most revenue dashboards show a line going up. A passbook shows why: the opening balance, each entry, the closing
 balance. Any figure can be followed to the customer behind it.
 
-Live: https://chaitanya-2002.github.io/client-work/mahina/
+Live: https://chaitanya-2002.github.io/client-work/revantis/
 
 ![The passbook page for December 2026](docs/assets/passbook.jpg)
 

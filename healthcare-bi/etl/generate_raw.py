@@ -1,5 +1,5 @@
 """
-Generate the raw source extracts for Yantrabook.
+Generate the raw source extracts for Equipora.
 
 Simulates what three siloed hospital systems would export:
   data/raw/patient_intake.csv   - admissions system (has PHI: names, MRNs, DOBs)

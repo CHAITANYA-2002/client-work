@@ -46,7 +46,7 @@ export function YourBook() {
     <>
       <h1>Your book</h1>
       <p className="lead">
-        Paste a CSV and Mahina prints the passbook from it. It stays in this browser and is not sent anywhere.
+        Paste a CSV and Revantis prints the passbook from it. It stays in this browser and is not sent anywhere.
       </p>
       {book.source === 'own' && (
         <div className="tools">

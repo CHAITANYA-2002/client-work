@@ -32,9 +32,7 @@ main:focus { outline: none; }
   background: var(--cover); color: var(--cover-text); border-right: 6px solid #0c2134;
 }
 .cover :focus-visible { outline-color: #fff; }
-.brand { text-decoration: none; display: grid; line-height: 1.15; }
-.brand span { font-size: 34px; font-weight: 600; }
-.brand b { font-weight: 500; font-size: 17px; }
+.brand { text-decoration: none; font-size: 31px; font-weight: 600; line-height: 1.15; }
 .cover nav { display: grid; }
 .cover nav a { padding: 10px 12px; text-decoration: none; border-bottom: 1px solid var(--cover-line); }
 .cover nav a:hover { background: #1d3f5e; }
@@ -127,7 +125,7 @@ button:hover { background: var(--band); }
 @media (max-width: 860px) {
   .book { display: block; }
   .cover { position: static; height: auto; padding: 14px 16px 0; gap: 12px; border-right: 0; display: grid; grid-template-columns: 1fr auto; }
-  .brand span { font-size: 27px; }
+  .brand { font-size: 25px; }
   .cover nav { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(3, 1fr); margin: 0 -16px; border-top: 1px solid var(--cover-line); }
   .cover nav a { text-align: center; padding: 11px 4px; }
   .cover-balance { margin: 0; text-align: right; }

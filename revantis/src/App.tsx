@@ -38,7 +38,7 @@ export function App() {
 
   useEffect(() => {
     const label = route.item && route.page === 'customers' ? route.item : NAV.find((n) => n.page === route.page)?.label
-    document.title = `${label} · Mahina`
+    document.title = `${label} · Revantis`
   }, [route.page, route.item])
 
   useEffect(() => {
@@ -54,8 +54,7 @@ export function App() {
     <div className="book">
       <header className="cover">
         <a className="brand" href={href('passbook')}>
-          <span lang="hi">महीना</span>
-          <b>Mahina</b>
+          Revantis
         </a>
         <nav aria-label="Main">
           {NAV.map(({ page, label }) => (

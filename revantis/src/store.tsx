@@ -18,7 +18,7 @@ interface BookState {
   startAgain: () => void
 }
 
-const KEY = 'mahina.v1'
+const KEY = 'revantis.v1'
 const Context = createContext<BookState | null>(null)
 
 /** Storage can be blocked by the browser, which throws. */

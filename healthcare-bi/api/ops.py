@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 from .auth import current_user, login, require, require_permissions
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "yantrabook.db"
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "equipora.db"
 router = APIRouter(prefix="/api/ops")
 
 # ------------------------------------------------------------------

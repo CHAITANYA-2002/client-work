@@ -1,4 +1,4 @@
-# Yantrabook one-command bootstrap: deps -> deterministic database -> both servers.
+# Equipora one-command bootstrap: deps -> deterministic database -> both servers.
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
