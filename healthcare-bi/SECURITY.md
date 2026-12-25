@@ -1,6 +1,6 @@
 # Security Policy
 
-Equipora is a portfolio demonstration system seeded exclusively
+VitalView Enterprise is a portfolio demonstration system seeded exclusively
 with synthetic data. It still applies real controls, because the controls are
 part of what it demonstrates.
 
@@ -9,7 +9,7 @@ part of what it demonstrates.
 | Area | Control |
 |---|---|
 | Credentials | PBKDF2-HMAC-SHA256 password hashing with per-user salts |
-| Sessions | HMAC-signed bearer tokens with expiry (`EQUIPORA_TOKEN_TTL_SECONDS`) |
+| Sessions | HMAC-signed bearer tokens with expiry (`VITALVIEW_TOKEN_TTL_SECONDS`) |
 | Brute force | Per-account lockout after repeated failures (429) |
 | Authorization | Granular permission codes checked per endpoint; role → permission mapping with per-user overrides |
 | Row scope | Hospital-portal users read/write only their site; OEM vendors only their branded fleet |

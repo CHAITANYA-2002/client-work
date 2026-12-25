@@ -2,7 +2,7 @@
 
 ## 1. System boundaries
 
-Equipora owns commercial, installed-base, field-service, stock and service-finance records. It integrates with accounting/ERP, OEM systems, messaging gateways, identity providers and optional machine telemetry. Patient data is prohibited.
+VitalView owns commercial, installed-base, field-service, stock and service-finance records. It integrates with accounting/ERP, OEM systems, messaging gateways, identity providers and optional machine telemetry. Patient data is prohibited.
 
 ## 2. Functional requirements
 

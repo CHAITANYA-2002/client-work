@@ -1,4 +1,4 @@
-# Larkfield Finance — Lifecycle Email Agent (Client Demo)
+# Northwind Finance — Lifecycle Email Agent (Client Demo)
 
 > *"One agent for the whole borrower lifecycle — and it's compliant by design."*
 

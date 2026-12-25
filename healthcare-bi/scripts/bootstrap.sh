@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Equipora one-command bootstrap: deps -> deterministic database -> both servers.
+# VitalView one-command bootstrap: deps -> deterministic database -> both servers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

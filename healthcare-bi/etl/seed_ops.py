@@ -18,7 +18,7 @@ from pathlib import Path
 random.seed(28)
 
 ROOT = Path(__file__).resolve().parent.parent
-DB = ROOT / "data" / "equipora.db"
+DB = ROOT / "data" / "vitalview.db"
 SCHEMA = ROOT / "db" / "schema_ops.sql"
 TODAY = date(2026, 7, 2)
 PASSWORD_ITERATIONS = 210_000
@@ -247,7 +247,7 @@ def main() -> None:
     conn.executemany("INSERT INTO tenants(code,name,plan,status,created_on) VALUES (?,?,?,?,?)", [
         ("RELIABLE-IN", "Reliable Diagnostics India", "enterprise", "active", "2020-01-15"),
         ("NORTHLAB", "NorthLab Equipment Services", "growth", "active", "2024-04-01"),
-        ("DEMO-SBX", "Equipora Demonstration Sandbox", "sandbox", "active", "2026-01-01"),
+        ("DEMO-SBX", "VitalView Demonstration Sandbox", "sandbox", "active", "2026-01-01"),
     ])
     branches = [
         (1, "HQ-JAI", "Jaipur Headquarters", "Jaipur", "Rajasthan", 1),
@@ -540,7 +540,7 @@ def main() -> None:
     }
     counts = {table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for table in checks}
     conn.close()
-    print("Equipora demo seeded")
+    print("VitalView Enterprise demo seeded")
     for table, expected in checks.items():
         actual = counts[table]
         print(f"  {table:<20} {actual:>7,}  {'OK' if actual >= expected else 'LOW'}")

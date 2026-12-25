@@ -1,6 +1,6 @@
 # Business Workflow State Machines
 
-Every material workflow in Equipora is a server-enforced state machine —
+Every material workflow in VitalView is a server-enforced state machine —
 illegal transitions return HTTP 409 with the allowed moves. These diagrams
 render directly on GitHub.
 

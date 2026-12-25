@@ -2,7 +2,7 @@
 
 ## 1. Product intent
 
-Equipora is a multi-tenant business operating system for companies that sell, install, maintain and finance laboratory and diagnostic equipment used by hospitals and diagnostic centres. It is not a hospital information system and does not manage patients, clinical orders or electronic medical records.
+VitalView Enterprise is a multi-tenant business operating system for companies that sell, install, maintain and finance laboratory and diagnostic equipment used by hospitals and diagnostic centres. It is not a hospital information system and does not manage patients, clinical orders or electronic medical records.
 
 The product replaces disconnected CRM sheets, service WhatsApp groups, warranty registers, stock files and accounting exports with one accountable lifecycle:
 

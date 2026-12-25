@@ -1,4 +1,4 @@
--- Equipora demo schema (SQLite).
+-- VitalView Enterprise demo schema (SQLite).
 -- This is the portable runtime projection of the PostgreSQL OLTP model in
 -- db/postgresql/001_oltp_schema.sql. It intentionally contains fewer tables.
 

@@ -1,6 +1,6 @@
 # Demo Guide
 
-Everything needed to present Equipora in an interview or
+Everything needed to present VitalView Enterprise in an interview or
 portfolio review. All data is synthetic; all passwords are `demo123`.
 
 ## Demo identities
@@ -18,7 +18,7 @@ portfolio review. All data is synthetic; all passwords are `demo123`.
 
 ## 60–90 second demo script
 
-> "This is Equipora — an operating platform for a company that sells and
+> "This is VitalView — an operating platform for a company that sells and
 > services lab equipment to hospitals."
 
 1. **Login (10s)** — point at the four portal quick-logins. "Same codebase,

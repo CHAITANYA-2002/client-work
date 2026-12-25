@@ -1,5 +1,5 @@
 -- ============================================================
--- Equipora — Healthcare Admin & BI Dashboard
+-- VitalView — Healthcare Admin & BI Dashboard
 -- Star-schema warehouse (SQLite)
 --
 -- Design notes
