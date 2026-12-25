@@ -13,7 +13,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-blue)
-![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-39%20passing-brightgreen)
 ![Version](https://img.shields.io/badge/release-v1.0.0-orange)
 
 **All data is synthetic.** Every name, phone number, financial record and
@@ -127,7 +127,7 @@ db/schema.sql     Clinical BI star schema + KPI views
 db/postgresql/    Production OLTP + analytics warehouse DDL (CI-validated)
 etl/              Synthetic raw extracts, ETL pipeline, enterprise seed
 web/              React portals: shell, 7 management modules, BI, workspaces
-tests/            30 API / authorization / workflow regression tests
+tests/            39 API / authorization / workflow regression tests
 docs/             BRD, SRS, architecture, ERD, sequences, workflows, API,
                   database dictionary, deployment, demo guide
 ```
@@ -165,10 +165,25 @@ container initializes the production DDL).
 **Configuration:** copy [`.env.example`](.env.example) — token secret, TTL,
 lockout policy, CORS origins, log level. Sensible defaults for local dev.
 
-**Optional AI drafts:** set `OPENAI_API_KEY` to let a doctor ask for a draft
+**Optional AI drafts:** set `GEMINI_API_KEY` to let a doctor ask for a draft
 prescription. Only age, sex, symptoms, diagnosis and allergies are sent, never the
 patient's name or phone. A draft is never issued by itself: the doctor reviews and
 edits every field. Without a key, everything else still works.
+
+## Hosted demo
+
+The same app runs at [medtrova-demo.vercel.app](https://medtrova-demo.vercel.app)
+with business data in PostgreSQL. The GitHub Pages demo uses that API too, and
+falls back to saved snapshots if it cannot be reached.
+
+- `api/database.py` runs the same SQL on SQLite (local) or PostgreSQL (hosted).
+- With `MEDTROVA_PUBLIC_DEMO=1`, each browser sees only the prescriptions it
+  created, and prescriptions and AI drafts are capped per visitor and per day.
+- A nightly job rebuilds the data and moves the sample dates forward.
+- To deploy: build `data/medtrova.db` with the ETL, then run
+  `npx vercel deploy --prod` in this folder.
+
+Use made-up patients only. This is a demo, not a medical records system.
 
 ## Demo credentials
 
@@ -210,7 +225,7 @@ the API is running.
 ## Testing & CI
 
 ```bash
-python -m pytest -q        # 30 tests
+python -m pytest -q        # 39 tests
 ```
 
 Coverage focuses on what breaks businesses: authentication and lockout,

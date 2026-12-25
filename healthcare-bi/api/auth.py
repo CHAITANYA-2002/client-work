@@ -12,14 +12,16 @@ import hashlib
 import hmac
 import os
 import secrets
-import sqlite3
 import time
-from pathlib import Path
 
 from fastapi import Depends, Header, HTTPException
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "medtrova.db"
-SECRET = os.getenv("MEDTROVA_TOKEN_SECRET", "medtrova-local-demo-key-change-in-production").encode()
+from .database import connect as _db
+
+LOCAL_SECRET = "medtrova-local-demo-key-change-in-production"
+if os.getenv("DATABASE_URL") and os.getenv("MEDTROVA_TOKEN_SECRET", LOCAL_SECRET) == LOCAL_SECRET:
+    raise RuntimeError("MEDTROVA_TOKEN_SECRET must be set when the API uses a hosted database")
+SECRET = os.getenv("MEDTROVA_TOKEN_SECRET", LOCAL_SECRET).encode()
 TOKEN_TTL = int(os.getenv("MEDTROVA_TOKEN_TTL_SECONDS", "43200"))
 
 # Login throttling: after MAX_FAILURES consecutive failures for a username,
@@ -47,12 +49,6 @@ def _clear_failures(username: str) -> None:
     _login_failures.pop(username, None)
 
 
-def _db() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def _sign(payload: str) -> str:
     return hmac.new(SECRET, payload.encode(), hashlib.sha256).hexdigest()
 
@@ -77,7 +73,7 @@ def verify_token(token: str) -> str:
     return username
 
 
-def _permissions(conn: sqlite3.Connection, user_id: int, role: str) -> list[str]:
+def _permissions(conn, user_id: int, role: str) -> list[str]:
     granted = {
         row[0] for row in conn.execute(
             """SELECT p.code FROM permissions p
@@ -95,7 +91,7 @@ def _permissions(conn: sqlite3.Connection, user_id: int, role: str) -> list[str]
     return sorted(granted)
 
 
-def _user_context(conn: sqlite3.Connection, username: str) -> dict:
+def _user_context(conn, username: str) -> dict:
     row = conn.execute(
         """SELECT u.user_id,u.username,u.full_name,u.role,u.portal,u.active,u.tenant_id,
                   u.branch_id,u.hospital_id,u.vendor_id,u.department,u.designation,
@@ -116,8 +112,10 @@ def _user_context(conn: sqlite3.Connection, username: str) -> dict:
     }
 
 
-def login(username: str, password: str) -> dict:
-    _check_lockout(username)
+def login(username: str, password: str, client: str = "") -> dict:
+    """Check credentials. ``client`` scopes the lockout to one address."""
+    lockout_key = f"{username}|{client}"
+    _check_lockout(lockout_key)
     conn = _db()
     row = conn.execute(
         """SELECT user_id,username,pass_salt,pass_hash,password_algo,password_iterations,active
@@ -126,7 +124,7 @@ def login(username: str, password: str) -> dict:
     ).fetchone()
     if not row:
         conn.close()
-        _record_failure(username)
+        _record_failure(lockout_key)
         raise HTTPException(401, "invalid username or password")
     if row["password_algo"] == "pbkdf2_sha256":
         candidate = hashlib.pbkdf2_hmac(
@@ -136,12 +134,12 @@ def login(username: str, password: str) -> dict:
         candidate = hashlib.sha256((row["pass_salt"] + password).encode()).hexdigest()
     if not hmac.compare_digest(candidate, row["pass_hash"]):
         conn.close()
-        _record_failure(username)
+        _record_failure(lockout_key)
         raise HTTPException(401, "invalid username or password")
     if not row["active"]:
         conn.close()
         raise HTTPException(403, "account deactivated — contact an administrator")
-    _clear_failures(username)
+    _clear_failures(lockout_key)
     user = _user_context(conn, row["username"])
     conn.execute("UPDATE users SET last_login_on=datetime('now') WHERE user_id=?", (row["user_id"],))
     conn.commit()

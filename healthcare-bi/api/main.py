@@ -10,9 +10,9 @@ API refusing to serve it is the actual access layer.
 Run:  uvicorn api.main:app --reload --port 8000
 """
 
+import hmac
 import logging
 import os
-import sqlite3
 import time
 from pathlib import Path
 
@@ -24,7 +24,8 @@ from api.local_env import load_local_env
 
 load_local_env(Path(__file__).resolve().parent.parent / ".env")
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "medtrova.db"
+from api.database import connect, connect_warehouse, database_url  # noqa: E402  (reads the env above)
+
 API_VERSION = "1.0.0"
 
 logging.basicConfig(level=os.getenv("MEDTROVA_LOG_LEVEL", "INFO"),
@@ -65,18 +66,36 @@ async def unhandled_error(request: Request, exc: Exception):
 def healthz():
     """Liveness + readiness: process is up AND the warehouse is reachable."""
     try:
-        conn = sqlite3.connect(DB_PATH)
+        conn = connect()
         conn.execute("SELECT 1 FROM users LIMIT 1")
         conn.close()
         db_status = "ok"
-    except sqlite3.Error as exc:
-        raise HTTPException(503, f"database unavailable: {exc}")
+    except Exception as exc:  # noqa: BLE001 - any failure means "not ready"
+        log.exception("health check failed")
+        raise HTTPException(503, "database unavailable") from exc
     return {"status": "ok", "version": API_VERSION, "database": db_status}
 
 
 from api.ops import router as ops_router  # noqa: E402  (needs app + CORS first)
 
 app.include_router(ops_router)
+
+
+@app.get("/api/cron/reset-demo", include_in_schema=False)
+def reset_demo(request: Request):
+    """Nightly reset of the hosted demo. Only the scheduler knows the secret."""
+    secret = os.getenv("CRON_SECRET", "")
+    given = request.headers.get("authorization", "")
+    if not secret or not hmac.compare_digest(given.encode(), f"Bearer {secret}".encode()):
+        raise HTTPException(401, "not allowed")
+    if not database_url():
+        raise HTTPException(409, "there is no hosted database to reset")
+    from api.database import _get_pool
+    from api.demo_data import reset
+
+    reset(_get_pool())
+    return {"ok": True}
+
 
 # ------------------------------------------------------------------
 # Role -> module scoping (the "same data model, different access
@@ -102,9 +121,7 @@ KPI_META = {
 
 
 def db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return connect_warehouse()
 
 
 def require_role(role: str) -> set:

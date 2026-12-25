@@ -100,8 +100,7 @@ def test_login_body_is_validated():
 
 
 def test_order_status_is_a_state_machine():
-    import sqlite3
-    from api.ops import DB_PATH
+    from api.database import connect
     _user, headers = login("arjun.mehta")
     orders = client.get("/api/ops/orders", headers=headers).json()["orders"]
     # Repeated suite runs advance quotes, so provision the precondition
@@ -109,7 +108,7 @@ def test_order_status_is_a_state_machine():
     quote = next((o for o in orders if o["status"] == "quote"), None)
     if quote is None:
         quote = next(o for o in orders if o["status"] == "confirmed")
-        conn = sqlite3.connect(DB_PATH)
+        conn = connect()
         conn.execute("UPDATE orders SET status='quote' WHERE order_id=?", (quote["order_id"],))
         conn.commit()
         conn.close()
@@ -233,12 +232,11 @@ def test_client_portal_raises_but_never_actions_tickets():
 
 
 def test_cancelled_orders_refuse_payment():
-    import sqlite3
-    from api.ops import DB_PATH
+    from api.database import connect
     _user, headers = login("sneha.rao")
     unpaid = next(i for i in client.get("/api/ops/invoices", headers=headers)
                   .json()["invoices"] if i["state"] != "paid")
-    conn = sqlite3.connect(DB_PATH)
+    conn = connect()
     original = conn.execute("SELECT status FROM orders WHERE order_id=?",
                             (unpaid["order_id"],)).fetchone()[0]
     conn.execute("UPDATE orders SET status='cancelled' WHERE order_id=?", (unpaid["order_id"],))
@@ -340,11 +338,10 @@ AI_DRAFT_BODY = {
 def test_doctor_can_request_a_structured_ai_prescription_draft(monkeypatch):
     import api.ops as ops
     called = {}
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
-    def fake_draft(clinical_context, doctor_username):
+    def fake_draft(clinical_context):
         called["context"] = clinical_context
-        called["doctor"] = doctor_username
         return {
             "medicines": [
                 {"name": "Example medicine", "strength": "500 mg", "dosage": "1-0-1 after food", "duration": "3 days", "instructions": "Review before issuing"},
@@ -354,13 +351,12 @@ def test_doctor_can_request_a_structured_ai_prescription_draft(monkeypatch):
         }
 
     monkeypatch.setattr(ops, "generate_prescription_draft", fake_draft)
-    doctor, headers = login("dr.ananya.sharma")
+    _doctor, headers = login("dr.ananya.sharma")
     response = client.post("/api/ops/prescriptions/ai-draft", headers=headers, json=AI_DRAFT_BODY)
 
     assert response.status_code == 200, response.text
     assert response.json()["medicines"][0]["dosage"] == "1-0-1 after food"
     assert response.json()["review_notes"]
-    assert called["doctor"] == doctor["username"]
     assert set(called["context"]) == set(AI_DRAFT_BODY)
 
 
@@ -374,11 +370,11 @@ def test_ai_draft_reports_missing_configuration_without_calling_provider(monkeyp
     import api.ops as ops
 
     ops._ai_draft_attempts.clear()
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     _doctor, headers = login("dr.ananya.sharma")
     response = client.post("/api/ops/prescriptions/ai-draft", headers=headers, json=AI_DRAFT_BODY)
     assert response.status_code == 503
-    assert "OPENAI_API_KEY" in response.json()["detail"]
+    assert "GEMINI_API_KEY" in response.json()["detail"]
     assert not ops._ai_draft_attempts
 
 
@@ -394,13 +390,13 @@ def test_local_env_loader_enables_key_without_overriding_process_environment(tmp
     from api.local_env import load_local_env
 
     env_file = tmp_path / ".env"
-    env_file.write_text("OPENAI_API_KEY=demo-key\nMEDTROVA_AI_MODEL=from-file\n", encoding="utf-8")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    env_file.write_text("GEMINI_API_KEY=demo-key\nMEDTROVA_AI_MODEL=from-file\n", encoding="utf-8")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setenv("MEDTROVA_AI_MODEL", "from-process")
 
     load_local_env(env_file)
 
-    assert __import__("os").environ["OPENAI_API_KEY"] == "demo-key"
+    assert __import__("os").environ["GEMINI_API_KEY"] == "demo-key"
     assert __import__("os").environ["MEDTROVA_AI_MODEL"] == "from-process"
 
 
@@ -426,7 +422,7 @@ def _fake_provider(monkeypatch, body: dict) -> dict:
         sent.update(json)
         return httpx.Response(200, json=body, request=httpx.Request("POST", url))
 
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(clinical_ai.httpx, "post", fake_post)
     return sent
 
@@ -434,23 +430,136 @@ def _fake_provider(monkeypatch, body: dict) -> dict:
 def test_ai_adapter_reads_the_nested_provider_reply(monkeypatch):
     from api.clinical_ai import generate_prescription_draft
 
-    sent = _fake_provider(monkeypatch, {"output": [
-        {"type": "reasoning", "summary": []},
-        {"type": "message", "content": [
-            {"type": "output_text", "text": '{"medicines": [], "advice": "Rest", "review_notes": ["Check allergies"]}'},
-        ]},
-    ]})
-    draft = generate_prescription_draft(AI_DRAFT_BODY, "dr.ananya.sharma")
+    sent = _fake_provider(monkeypatch, {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+        {"text": "thinking about it", "thought": True},
+        {"text": '{"medicines": [], "advice": "Rest", '},
+        {"text": '"review_notes": ["Check allergies"]}'},
+    ]}}]})
+    draft = generate_prescription_draft(AI_DRAFT_BODY)
 
     assert draft == {"medicines": [], "advice": "Rest", "review_notes": ["Check allergies"]}
-    assert sent["store"] is False
-    assert "dr.ananya.sharma" not in str(sent)
+    assert sent["generationConfig"]["responseMimeType"] == "application/json"
+    assert "test-key" not in str(sent)
 
 
 def test_ai_adapter_reports_an_empty_provider_reply(monkeypatch):
     import pytest
     from api.clinical_ai import AiProviderError, generate_prescription_draft
 
-    _fake_provider(monkeypatch, {"output": []})
+    _fake_provider(monkeypatch, {"promptFeedback": {"blockReason": "SAFETY"}})
     with pytest.raises(AiProviderError):
-        generate_prescription_draft(AI_DRAFT_BODY, "dr.ananya.sharma")
+        generate_prescription_draft(AI_DRAFT_BODY)
+
+
+# ------------------------------------------------------------------
+# Shared public demo: everyone uses the same logins, so each browser
+# must see only its own prescriptions, and usage must be capped.
+# ------------------------------------------------------------------
+
+def visitor_headers(username: str, visitor: str) -> dict:
+    _user, headers = login(username)
+    return {**headers, "X-Demo-Visitor": visitor}
+
+
+def test_public_demo_keeps_visitors_apart(monkeypatch):
+    monkeypatch.setenv("MEDTROVA_PUBLIC_DEMO", "1")
+    mine, other = "a" * 32, "b" * 32
+    created = create_prescription(visitor_headers("dr.ananya.sharma", mine))
+    path = f"/api/ops/prescriptions/{created['prescription_id']}"
+
+    def numbers(visitor):
+        listing = client.get("/api/ops/prescriptions", headers=visitor_headers("reception.riya", visitor)).json()
+        return {p["prescription_no"] for p in listing["prescriptions"]}
+
+    assert created["prescription_no"] in numbers(mine)
+    assert created["prescription_no"] not in numbers(other)
+    assert "RX-20260701-00001" in numbers(other)
+    assert client.get(path, headers=visitor_headers("reception.riya", mine)).status_code == 200
+    assert client.get(path, headers=visitor_headers("reception.riya", other)).status_code == 404
+    assert client.post(f"{path}/print", headers=visitor_headers("reception.riya", other)).status_code == 404
+
+
+def test_public_demo_requires_a_visitor_id_to_prescribe(monkeypatch):
+    monkeypatch.setenv("MEDTROVA_PUBLIC_DEMO", "1")
+    _doctor, headers = login("dr.ananya.sharma")
+    assert client.post("/api/ops/prescriptions", headers=headers, json=PRESCRIPTION_BODY).status_code == 400
+    bad = {**headers, "X-Demo-Visitor": "' OR 1=1 --"}
+    assert client.post("/api/ops/prescriptions", headers=bad, json=PRESCRIPTION_BODY).status_code == 400
+
+
+def test_public_demo_caps_prescriptions_and_ai_drafts(monkeypatch):
+    import api.ops as ops
+    import api.public_demo as public_demo
+
+    monkeypatch.setenv("MEDTROVA_PUBLIC_DEMO", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(public_demo, "PRESCRIPTIONS_PER_VISITOR", 1)
+    monkeypatch.setattr(public_demo, "AI_PER_VISITOR", 2)
+    monkeypatch.setattr(ops, "generate_prescription_draft",
+                        lambda _context: {"medicines": [], "advice": "", "review_notes": []})
+    conn = ops.db()
+    conn.execute("DELETE FROM ai_usage")
+    conn.commit()
+    conn.close()
+    headers = visitor_headers("dr.ananya.sharma", "c" * 32)
+    create_prescription(headers)
+
+    def draft():
+        return client.post("/api/ops/prescriptions/ai-draft", headers=headers, json=AI_DRAFT_BODY).status_code
+
+    assert client.post("/api/ops/prescriptions", headers=headers, json=PRESCRIPTION_BODY).status_code == 429
+    assert [draft(), draft(), draft()] == [200, 200, 429]
+
+
+def test_public_demo_blocks_changes_that_would_break_it_for_others(monkeypatch):
+    monkeypatch.setenv("MEDTROVA_PUBLIC_DEMO", "1")
+    _admin, headers = login("arjun.mehta")
+    doctor = next(u for u in client.get("/api/ops/users", headers=headers).json()["users"]
+                  if u["username"] == "dr.ananya.sharma")
+    response = client.patch(f"/api/ops/users/{doctor['user_id']}/active", headers=headers, json={"active": False})
+    assert response.status_code == 403
+
+
+def test_public_demo_does_not_show_free_text_to_other_visitors(monkeypatch):
+    from api.database import connect
+    from api.public_demo import NEUTRAL_ISSUE, safe_issue
+
+    monkeypatch.setenv("MEDTROVA_PUBLIC_DEMO", "1")
+    conn = connect()
+    assert safe_issue(conn, "Calibration drift beyond tolerance") == "Calibration drift beyond tolerance"
+    assert safe_issue(conn, "anything a stranger typed") == NEUTRAL_ISSUE
+    conn.close()
+
+
+def test_demo_reset_needs_the_scheduler_secret(monkeypatch):
+    monkeypatch.delenv("CRON_SECRET", raising=False)
+    assert client.get("/api/cron/reset-demo", headers={"Authorization": "Bearer "}).status_code == 401
+    monkeypatch.setenv("CRON_SECRET", "scheduler-secret")
+    assert client.get("/api/cron/reset-demo", headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+def test_every_read_endpoint_answers_for_every_portal():
+    paths = ["platform", "summary", "hospitals", "assets", "models", "tickets", "technicians", "orders",
+             "invoices", "parts", "users", "audit-events", "search?q=ja"]
+    for username in ("arjun.mehta", "hospital.portal", "reliable.partner", "platform.owner"):
+        _user, headers = login(username)
+        for path in paths:
+            response = client.get(f"/api/ops/{path}", headers=headers)
+            assert response.status_code in (200, 403), (username, path, response.text)
+
+
+def test_sql_translation_leaves_literals_alone():
+    from api.database import to_postgres
+
+    assert to_postgres("SELECT '?' FROM t WHERE a LIKE ? AND b='50%'") == \
+        "SELECT '?' FROM t WHERE a ILIKE %s AND b='50%%'"
+    assert to_postgres("SELECT date('now')") == "SELECT date('now','+0 days')"
+
+
+def test_demo_dates_move_forward_without_touching_other_text():
+    from api.demo_data import shift_date
+
+    assert shift_date("2026-07-02", 176) == "2026-12-25"
+    assert shift_date("2026-07-02T10:53", 1) == "2026-07-03T10:53"
+    assert shift_date("RX-20260701-00001", 5) == "RX-20260701-00001"
+    assert shift_date(None, 5) is None

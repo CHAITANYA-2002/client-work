@@ -25,7 +25,7 @@ PASSWORD_ITERATIONS = 210_000
 
 OPS_VIEWS = ["v_engineer_productivity", "v_sla_monthly", "v_ops_revenue_monthly"]
 OPS_TABLES = [
-    "prescription_medicines", "prescriptions",
+    "ai_usage", "prescription_medicines", "prescriptions",
     "audit_events", "activity_timeline", "notifications", "customer_feedback",
     "purchase_orders", "ticket_parts", "inventory_transactions", "parts", "warehouses",
     "service_tickets", "pm_schedules", "contract_assets", "amc_contracts", "payments",

@@ -4,10 +4,36 @@
 // against the demo roster and write actions are disabled.
 
 const FORCE_DEMO = import.meta.env.VITE_DEMO === '1'
+// Where the API lives. Empty means the same origin as the page.
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+export const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === '1'
 let demoMode = FORCE_DEMO
 
 export function isDemo() {
   return demoMode
+}
+
+// A random id for this browser. The shared demo uses it to show each visitor
+// only the prescriptions they created. It says nothing about the person.
+function visitorId() {
+  try {
+    let id = localStorage.getItem('vv-visitor')
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+      localStorage.setItem('vv-visitor', id)
+    }
+    return id
+  } catch { return null }
+}
+
+function requestHeaders(extra = {}) {
+  const token = getSession()?.token
+  const visitor = PUBLIC_DEMO ? visitorId() : null
+  return {
+    ...extra,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(visitor ? { 'X-Demo-Visitor': visitor } : {}),
+  }
 }
 
 // ---------------- session ----------------
@@ -55,7 +81,7 @@ export const DEMO_USERS = [
 export async function loginRequest(username, password) {
   if (!demoMode) {
     try {
-      const r = await fetch('/api/ops/auth/login', {
+      const r = await fetch(`${API_URL}/api/ops/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
@@ -91,10 +117,7 @@ export async function apiGet(path, params = {}) {
   if (!demoMode) {
     try {
       const qs = new URLSearchParams(params).toString()
-      const headers = {}
-      const s = getSession()
-      if (s?.token) headers.Authorization = `Bearer ${s.token}`
-      const r = await fetch(`/api/${path}${qs ? `?${qs}` : ''}`, { headers })
+      const r = await fetch(`${API_URL}/api/${path}${qs ? `?${qs}` : ''}`, { headers: requestHeaders() })
       if (r.ok) return await r.json()
       if (r.status === 401) {
         setSession(null)
@@ -121,12 +144,10 @@ export async function apiSend(method, path, body) {
   if (demoMode) {
     throw Object.assign(new Error('Static demo — write actions need the live backend.'), { demo: true })
   }
-  const headers = { 'Content-Type': 'application/json' }
-  const s = getSession()
-  if (s?.token) headers.Authorization = `Bearer ${s.token}`
-  const r = await fetch(`/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined })
+  const headers = requestHeaders({ 'Content-Type': 'application/json' })
+  const r = await fetch(`${API_URL}/api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined })
   const data = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(data.detail || `api ${r.status}`)
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : r.status === 422 ? 'Please check the values you entered.' : `api ${r.status}`)
   return data
 }
 

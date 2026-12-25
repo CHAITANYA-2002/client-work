@@ -7,7 +7,10 @@ All notable changes to Medtrova Enterprise. Format follows
 
 - New clinical workspace: a doctor issues prescriptions and reception prints them on
   hospital letterhead. Patient data stays limited to those two roles.
-- Optional AI prescription drafts for the doctor to review. No patient name or phone is sent.
+- Optional AI prescription drafts for the doctor to review, written by Google Gemini.
+  No patient name or phone is sent.
+- The hosted demo now has a real backend on PostgreSQL, so changes save. Each visitor
+  sees only their own prescriptions, and the data resets every night.
 - The product is now called Medtrova. Another medical product already used the earlier name.
   The token secret variable is now `MEDTROVA_TOKEN_SECRET`.
 - Replaced real hospital brand names in the sample data with made-up ones. The hospital

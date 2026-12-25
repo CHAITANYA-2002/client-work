@@ -31,7 +31,9 @@ jobs:
       - name: Build Medtrova Enterprise
         working-directory: healthcare-bi/web
         env:
-          VITE_DEMO: '1'
+          # Falls back to the saved snapshots when this API cannot be reached.
+          VITE_API_URL: https://medtrova-demo.vercel.app
+          VITE_PUBLIC_DEMO: '1'
         run: npm ci && npm run build
 
       - name: Test FlowOps SDR engine

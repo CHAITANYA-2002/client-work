@@ -329,6 +329,7 @@ CREATE TABLE IF NOT EXISTS prescriptions (
     advice TEXT,
     doctor_id INTEGER NOT NULL REFERENCES users(user_id),
     status TEXT NOT NULL DEFAULT 'issued' CHECK (status IN ('issued')),
+    visitor_id TEXT,  -- set only in the shared public demo
     issued_on TEXT NOT NULL
 );
 
@@ -342,6 +343,13 @@ CREATE TABLE IF NOT EXISTS prescription_medicines (
     duration TEXT NOT NULL,
     instructions TEXT,
     UNIQUE (prescription_id, line_no)
+);
+
+CREATE TABLE IF NOT EXISTS ai_usage (
+    day TEXT NOT NULL,
+    client TEXT NOT NULL,
+    used INTEGER NOT NULL,
+    PRIMARY KEY (day, client)
 );
 
 CREATE INDEX IF NOT EXISTS ix_assets_hospital ON assets(hospital_id);
