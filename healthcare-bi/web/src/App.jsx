@@ -14,6 +14,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import DataQuality from './pages/DataQuality.jsx'
 import Dictionary from './pages/Dictionary.jsx'
 import ModuleWorkspace from './pages/ModuleWorkspace.jsx'
+import PrescriptionWorkspace from './pages/PrescriptionWorkspace.jsx'
 
 const NAV_GROUPS = [
   { label: 'Command center', items: [
@@ -31,6 +32,9 @@ const NAV_GROUPS = [
     { id: 'contracts', to: '/contracts', label: 'Warranty & AMC', icon: 'contract', permission: 'contracts.view' },
     { id: 'maintenance', to: '/maintenance', label: 'Preventive maintenance', icon: 'maintenance', permission: 'maintenance.view' },
     { id: 'service', to: '/service', label: 'Breakdown service', icon: 'service', permission: 'service.view' },
+  ] },
+  { label: 'Clinical care', items: [
+    { id: 'prescriptions', to: '/prescriptions', label: 'Prescriptions', icon: 'prescription', permission: 'prescriptions.view', roles: ['doctor', 'receptionist'] },
   ] },
   { label: 'Supply & finance', items: [
     { id: 'inventory', to: '/inventory', label: 'Inventory', icon: 'inventory', permission: 'inventory.view' },
@@ -55,13 +59,32 @@ const PORTAL_LABELS = {
 }
 
 function allowed(user, item) {
+  if (item.roles && !item.roles.includes(user.role)) return false
   if (item.permissions) return item.permissions.some((p) => hasPermission(user, p))
   return hasPermission(user, item.permission)
 }
 
-function Guard({ user, permission, permissions, children }) {
-  const ok = permissions ? permissions.some((p) => hasPermission(user, p)) : hasPermission(user, permission)
+function Guard({ user, permission, permissions, roles, children }) {
+  const roleAllowed = !roles || roles.includes(user.role)
+  const ok = roleAllowed && (permissions ? permissions.some((p) => hasPermission(user, p)) : hasPermission(user, permission))
   return ok ? children : <Navigate to="/overview" replace />
+}
+
+function portalLabel(user) {
+  if (user.role === 'doctor') return 'Doctor portal'
+  if (user.role === 'receptionist') return 'Reception portal'
+  return PORTAL_LABELS[user.portal] || 'Employee portal'
+}
+
+function portalMark(user) {
+  if (user.role === 'doctor') return 'DR'
+  if (user.role === 'receptionist') return 'RX'
+  return user.portal === 'client' ? 'HC' : user.portal === 'vendor' ? 'RM' : user.portal === 'super_admin' ? 'VV' : 'RD'
+}
+
+function workspaceName(user) {
+  if (['doctor', 'receptionist'].includes(user.role)) return 'Medtrova Care Hospital'
+  return user.tenant_name || 'Reliable Diagnostics'
 }
 
 function CommandPalette({ open, onClose, navItems }) {
@@ -152,7 +175,7 @@ export default function App() {
   }, [])
   useEffect(() => { setMobileOpen(false) }, [location.pathname])
 
-  const handleLogin = (next) => { setSession(next); setSessionState(next); navigate('/overview') }
+  const handleLogin = (next) => { setSession(next); setSessionState(next); navigate(['doctor', 'receptionist'].includes(next.user.role) ? '/prescriptions' : '/overview') }
   const logout = () => { setSession(null); setSessionState(null); navigate('/') }
   const markRead = (item) => {
     setPlatform((current) => ({ ...current, notifications: current.notifications.map((n) => n.notification_id === item.notification_id ? { ...n, read_on: new Date().toISOString() } : n) }))
@@ -167,8 +190,8 @@ export default function App() {
         <div className="sidebar-brand"><ProductMark size={32} /><span><b>Medtrova</b><small>Enterprise</small></span>
           <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)} aria-label="Collapse sidebar"><Icon name="chevron" /></button></div>
         <div className="workspace-card">
-          <span className="workspace-logo">{user.portal === 'client' ? 'HC' : user.portal === 'vendor' ? 'RM' : user.portal === 'super_admin' ? 'VV' : 'RD'}</span>
-          <span><small>{PORTAL_LABELS[user.portal] || 'Employee portal'}</small><b>{user.tenant_name || 'Reliable Diagnostics'}</b></span><Icon name="chevron" size={14} />
+          <span className="workspace-logo">{portalMark(user)}</span>
+          <span><small>{portalLabel(user)}</small><b>{workspaceName(user)}</b></span><Icon name="chevron" size={14} />
         </div>
         <nav className="sidebar-nav">
           {navGroups.map((group) => <div className="nav-group" key={group.label}>
@@ -219,6 +242,7 @@ export default function App() {
             <Route path="/contracts" element={<Guard user={user} permission="contracts.view"><ModuleWorkspace module="contracts" user={user} /></Guard>} />
             <Route path="/maintenance" element={<Guard user={user} permission="maintenance.view"><ModuleWorkspace module="maintenance" user={user} /></Guard>} />
             <Route path="/service" element={<Guard user={user} permission="service.view"><Service user={user} /></Guard>} />
+            <Route path="/prescriptions" element={<Guard user={user} permission="prescriptions.view" roles={['doctor', 'receptionist']}><PrescriptionWorkspace user={user} /></Guard>} />
             <Route path="/inventory" element={<Guard user={user} permission="inventory.view"><Inventory user={user} /></Guard>} />
             <Route path="/procurement" element={<Guard user={user} permission="procurement.view"><ModuleWorkspace module="procurement" user={user} /></Guard>} />
             <Route path="/finance" element={<Guard user={user} permission="finance.view"><Orders user={user} /></Guard>} />

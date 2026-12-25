@@ -20,6 +20,10 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from api.local_env import load_local_env
+
+load_local_env(Path(__file__).resolve().parent.parent / ".env")
+
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "medtrova.db"
 API_VERSION = "1.0.0"
 

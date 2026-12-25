@@ -5,6 +5,9 @@ All notable changes to Medtrova Enterprise. Format follows
 
 ## [Unreleased]
 
+- New clinical workspace: a doctor issues prescriptions and reception prints them on
+  hospital letterhead. Patient data stays limited to those two roles.
+- Optional AI prescription drafts for the doctor to review. No patient name or phone is sent.
 - The product is now called Medtrova. Another medical product already used the earlier name.
   The token secret variable is now `MEDTROVA_TOKEN_SECRET`.
 - Replaced real hospital brand names in the sample data with made-up ones. The hospital

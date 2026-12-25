@@ -25,6 +25,7 @@ PASSWORD_ITERATIONS = 210_000
 
 OPS_VIEWS = ["v_engineer_productivity", "v_sla_monthly", "v_ops_revenue_monthly"]
 OPS_TABLES = [
+    "prescription_medicines", "prescriptions",
     "audit_events", "activity_timeline", "notifications", "customer_feedback",
     "purchase_orders", "ticket_parts", "inventory_transactions", "parts", "warehouses",
     "service_tickets", "pm_schedules", "contract_assets", "amc_contracts", "payments",
@@ -45,6 +46,37 @@ DEMO_USERS = [
     ("reliable.partner", "Sameer Bhat", "vendor_admin", "vendor", "Channel Operations", "OEM Partner Manager"),
 ]
 
+# Hospital-side clinical logins. Seeded last so every other id stays the same.
+CLINICAL_USERS = [
+    ("dr.ananya.sharma", "Dr. Ananya Sharma", "doctor", "employee", "Outpatient", "Consultant Physician"),
+    ("reception.riya", "Riya Verma", "receptionist", "employee", "Front Desk", "Reception Executive"),
+]
+
+# Made-up patients, so the print desk and the static demo are not empty.
+SAMPLE_PRESCRIPTIONS = [
+    {
+        "patient": ("Aarav Gupta", 34, "Male", ""),
+        "symptoms": "Fever, sore throat and body ache for two days",
+        "diagnosis": "Acute viral upper respiratory infection",
+        "advice": "Rest and warm fluids. Return if the fever lasts more than three days.",
+        "issued_on": "2026-07-01 05:10:00",
+        "medicines": [
+            ("Paracetamol", "500 mg", "1-0-1 after food", "3 days", "Take with water"),
+            ("Cetirizine", "10 mg", "0-0-1 at night", "5 days", "May cause drowsiness"),
+        ],
+    },
+    {
+        "patient": ("Meera Joshi", 52, "Female", ""),
+        "symptoms": "Burning sensation after meals for one week",
+        "diagnosis": "Acid reflux",
+        "advice": "Avoid late dinners and spicy food. Review in two weeks.",
+        "issued_on": "2026-07-02 04:35:00",
+        "medicines": [
+            ("Pantoprazole", "40 mg", "1-0-0 before breakfast", "14 days", ""),
+        ],
+    },
+]
+
 ROLE_DEFS = [
     ("super_admin", "Super Administrator", "super_admin"),
     ("admin", "Tenant Administrator", "employee"),
@@ -54,6 +86,8 @@ ROLE_DEFS = [
     ("technician", "Field Service Engineer", "employee"),
     ("sales", "Sales Executive", "employee"),
     ("warehouse", "Warehouse Executive", "employee"),
+    ("doctor", "Doctor", "employee"),
+    ("receptionist", "Receptionist", "employee"),
     ("client_admin", "Hospital Portal Administrator", "client"),
     ("vendor_admin", "OEM Portal Administrator", "vendor"),
 ]
@@ -94,12 +128,15 @@ PERMISSIONS = [
     ("users.manage", "users", "manage", "Manage users and access"),
     ("tenants.manage", "tenants", "manage", "Manage SaaS tenants"),
     ("data.view", "data", "view", "View data quality and dictionary"),
+    ("prescriptions.view", "prescriptions", "view", "View issued prescriptions"),
+    ("prescriptions.create", "prescriptions", "create", "Create and issue prescriptions"),
+    ("prescriptions.print", "prescriptions", "print", "Print issued prescriptions on hospital letterhead"),
 ]
 
 ROLE_GRANTS = {
     "super_admin": {"*"},
     "admin": {"*"},
-    "leadership": {p[0] for p in PERMISSIONS if p[2] == "view"},
+    "leadership": {p[0] for p in PERMISSIONS if p[2] == "view" and p[1] != "prescriptions"},
     "operations": {
         "dashboard.view", "clients.view", "vendors.view", "sales.view", "sales.manage",
         "assets.view", "assets.manage", "installations.view", "installations.manage",
@@ -116,6 +153,8 @@ ROLE_GRANTS = {
               "reports.view", "notifications.view"},
     "warehouse": {"dashboard.view", "vendors.view", "inventory.view", "inventory.manage",
                   "procurement.view", "procurement.manage", "service.view", "notifications.view"},
+    "doctor": {"prescriptions.view", "prescriptions.create"},
+    "receptionist": {"prescriptions.view", "prescriptions.print"},
     "client_admin": {"dashboard.view", "sales.view", "finance.view", "assets.view", "installations.view", "contracts.view",
                      "maintenance.view", "service.view", "service.manage", "feedback.submit",
                      "notifications.view", "insights.view", "reports.view"},
@@ -230,6 +269,28 @@ def add_user(conn: sqlite3.Connection, row: tuple, branch_id: int = 1) -> int:
          PASSWORD_ITERATIONS, name, role, portal, department, designation),
     )
     return cur.lastrowid
+
+
+def seed_clinical(conn: sqlite3.Connection) -> None:
+    """Add the doctor and reception logins with two sample prescriptions."""
+    ids = {row[0]: add_user(conn, row) for row in CLINICAL_USERS}
+    doctor_id = ids["dr.ananya.sharma"]
+    for number, sample in enumerate(SAMPLE_PRESCRIPTIONS, start=1):
+        issued_day = sample["issued_on"][:10].replace("-", "")
+        cur = conn.execute(
+            """INSERT INTO prescriptions
+               (prescription_no,patient_name,patient_age,patient_sex,patient_phone,
+                symptoms,diagnosis,advice,doctor_id,issued_on)
+               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            (f"RX-{issued_day}-{number:05d}", *sample["patient"], sample["symptoms"],
+             sample["diagnosis"], sample["advice"], doctor_id, sample["issued_on"]),
+        )
+        conn.executemany(
+            """INSERT INTO prescription_medicines
+               (prescription_id,line_no,medicine_name,strength,dosage,duration,instructions)
+               VALUES (?,?,?,?,?,?,?)""",
+            [(cur.lastrowid, line, *medicine) for line, medicine in enumerate(sample["medicines"], start=1)],
+        )
 
 
 def main() -> None:
@@ -532,6 +593,7 @@ def main() -> None:
                     WHERE asset_id IN (SELECT asset_id FROM service_tickets
                     WHERE type='breakdown' AND status IN ('open','in_progress'))
                     AND status!='decommissioned'""")
+    seed_clinical(conn)
     conn.commit()
 
     checks = {

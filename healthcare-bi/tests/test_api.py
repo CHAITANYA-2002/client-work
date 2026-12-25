@@ -262,3 +262,195 @@ def test_audit_trail_is_permissioned_and_populated():
     assert trail["total"] > 0
     assert {"action", "resource_type", "actor", "occurred_on"} <= trail["events"][0].keys()
 
+
+# ------------------------------------------------------------------
+# Clinical prescription workflow: the clinician owns prescribing; reception
+# can retrieve the final document for printing, but cannot prescribe.
+# ------------------------------------------------------------------
+
+PRESCRIPTION_BODY = {
+    "patient_name": "Aarav Gupta",
+    "patient_age": 34,
+    "patient_sex": "Male",
+    "patient_phone": "9876543210",
+    "symptoms": "Fever, sore throat and body ache for two days",
+    "diagnosis": "Acute viral upper respiratory infection",
+    "advice": "Rest, warm fluids and return if fever persists beyond three days.",
+    "medicines": [
+        {"name": "Paracetamol", "strength": "500 mg", "dosage": "1-0-1 after food", "duration": "3 days", "instructions": "Take with water"},
+        {"name": "Cetirizine", "strength": "10 mg", "dosage": "0-0-1 at night", "duration": "5 days", "instructions": "May cause drowsiness"},
+    ],
+}
+
+
+def create_prescription(headers: dict) -> dict:
+    response = client.post("/api/ops/prescriptions", headers=headers, json=PRESCRIPTION_BODY)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_doctor_can_issue_a_complete_prescription():
+    doctor, headers = login("dr.ananya.sharma")
+    prescription = create_prescription(headers)
+
+    assert doctor["role"] == "doctor"
+    assert prescription["status"] == "issued"
+    assert prescription["prescription_no"].startswith("RX-")
+    assert prescription["doctor_name"] == doctor["name"]
+    assert prescription["patient"]["name"] == PRESCRIPTION_BODY["patient_name"]
+    assert prescription["medicines"][0]["dosage"] == "1-0-1 after food"
+    assert prescription["medicines"][1]["duration"] == "5 days"
+
+
+def test_reception_can_open_printable_prescription_but_cannot_prescribe():
+    _doctor, doctor_headers = login("dr.ananya.sharma")
+    created = create_prescription(doctor_headers)
+    receptionist, reception_headers = login("reception.riya")
+
+    printable = client.get(f"/api/ops/prescriptions/{created['prescription_id']}", headers=reception_headers)
+    assert printable.status_code == 200
+    document = printable.json()
+    assert receptionist["role"] == "receptionist"
+    assert document["prescription_no"] == created["prescription_no"]
+    assert document["hospital"]["name"] == "Medtrova Care Hospital"
+    assert len(document["medicines"]) == 2
+
+    printed = client.post(f"/api/ops/prescriptions/{created['prescription_id']}/print", headers=reception_headers)
+    assert printed.status_code == 200
+    assert printed.json() == {"ok": True}
+
+    denied = client.post("/api/ops/prescriptions", headers=reception_headers, json=PRESCRIPTION_BODY)
+    assert denied.status_code == 403
+
+
+# ------------------------------------------------------------------
+# AI drafting is a doctor-review aid only: it never issues a prescription
+# or receives the patient's direct identifiers.
+# ------------------------------------------------------------------
+
+AI_DRAFT_BODY = {
+    "patient_age": 34,
+    "patient_sex": "Male",
+    "symptoms": "Fever, sore throat and body ache for two days",
+    "diagnosis": "Acute viral upper respiratory infection",
+    "allergies": "No known drug allergies",
+}
+
+
+def test_doctor_can_request_a_structured_ai_prescription_draft(monkeypatch):
+    import api.ops as ops
+    called = {}
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    def fake_draft(clinical_context, doctor_username):
+        called["context"] = clinical_context
+        called["doctor"] = doctor_username
+        return {
+            "medicines": [
+                {"name": "Example medicine", "strength": "500 mg", "dosage": "1-0-1 after food", "duration": "3 days", "instructions": "Review before issuing"},
+            ],
+            "advice": "Clinician-reviewed supportive advice.",
+            "review_notes": ["Confirm allergies, contraindications and local clinical protocol before issuing."],
+        }
+
+    monkeypatch.setattr(ops, "generate_prescription_draft", fake_draft)
+    doctor, headers = login("dr.ananya.sharma")
+    response = client.post("/api/ops/prescriptions/ai-draft", headers=headers, json=AI_DRAFT_BODY)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["medicines"][0]["dosage"] == "1-0-1 after food"
+    assert response.json()["review_notes"]
+    assert called["doctor"] == doctor["username"]
+    assert set(called["context"]) == set(AI_DRAFT_BODY)
+
+
+def test_reception_cannot_request_an_ai_prescription_draft():
+    _receptionist, headers = login("reception.riya")
+    response = client.post("/api/ops/prescriptions/ai-draft", headers=headers, json=AI_DRAFT_BODY)
+    assert response.status_code == 403
+
+
+def test_ai_draft_reports_missing_configuration_without_calling_provider(monkeypatch):
+    import api.ops as ops
+
+    ops._ai_draft_attempts.clear()
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    _doctor, headers = login("dr.ananya.sharma")
+    response = client.post("/api/ops/prescriptions/ai-draft", headers=headers, json=AI_DRAFT_BODY)
+    assert response.status_code == 503
+    assert "OPENAI_API_KEY" in response.json()["detail"]
+    assert not ops._ai_draft_attempts
+
+
+def test_ai_draft_rejects_patient_direct_identifiers():
+    _doctor, headers = login("dr.ananya.sharma")
+    response = client.post("/api/ops/prescriptions/ai-draft", headers=headers, json={
+        **AI_DRAFT_BODY, "patient_name": "Aarav Gupta", "patient_phone": "9876543210",
+    })
+    assert response.status_code == 422
+
+
+def test_local_env_loader_enables_key_without_overriding_process_environment(tmp_path, monkeypatch):
+    from api.local_env import load_local_env
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("OPENAI_API_KEY=demo-key\nMEDTROVA_AI_MODEL=from-file\n", encoding="utf-8")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("MEDTROVA_AI_MODEL", "from-process")
+
+    load_local_env(env_file)
+
+    assert __import__("os").environ["OPENAI_API_KEY"] == "demo-key"
+    assert __import__("os").environ["MEDTROVA_AI_MODEL"] == "from-process"
+
+
+def test_seeded_prescriptions_are_ready_for_the_print_desk():
+    _receptionist, headers = login("reception.riya")
+    numbers = {p["prescription_no"] for p in client.get("/api/ops/prescriptions", headers=headers).json()["prescriptions"]}
+    assert {"RX-20260701-00001", "RX-20260702-00002"} <= numbers
+
+
+def test_admin_and_leadership_cannot_read_patient_prescriptions():
+    for username in ("arjun.mehta", "priya.iyer"):
+        _user, headers = login(username)
+        assert client.get("/api/ops/prescriptions", headers=headers).status_code == 403
+
+
+def _fake_provider(monkeypatch, body: dict) -> dict:
+    import httpx
+    from api import clinical_ai
+
+    sent = {}
+
+    def fake_post(url, headers, json, timeout):
+        sent.update(json)
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(clinical_ai.httpx, "post", fake_post)
+    return sent
+
+
+def test_ai_adapter_reads_the_nested_provider_reply(monkeypatch):
+    from api.clinical_ai import generate_prescription_draft
+
+    sent = _fake_provider(monkeypatch, {"output": [
+        {"type": "reasoning", "summary": []},
+        {"type": "message", "content": [
+            {"type": "output_text", "text": '{"medicines": [], "advice": "Rest", "review_notes": ["Check allergies"]}'},
+        ]},
+    ]})
+    draft = generate_prescription_draft(AI_DRAFT_BODY, "dr.ananya.sharma")
+
+    assert draft == {"medicines": [], "advice": "Rest", "review_notes": ["Check allergies"]}
+    assert sent["store"] is False
+    assert "dr.ananya.sharma" not in str(sent)
+
+
+def test_ai_adapter_reports_an_empty_provider_reply(monkeypatch):
+    import pytest
+    from api.clinical_ai import AiProviderError, generate_prescription_draft
+
+    _fake_provider(monkeypatch, {"output": []})
+    with pytest.raises(AiProviderError):
+        generate_prescription_draft(AI_DRAFT_BODY, "dr.ananya.sharma")
